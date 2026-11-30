@@ -52,37 +52,19 @@ struct amigainfo
   /* intentionally empty for now */
 };
 
-/* Give the hunks of an executable the addresses the linker gave them: one
-   after the other, from 0.
-
-   A hunk file records no addresses, and BFD reads every section at 0.  But
-   the debug information of an executable has the linker's addresses, so
-   the section table and the minimal symbols have to have them too, or one
-   offset per section cannot relocate both.  The hunks of an object file
-   are left at 0, where its relocations expect them.  */
-
-static void
-amiga_set_linked_addresses (bfd *abfd)
-{
-  if ((bfd_get_file_flags (abfd) & EXEC_P) == 0)
-    return;
-
-  bfd_vma address = 0;
-  for (asection *sect = abfd->sections; sect != nullptr; sect = sect->next)
-    {
-      if ((sect->flags & SEC_DEBUGGING) != 0)
-	continue;
-
-      sect->vma = sect->lma = address;
-      address += sect->size;
-    }
-}
-
 /* Provide segment information for AmigaHunk files.
 
    AmigaHunk has no ELF program headers, but GDB expects segment
    information for the address mapping, so synthesize "segments" from
-   the non-debug sections.  */
+   the non-debug sections.
+
+   A hunk file records no addresses, and BFD reads every section at 0.
+   BFD does not set EXEC_P for a hunk executable either, so
+   default_symfile_offsets treats it as a relocatable file and gives its
+   sections consecutive VMAs.  That is the linker's layout, which the
+   debug information of an executable uses.  The segments start at those
+   VMAs, so that one offset per section relocates the debug information
+   and the minimal symbols alike.  */
 
 static symfile_segment_data_up
 amiga_symfile_segments (bfd *abfd)
@@ -103,8 +85,6 @@ amiga_symfile_segments (bfd *abfd)
 
   if (num_segments == 0)
     return nullptr;
-
-  amiga_set_linked_addresses (abfd);
 
   segments = XALLOCAVEC (Elf_Internal_Phdr *, num_segments);
 
@@ -227,7 +207,8 @@ amiga_symtab_read (minimal_symbol_reader &reader,
       if (sym->section == nullptr)
         continue;
 
-      /* BFD symbols are section-relative.  */
+      /* BFD symbols are section-relative.  The section's VMA is its linked
+	 address by now: see amiga_symfile_segments.  */
       symaddr = sym->value + sym->section->vma;
 
       if (sym->section == bfd_abs_section_ptr)
@@ -533,7 +514,6 @@ amiga_symfile_read (struct objfile *objfile, symfile_add_flags symfile_flags)
 static void
 amiga_symfile_init(struct objfile *objfile) {
   DBG("amiga_symfile_init: %s", objfile->original_name);
-  amiga_set_linked_addresses (objfile->obfd.get ());
 }
 
 /* Symfile callbacks for AmigaHunk.  */
