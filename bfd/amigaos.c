@@ -1537,8 +1537,11 @@ amiga_handle_rest (
 	case HUNK_EXT:
 	  /* We leave these alone, until they are requested by the user */
 	  asect->hunk_ext_pos = bfd_tell (abfd);
-	  /* A section whose symbols are all weak definitions is gcc's
-	     one-only (COMDAT) output.  Flag it now, at object read time:
+	  /* A section of its own, such as .text._Z1fi, whose symbols are
+	     all weak definitions is gcc's one-only (COMDAT) output.  A plain
+	     .text or .data whose symbols happen to be all weak is not: the
+	     dedup goes by section name, and would keep only the first of
+	     them in the link.  Flag it now, at object read time:
 	     ld's section_already_linked pass runs when an input is added
 	     to the link, before its symbol table is read, and keeps the
 	     first copy it sees.  Later copies are discarded without a size
@@ -1633,6 +1636,7 @@ amiga_handle_rest (
 		}/* of switch type */
 	    }
 	  if (nsyms && one_only
+	      && strchr (current_section->name + 1, '.') != NULL
 	      && (current_section->flags & SEC_DEBUGGING) == 0)
 	    current_section->flags |= SEC_LINK_ONCE | SEC_LINK_DUPLICATES_DISCARD;
 	  break;
