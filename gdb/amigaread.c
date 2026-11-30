@@ -52,6 +52,32 @@ struct amigainfo
   /* intentionally empty for now */
 };
 
+/* Give the hunks of an executable the addresses the linker gave them: one
+   after the other, from 0.
+
+   A hunk file records no addresses, and BFD reads every section at 0.  But
+   the debug information of an executable has the linker's addresses, so
+   the section table and the minimal symbols have to have them too, or one
+   offset per section cannot relocate both.  The hunks of an object file
+   are left at 0, where its relocations expect them.  */
+
+static void
+amiga_set_linked_addresses (bfd *abfd)
+{
+  if ((bfd_get_file_flags (abfd) & EXEC_P) == 0)
+    return;
+
+  bfd_vma address = 0;
+  for (asection *sect = abfd->sections; sect != nullptr; sect = sect->next)
+    {
+      if ((sect->flags & SEC_DEBUGGING) != 0)
+	continue;
+
+      sect->vma = sect->lma = address;
+      address += sect->size;
+    }
+}
+
 /* Provide segment information for AmigaHunk files.
 
    AmigaHunk has no ELF program headers, but GDB expects segment
@@ -78,6 +104,8 @@ amiga_symfile_segments (bfd *abfd)
   if (num_segments == 0)
     return nullptr;
 
+  amiga_set_linked_addresses (abfd);
+
   segments = XALLOCAVEC (Elf_Internal_Phdr *, num_segments);
 
   /* Synthesize a "program header" for every non-debug section.  */
@@ -91,13 +119,10 @@ amiga_symfile_segments (bfd *abfd)
       phdrs->p_align  = 4;
       phdrs->p_memsz  = phdrs->p_filesz = sect->size;
       phdrs->p_flags  = SEC_ALLOC | SEC_DEBUGGING;
-      phdrs->p_vaddr  = 0;
-      phdrs->p_paddr  = 0;
+      phdrs->p_vaddr  = sect->vma;
+      phdrs->p_paddr  = sect->lma;
       phdrs->p_offset = 0;
       phdrs->p_type   = PT_LOAD;
-
-      /* BFD/GDB set the VMA/LMA properly later.  */
-      sect->vma = sect->lma = 0;
 
       ++i;
     }
@@ -203,7 +228,7 @@ amiga_symtab_read (minimal_symbol_reader &reader,
         continue;
 
       /* BFD symbols are section-relative.  */
-      symaddr = sym->value; // + sym->section->vma; // + vma might be wrong
+      symaddr = sym->value + sym->section->vma;
 
       if (sym->section == bfd_abs_section_ptr)
         {
@@ -508,6 +533,7 @@ amiga_symfile_read (struct objfile *objfile, symfile_add_flags symfile_flags)
 static void
 amiga_symfile_init(struct objfile *objfile) {
   DBG("amiga_symfile_init: %s", objfile->original_name);
+  amiga_set_linked_addresses (objfile->obfd.get ());
 }
 
 /* Symfile callbacks for AmigaHunk.  */
