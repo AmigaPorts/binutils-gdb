@@ -207,9 +207,15 @@ amiga_symtab_read (minimal_symbol_reader &reader,
       if (sym->section == nullptr)
         continue;
 
-      /* BFD symbols are section-relative.  The section's VMA is its linked
-	 address by now: see amiga_symfile_segments.  */
-      symaddr = sym->value + sym->section->vma;
+      /* Labels in the debug hunk (__debug_frame_start etc. from the
+         linker script) are not program addresses.  */
+      if (sym->section->flags & SEC_DEBUGGING)
+        continue;
+
+      /* BFD symbols are section-relative.  The DWARF uses the linked
+	 addresses, so add the section's address (non-zero for the data
+	 and bss hunks of a load file) to match it.  */
+      symaddr = sym->value + bfd_section_vma (sym->section);
 
       if (sym->section == bfd_abs_section_ptr)
         {
