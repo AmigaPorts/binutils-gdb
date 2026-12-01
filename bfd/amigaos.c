@@ -483,6 +483,28 @@ amiga_object_p (bfd * abfd)
       return NULL;
     }
 
+  if (AMIGA_DATA(abfd)->IsLoadFile)
+    {
+      /* A load file is an executable.  The hunk format doesn't store
+	 section addresses, but ld placed the hunks one after the other
+	 from 0 (see the default linker script), and the DWARF in the
+	 debug hunk was resolved against those addresses.  Give the
+	 loadable sections the same addresses, so that a debugger can
+	 relocate each hunk to wherever AmigaOS loaded it.  The writer
+	 doesn't use them, so objcopy and strip output is unchanged.  */
+      bfd_vma vma = 0;
+      sec_ptr p;
+
+      abfd->flags |= EXEC_P;
+      for (p = abfd->sections; p != NULL; p = p->next)
+	if ((p->flags & SEC_ALLOC) != 0 && (p->flags & SEC_DEBUGGING) == 0)
+	  {
+	    vma = BFD_ALIGN (vma, (bfd_vma) 1 << p->alignment_power);
+	    p->vma = p->lma = vma;
+	    vma += p->size;
+	  }
+    }
+
   /* Set default architecture to m68k:68000.  */
   /* So we can link on 68000 AMIGAs... */
   abfd->arch_info = bfd_scan_arch ("m68k:68000");
