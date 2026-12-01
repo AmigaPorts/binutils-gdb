@@ -146,18 +146,32 @@ bfd_is_special_section (const asection *sec)
 	  || bfd_is_und_section (sec) || bfd_is_ind_section (sec));
 }
 
+/* gcc puts each one-only (COMDAT) definition in a section of its own, named
+   after it, such as .text._Z1fi.  */
+static inline bool
+amiga_one_only_name (const char *name)
+{
+  return strchr (name + 1, '.') != NULL;
+}
+
 /* A reloc the linker resolves by symbol name, through HUNK_EXT rather than
    HUNK_RELOC: one against an undefined, common or absolute symbol, or, in a
-   unit, against a weak definition that a strong one in another unit may
-   override.  A section defining only weak symbols is a one-only copy (see
+   unit, against a weak definition that one in another unit may override.
+   A section of its own defining only weak symbols is a one-only copy (see
    the HUNK_EXT reader) whose duplicates are all weak, so relocs against it
    stay in HUNK_RELOC and do not cost the referencing section that status.  */
 static inline bool
 amiga_reloc_is_ext (bfd *abfd, const asymbol *sym)
 {
-  return (bfd_is_special_section (sym->section)
-	  || (!AMIGA_DATA (abfd)->IsLoadFile && (sym->flags & BSF_WEAK) != 0
-	      && amiga_per_section (sym->section->output_section)->strong_def));
+  const asection *osec;
+
+  if (bfd_is_special_section (sym->section))
+    return true;
+  if (AMIGA_DATA (abfd)->IsLoadFile || (sym->flags & BSF_WEAK) == 0)
+    return false;
+  osec = sym->section->output_section;
+  return amiga_per_section (osec)->strong_def
+	 || !amiga_one_only_name (osec->name);
 }
 
 typedef struct aout_symbol {
@@ -1636,7 +1650,7 @@ amiga_handle_rest (
 		}/* of switch type */
 	    }
 	  if (nsyms && one_only
-	      && strchr (current_section->name + 1, '.') != NULL
+	      && amiga_one_only_name (current_section->name)
 	      && (current_section->flags & SEC_DEBUGGING) == 0)
 	    current_section->flags |= SEC_LINK_ONCE | SEC_LINK_DUPLICATES_DISCARD;
 	  break;
