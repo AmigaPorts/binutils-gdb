@@ -500,7 +500,14 @@ amiga_symfile_read (struct objfile *objfile, symfile_add_flags symfile_flags)
   /* Read the minimal symbols (dynsym/symtab).  */
   amiga_read_minimal_symbols (objfile, symfile_flags, &ei);
 
-  if (bfd_get_section_by_name (objfile->obfd.get (), ".debug_info") != nullptr)
+  /* Any .debug_* section from the split: a .debug_frame alone, from
+     assembly with .cfi_sections .debug_frame, still unwinds.  */
+  bool has_dwarf = false;
+  for (asection *sect : gdb_bfd_sections (objfile->obfd))
+    if (startswith (bfd_section_name (sect), ".debug_"))
+      has_dwarf = true;
+
+  if (has_dwarf)
     {
       DBG("  initializing DWARF2");
       dwarf2_initialize_objfile (objfile);
