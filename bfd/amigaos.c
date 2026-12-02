@@ -502,7 +502,11 @@ amiga_object_p (bfd * abfd)
 
       abfd->flags |= EXEC_P;
       for (p = abfd->sections; p != NULL; p = p->next)
-	if ((p->flags & SEC_ALLOC) != 0 && (p->flags & SEC_DEBUGGING) == 0)
+	if ((p->flags & SEC_DEBUGGING) != 0)
+	  /* The debug hunk is not loaded, so it takes no addresses: at
+	     VMA 0 it would overlap the program's.  */
+	  p->flags &= ~SEC_ALLOC;
+	else if ((p->flags & SEC_ALLOC) != 0)
 	  {
 	    vma = BFD_ALIGN (vma, (bfd_vma) 1 << p->alignment_power);
 	    p->vma = p->lma = vma;
