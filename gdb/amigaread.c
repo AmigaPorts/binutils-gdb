@@ -58,13 +58,12 @@ struct amigainfo
    information for the address mapping, so synthesize "segments" from
    the non-debug sections.
 
-   A hunk file records no addresses, and BFD reads every section at 0.
-   BFD does not set EXEC_P for a hunk executable either, so
-   default_symfile_offsets treats it as a relocatable file and gives its
-   sections consecutive VMAs.  That is the linker's layout, which the
-   debug information of an executable uses.  The segments start at those
-   VMAs, so that one offset per section relocates the debug information
-   and the minimal symbols alike.  */
+   A hunk file records no addresses, but ld places the hunks of an
+   executable one after the other from 0, and the debug information uses
+   that layout.  BFD gives the sections of an executable the same VMAs
+   (see amiga_object_p).  The segments start at those VMAs, so that one
+   offset per section relocates the debug information and the minimal
+   symbols alike.  */
 
 static symfile_segment_data_up
 amiga_symfile_segments (bfd *abfd)

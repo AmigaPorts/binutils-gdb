@@ -12,4 +12,4 @@
 .*: +file format amiga
 
 Contents of section .data:
- 0000 00000000 00000000 +.*
+ 0008 00000000 00000000 +.*
