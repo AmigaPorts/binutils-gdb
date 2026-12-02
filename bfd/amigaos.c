@@ -490,8 +490,13 @@ amiga_object_p (bfd * abfd)
 	 from 0 (see the default linker script), and the DWARF in the
 	 debug hunk was resolved against those addresses.  Give the
 	 loadable sections the same addresses, so that a debugger can
-	 relocate each hunk to wherever AmigaOS loaded it.  The writer
-	 doesn't use them, so objcopy and strip output is unchanged.  */
+	 relocate each hunk to wherever AmigaOS loaded it.  They differ
+	 from ld's when ld grew .text after placing the later sections
+	 (the table of a -resident link, long jumps), or aligned a
+	 section from an ELF input to more than 4 bytes: the hunk file
+	 records neither.  The writer uses no addresses, so objcopy and
+	 strip write the same hunks; as for an ELF executable,
+	 --strip-unneeded drops every symbol.  */
       bfd_vma vma = 0;
       sec_ptr p;
 
