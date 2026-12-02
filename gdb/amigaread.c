@@ -477,10 +477,6 @@ amiga_split_dwarf2_section (struct objfile *objfile)
 
   DBG("amiga_split_dwarf2_section: created %d DWARF sections", section_count);
 
-  /* Recompute the section offsets */
-  objfile->section_offsets.resize
-    (gdb_bfd_count_sections (objfile->obfd.get ()));
-
   return (section_count > 0);
 }
 
@@ -499,8 +495,7 @@ amiga_symfile_read (struct objfile *objfile, symfile_add_flags symfile_flags)
   /* Read the minimal symbols (dynsym/symtab).  */
   amiga_read_minimal_symbols (objfile, symfile_flags, &ei);
 
-  /* Split the DWARF in the linker's .dwarf2 section into real .debug_* sections.  */
-  if (amiga_split_dwarf2_section (objfile))
+  if (bfd_get_section_by_name (objfile->obfd.get (), ".debug_info") != nullptr)
     {
       DBG("  initializing DWARF2");
       dwarf2_initialize_objfile (objfile);
@@ -511,9 +506,19 @@ amiga_symfile_read (struct objfile *objfile, symfile_add_flags symfile_flags)
     }
 }
 
+/* Split the DWARF in the linker's .dwarf2 section into real .debug_*
+   sections.  The objfile's section table was built from the BFD's sections
+   before this, and gdb_bfd_section_index numbers COM, UND, ABS and IND
+   after the last section, so build it again to match; sym_offsets, which
+   runs next, sizes the section offsets.  */
+
 static void
-amiga_symfile_init(struct objfile *objfile) {
+amiga_symfile_init (struct objfile *objfile)
+{
   DBG("amiga_symfile_init: %s", objfile->original_name);
+
+  if (amiga_split_dwarf2_section (objfile))
+    build_objfile_section_table (objfile);
 }
 
 /* Symfile callbacks for AmigaHunk.  */
