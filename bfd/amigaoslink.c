@@ -145,9 +145,9 @@ static unsigned r_datadata_count;
 static unsigned r_datadata_max;
 static int datadata_addend;
 
-static void
+static bool
 insert_long_jumps (bfd *abfd, bfd *input_bfd, asection *input_section, struct bfd_link_order *link_order,
-		   bfd_byte **datap, asymbol **symbols)
+		   bfd_byte **datap, bool owned, asymbol **symbols)
 {
   bfd_byte *data = *datap;
   /**
@@ -363,12 +363,22 @@ insert_long_jumps (bfd *abfd, bfd *input_bfd, asection *input_section, struct bf
       // reset count
       rel_jumps_count = 0;
 
-      /* increase memory for the section. */
+      /* Grow the contents for the jumps.  The caller frees them with
+	 free (), so they stay in malloc'd memory.  A buffer the caller
+	 passed in (OWNED false) stays the caller's: copy it.  */
       if (input_section->compressed_size < input_section->rawsize)
 	{
-	  void * odata = data;
-	  data = bfd_alloc (abfd, input_section->rawsize);
-	  memcpy (data, odata, input_section->compressed_size);
+	  if (owned)
+	    data = bfd_realloc_or_free (data, input_section->rawsize);
+	  else
+	    {
+	      bfd_byte *copy = bfd_malloc (input_section->rawsize);
+	      if (copy != NULL)
+		memcpy (copy, data, input_section->compressed_size);
+	      data = copy;
+	    }
+	  if (data == NULL)
+	    return false;
 	  *datap = data;
 	}
 
@@ -514,6 +524,8 @@ insert_long_jumps (bfd *abfd, bfd *input_bfd, asection *input_section, struct bf
 	    }
 	}
     }
+
+  return true;
 }
 
 
@@ -569,7 +581,8 @@ get_relocated_section_contents (
     goto error_return;
 
   DPRINT(5,("GRSC: GetSecCont()\n"));
-  if (data == NULL)
+  bool owned = data == NULL;
+  if (owned)
       data = bfd_malloc (input_section->rawsize);
 
   /* Read in the section.  */
@@ -668,8 +681,10 @@ get_relocated_section_contents (
      keeps the out-of-range pc-relative relocs for the final link instead,
      and ld runs no relaxation pass for it, so the output section's rawsize
      the pass keys on is still zero and it would truncate the section.  */
-  if (!relocateable)
-    insert_long_jumps(abfd, input_bfd, input_section, link_order, &data, symbols);
+  if (!relocateable
+      && !insert_long_jumps (abfd, input_bfd, input_section, link_order,
+			     &data, owned, symbols))
+    goto error_return;
 
   /* We're not relaxing the section, so just copy the size info.  */
   input_section->size = input_section->rawsize;
