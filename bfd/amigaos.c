@@ -242,7 +242,6 @@ static bool amiga_mkobject (bfd *);
 static bool amiga_mkarchive (bfd *);
 static bool write_longs (const unsigned long *, unsigned long, bfd *);
 static bool write_words (const unsigned long *, unsigned long, bfd *);
-static long determine_datadata_relocs (bfd *, sec_ptr);
 static void remove_section_index (sec_ptr, int *);
 static bool amiga_write_object_contents (bfd *);
 static bool write_name (bfd *, const char *, unsigned long);
@@ -487,15 +486,11 @@ amiga_object_p (bfd * abfd)
     {
       /* A load file is an executable.  The hunk format doesn't store
 	 section addresses, but ld placed the hunks one after the other
-	 from 0 (see the default linker script), and the DWARF in the
-	 debug hunk was resolved against those addresses.  Give the
-	 loadable sections the same addresses, so that a debugger can
-	 relocate each hunk to wherever AmigaOS loaded it.  They differ
-	 from ld's when ld grew .text after placing the later sections
-	 (the table of a -resident link, long jumps), or aligned a
-	 section from an ELF input to more than 4 bytes: the hunk file
-	 records neither.  The writer uses no addresses, so objcopy and
-	 strip write the same hunks; as for an ELF executable,
+	 from 0 (see amiga_place_hunks), and the DWARF in the debug hunk
+	 was resolved against those addresses.  Give the loadable sections
+	 the same addresses, so that a debugger can relocate each hunk to
+	 wherever AmigaOS loaded it.  The writer uses no addresses, so
+	 objcopy and strip write the same hunks; as for an ELF executable,
 	 --strip-unneeded drops every symbol.  */
       bfd_vma vma = 0;
       sec_ptr p;
@@ -636,7 +631,7 @@ amiga_skip_loadfile_section (const char *name)
    into an output section of its own without allocating it, such as a
    ".dwarf" section collecting the .debug_* input sections.  */
 
-static bool
+bool
 amiga_is_loadfile_debug_section (const asection *p)
 {
   return (amiga_skip_loadfile_section (p->name)
@@ -1807,8 +1802,12 @@ write_bfd_size_word (bfd_size_type in, bfd *abfd)
   return write_words (&value, 1, abfd);
 }
 
-static long
-determine_datadata_relocs (
+/* The size in longs of the table a -resident program appends to its
+   text hunk: a count, then the offset of each relocation in SECTION, the
+   .data output section, to .data itself.  The startup code applies them
+   to its copy of the data hunk.  */
+long
+amiga_datadata_relocs (
      bfd *abfd,
      sec_ptr section)
 {
@@ -1832,6 +1831,35 @@ determine_datadata_relocs (
 	relocs++;
     }
   return relocs;
+}
+
+/* In a load file, whether output section P is a hunk that LoadSeg loads,
+   and the size in bytes the HUNK_HEADER table gives it, before rounding to
+   longs.  Empty sections are dropped, except in a base-relative program,
+   where they may get contents later on; there .bss is the end of the data
+   hunk instead of a hunk of its own.  The text hunk of a -resident program
+   ends with the amiga_datadata_relocs table.  amiga_write_object_contents
+   writes the HUNK_HEADER from this, and amiga_place_hunks gives ld's
+   sections the addresses the reader gives the hunks.  */
+bool
+amiga_loadfile_hunk_size (bfd *abfd, sec_ptr p, bfd_size_type *size)
+{
+  bfd_size_type sz = p->rawsize != 0 ? p->rawsize : p->size;
+  sec_ptr s;
+
+  if (amiga_is_loadfile_debug_section (p)
+      || (sz == 0 && !amiga_base_relative)
+      || (amiga_base_relative && strcmp (p->name, ".bss") == 0))
+    return false;
+
+  if (amiga_base_relative && amiga_resident && strcmp (p->name, ".text") == 0
+      && (s = bfd_get_section_by_name (abfd, ".data")) != NULL)
+    sz += amiga_datadata_relocs (abfd, s) * 4;
+  else if (amiga_base_relative && strcmp (p->name, ".data") == 0
+	   && (s = bfd_get_section_by_name (abfd, ".bss")) != NULL)
+    sz += s->rawsize != 0 ? s->rawsize : s->size;
+  *size = sz;
+  return true;
 }
 
 /* Adjust the indices map when we decide not to output the section <sec> */
@@ -2077,7 +2105,7 @@ static bool
 amiga_write_object_contents (
   bfd *abfd)
 {
-  long datadata_relocs=0,bss_size=0,idx;
+  long datadata_relocs=0,idx;
   int *index_map,max_hunk=-1;
   sec_ptr data_sec = 0, p, q, stab = 0, stabstr = 0, dwarf = 0;
   unsigned long n[5];
@@ -2171,66 +2199,41 @@ amiga_write_object_contents (
       n[1] = n[2] = 0;
       for (p = abfd->sections; p != NULL; p = p->next)
 	{
-	/* For baserel linking, don't remove empty sections, since they
-	   may get some contents later on */
-	  if ((amiga_base_relative || p->rawsize != 0 || p->size != 0)
-	      && !(amiga_base_relative && !strcmp (p->name, ".bss")))
-	    {
-	      if (amiga_is_lto_section_name (p->name))
-		remove_section_index (p, index_map);
-	      /* Debug sections are written as HUNK_DEBUG, which LoadSeg
-		 skips: keep their index so they are still written, but
-		 do not count them in the header and renumber what
-		 follows.  */
-	      else if (amiga_is_loadfile_debug_section (p))
-		skip_section_index (p, index_map);
-	      else
-		n[2]++;
-	    }
-	else
-	  remove_section_index (p, index_map);
-      }
+	  bfd_size_type size;
+
+	  if (amiga_loadfile_hunk_size (abfd, p, &size))
+	    n[2]++;
+	  /* Debug sections are written as HUNK_DEBUG, which LoadSeg skips:
+	     keep their index so they are still written, but do not count
+	     them in the header and renumber what follows.  */
+	  else if (amiga_is_loadfile_debug_section (p)
+		   && !amiga_is_lto_section_name (p->name)
+		   && (amiga_base_relative || p->rawsize != 0 || p->size != 0))
+	    skip_section_index (p, index_map);
+	  else
+	    remove_section_index (p, index_map);
+	}
       n[3] = 0;
       n[4] = n[2] > 0 ? n[2]-1 : 0;
       if (!write_longs (n, 5, abfd))
 	return false;
 
-      /* Write out sizes and memory specifiers... */
-      /* We have to traverse the section list again, bad but no other way... */
-      if (amiga_base_relative)
-	{
-	for (p=abfd->sections; p!=NULL; p=p->next)
-	  {
-	    if (amiga_resident && !strcmp(p->name,".data"))
-	      {
-		datadata_relocs = determine_datadata_relocs (abfd, p);
-		data_sec = p;
-	      }
-	    else  // really!!!
-	    if (!strcmp(p->name,".bss"))
-	      {
-		/* Get size for header */
-		  bss_size = p->rawsize;
-	      }
-	  }
-      }
+      /* The table of a -resident program, written at the end of .text.  */
+      if (amiga_base_relative && amiga_resident
+	  && (data_sec = bfd_get_section_by_name (abfd, ".data")) != NULL)
+	datadata_relocs = amiga_datadata_relocs (abfd, data_sec);
 
+      /* Write out sizes and memory specifiers... */
       for (p=abfd->sections; p!=NULL; p=p->next)
 	{
-	  long extra = 0, ii;
+	  bfd_size_type size;
+	  long ii;
 
-	  if (index_map[p->index] < 0)
+	  if (!amiga_loadfile_hunk_size (abfd, p, &size))
 	    continue;
 
-	  if (amiga_is_loadfile_debug_section (p))
-	    continue;
-
-	  if (datadata_relocs && !strcmp(p->name,".text"))
-	    extra = datadata_relocs * 4;
-	  else if (bss_size && !strcmp (p->name, ".data"))
-	    extra = bss_size;
 	  /* convert to a size in long words */
-	  n[0] = LONGSIZE(p->rawsize + extra);
+	  n[0] = LONGSIZE(size);
 
 	  ii = amiga_per_section(p)->attribute;
 	  switch (ii)
