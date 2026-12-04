@@ -1487,6 +1487,65 @@ amiga_strengthen_undefined (bfd *abfd, bfd *input, struct bfd_link_info *info)
     }
 }
 
+/* A hunk file records no addresses: the reader (amiga_object_p) puts the
+   hunks of an executable one after the other from 0, each as large as the
+   hunk the writer makes, rounded up to a long.  ld's layout differs where
+   the long jumps grow .text, where a -resident program's table of
+   data-to-data relocs goes at the end of the text hunk, where a section
+   from an ELF object asks for more than 4-byte alignment, and where a
+   script gives a first hunk other than .text another address (a nonzero
+   .text is an absolute link, which keeps its addresses).  Give the loaded
+   sections the reader's addresses, so that the debug information,
+   relocated after this, matches what a debugger reads back.  In a
+   base-relative program, .bss is the end of the data hunk, as
+   amiga_update_target_section has it, wherever the script lists it.  */
+static void
+amiga_place_hunks (bfd *abfd)
+{
+  asection *o, *data, *bss;
+  bfd_vma vma = 0;
+  bfd_size_type size;
+
+  for (o = abfd->sections; o != NULL; o = o->next)
+    if (amiga_loadfile_hunk_size (abfd, o, &size))
+      {
+	o->vma = o->lma = vma;
+	vma += (size + 3) & ~(bfd_size_type) 3;
+      }
+
+  data = bfd_get_section_by_name (abfd, ".data");
+  bss = bfd_get_section_by_name (abfd, ".bss");
+  if (amiga_base_relative && data != NULL && bss != NULL)
+    bss->vma = bss->lma = data->vma + (data->rawsize != 0
+				       ? data->rawsize : data->size);
+}
+
+/* Copy and relocate the input sections of output section O.  */
+static bool
+amiga_link_section (bfd *abfd, struct bfd_link_info *info, asection *o)
+{
+  struct bfd_link_order *p;
+
+  for (p = o->map_head.link_order; p != NULL; p = p->next)
+    switch (p->type)
+      {
+      case bfd_section_reloc_link_order:
+      case bfd_symbol_reloc_link_order:
+	if (!amiga_reloc_link_order (abfd, info, o, p))
+	  return false;
+	break;
+      case bfd_indirect_link_order:
+	if (!default_indirect_link_order (abfd, info, o, p, false))
+	  return false;
+	break;
+      default:
+	if (!_bfd_default_link_order (abfd, info, o, p))
+	  return false;
+	break;
+      }
+  return true;
+}
+
 /* The final link routine, used both by Amiga and a.out backend */
 /* This is nearly a copy of linker.c/_bfd_generic_final_link */
 bool
@@ -1499,6 +1558,7 @@ amiga_final_link (
   struct bfd_link_order *p;
   size_t outsymalloc;
   struct generic_write_global_symbol_info wginfo;
+  bool load_file;
   
   struct bfd_link_hash_entry *h2 =
     bfd_link_hash_lookup (info->hash, "___a4_init2", false, false, true);
@@ -1648,35 +1708,36 @@ amiga_final_link (
         break;
       }
 
-  /* Handle all the link order information for the sections.  */
-  for (o = abfd->sections; o != (asection *) NULL; o = o->next)
-    {
-      for (p = o->map_head.link_order;
-           p != (struct bfd_link_order *) NULL;
-           p = p->next)
-        {
-          switch (p->type)
-            {
-            case bfd_section_reloc_link_order:
-            case bfd_symbol_reloc_link_order:
-              if (!amiga_reloc_link_order (abfd, info, o, p))
-                return false;
-              break;
-            case bfd_indirect_link_order:
-              if (!default_indirect_link_order (abfd, info, o, p, false))
-                return false;
-              break;
-            default:
-              if (! _bfd_default_link_order (abfd, info, o, p))
-                return false;
-              break;
-            }
-        }
-    }
-
-  if (bfd_get_flavour (abfd) == bfd_target_amiga_flavour
-      && !bfd_link_relocatable (info))
+  /* Set before the relocs are counted for the -resident table.  This
+     function also links a.out output, whose tdata is not an amiga_data.  */
+  load_file = (bfd_get_flavour (abfd) == bfd_target_amiga_flavour
+	       && !bfd_link_relocatable (info));
+  if (load_file)
     AMIGA_DATA (abfd)->IsLoadFile = true;
+
+  /* In a load file, link the loaded sections first: then .text has its
+     long jumps and .data its relocs, and the hunks can be placed before
+     the debug sections are relocated against their addresses.  An
+     absolute link (vma_reloc) already used the addresses in its code and
+     data.  */
+  if (load_file && !AMIGA_DATA (abfd)->vma_reloc)
+    {
+      for (o = abfd->sections; o != NULL; o = o->next)
+	if (!amiga_is_loadfile_debug_section (o)
+	    && !amiga_link_section (abfd, info, o))
+	  return false;
+
+      amiga_place_hunks (abfd);
+
+      for (o = abfd->sections; o != NULL; o = o->next)
+	if (amiga_is_loadfile_debug_section (o)
+	    && !amiga_link_section (abfd, info, o))
+	  return false;
+    }
+  else
+    for (o = abfd->sections; o != NULL; o = o->next)
+      if (!amiga_link_section (abfd, info, o))
+	return false;
 
   DPRINT (10, ("Leaving final_link\n"));
   return true;

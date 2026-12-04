@@ -299,3 +299,7 @@ extern
 struct bfd_hash_entry *
 ref_section_hash_newfunc (struct bfd_hash_entry *entry,
 			struct bfd_hash_table *table, const char *string);
+
+extern bool amiga_is_loadfile_debug_section (const asection *);
+extern long amiga_datadata_relocs (bfd *, sec_ptr);
+extern bool amiga_loadfile_hunk_size (bfd *, sec_ptr, bfd_size_type *);
