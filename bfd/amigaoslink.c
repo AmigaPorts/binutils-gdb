@@ -145,9 +145,9 @@ static unsigned r_datadata_count;
 static unsigned r_datadata_max;
 static int datadata_addend;
 
-static void
+static bool
 insert_long_jumps (bfd *abfd, bfd *input_bfd, asection *input_section, struct bfd_link_order *link_order,
-		   bfd_byte **datap, asymbol **symbols)
+		   bfd_byte **datap, bool owned, asymbol **symbols)
 {
   bfd_byte *data = *datap;
   /**
@@ -363,13 +363,24 @@ insert_long_jumps (bfd *abfd, bfd *input_bfd, asection *input_section, struct bf
       // reset count
       rel_jumps_count = 0;
 
-      /* increase memory for the section. */
+      /* Grow the contents for the jumps.  The caller frees them with
+	 free (), so they stay in malloc'd memory.  A buffer the caller
+	 passed in (OWNED false) cannot grow: only ld's final link inserts
+	 long jumps, with a buffer of its own.  On an error, the buffer in
+	 *DATAP is still the caller's to free.  */
       if (input_section->compressed_size < input_section->rawsize)
 	{
-	  void * odata = data;
-	  data = bfd_alloc (abfd, input_section->rawsize);
-	  memcpy (data, odata, input_section->compressed_size);
-	  *datap = data;
+	  bfd_byte *grown;
+
+	  if (!owned)
+	    {
+	      bfd_set_error (bfd_error_bad_value);
+	      return false;
+	    }
+	  grown = bfd_realloc (data, input_section->rawsize);
+	  if (grown == NULL)
+	    return false;
+	  *datap = data = grown;
 	}
 
       /**
@@ -514,6 +525,8 @@ insert_long_jumps (bfd *abfd, bfd *input_bfd, asection *input_section, struct bf
 	    }
 	}
     }
+
+  return true;
 }
 
 
@@ -535,6 +548,8 @@ get_relocated_section_contents (
   long reloc_size = bfd_get_reloc_upper_bound (input_bfd, input_section);
   arelent **reloc_vector = NULL;
   long reloc_count;
+  /* Whether DATA is ours, to grow and to free on an error, or the caller's.  */
+  bool owned = data == NULL;
   bfd_reloc_status_type (*reloc_func)(bfd *, arelent *, void *, sec_ptr,
 				      bfd *, char **);
 
@@ -569,8 +584,12 @@ get_relocated_section_contents (
     goto error_return;
 
   DPRINT(5,("GRSC: GetSecCont()\n"));
-  if (data == NULL)
+  if (owned)
+    {
       data = bfd_malloc (input_section->rawsize);
+      if (data == NULL)
+	goto error_return;
+    }
 
   /* Read in the section.  */
   if (!bfd_get_section_contents (input_bfd,
@@ -668,8 +687,10 @@ get_relocated_section_contents (
      keeps the out-of-range pc-relative relocs for the final link instead,
      and ld runs no relaxation pass for it, so the output section's rawsize
      the pass keys on is still zero and it would truncate the section.  */
-  if (!relocateable)
-    insert_long_jumps(abfd, input_bfd, input_section, link_order, &data, symbols);
+  if (!relocateable
+      && !insert_long_jumps (abfd, input_bfd, input_section, link_order,
+			     &data, owned, symbols))
+    goto error_return;
 
   /* We're not relaxing the section, so just copy the size info.  */
   input_section->size = input_section->rawsize;
@@ -764,6 +785,8 @@ error_return:
   DPRINT(5,("GRSC: Error_return\n"));
   if (reloc_vector != NULL)
     free (reloc_vector);
+  if (owned)
+    free (data);
   return NULL;
 }
 
