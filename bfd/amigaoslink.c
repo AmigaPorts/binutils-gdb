@@ -146,8 +146,8 @@ static unsigned r_datadata_max;
 static int datadata_addend;
 
 static bool
-insert_long_jumps (bfd *abfd, bfd *input_bfd, asection *input_section, struct bfd_link_order *link_order,
-		   bfd_byte **datap, bool owned, asymbol **symbols)
+insert_long_jumps (bfd *abfd, struct bfd_link_info *info, bfd *input_bfd, asection *input_section,
+		   struct bfd_link_order *link_order, bfd_byte **datap, bool owned, asymbol **symbols)
 {
   bfd_byte *data = *datap;
   /**
@@ -491,6 +491,13 @@ insert_long_jumps (bfd *abfd, bfd *input_bfd, asection *input_section, struct bf
 	  // 2. apply relocation
 	  signed relpos = src->relent.address;
 	  signed offset = endpos - relpos;
+	  /* The jump goes at the end of the section, which can be out of
+	     range too when the section is larger than 32K.  */
+	  if (offset > 32767)
+	    info->callbacks->einfo
+	      (_("%X%P: %pB(%pA+%#x): branch to `%s' cannot reach a long jump "
+		 "at the end of its section\n"),
+	       input_bfd, input_section, relpos, src->symbol->name);
 	  data[relpos] = offset >> 8;
 	  data[relpos + 1] = offset;
 
@@ -682,8 +689,8 @@ get_relocated_section_contents (
      and ld runs no relaxation pass for it, so the output section's rawsize
      the pass keys on is still zero and it would truncate the section.  */
   if (!relocateable
-      && !insert_long_jumps (abfd, input_bfd, input_section, link_order,
-			     &data, owned, symbols))
+      && !insert_long_jumps (abfd, link_info, input_bfd, input_section,
+			     link_order, &data, owned, symbols))
     goto error_return;
 
   /* We're not relaxing the section, so just copy the size info.  */
