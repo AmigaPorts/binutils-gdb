@@ -130,8 +130,10 @@ int relocation;
 
 extern reloc_howto_type  howto_table[10];
 
+/* A long jump: to SYMBOL plus ADDEND, at OFFSET in the output .text.  */
 struct rel_chain {
   asymbol * symbol;
+  signed addend;
   signed offset;
 };
 
@@ -290,8 +292,13 @@ insert_long_jumps (bfd *abfd, struct bfd_link_info *info, bfd *input_bfd, asecti
 		  if (!amiga_word_branch_p (s->owner, contents, src->relent.address))
 		    continue;
 
+		  /* gas puts the target's offset from the reloc's symbol in the
+		     field: for a label, often the offset in its section, since
+		     the reloc is against the section's symbol.  */
+		  signed addend = bfd_get_signed_16 (s->owner, contents + src->relent.address);
+
 		  // check if relative jump is in 16 bit range
-		  to = src->symbol->section->output_offset + src->symbol->value;
+		  to = src->symbol->section->output_offset + src->symbol->value + addend;
 		  from = s->output_offset + src->relent.address;
 		  dist = to - from;
 
@@ -306,7 +313,8 @@ insert_long_jumps (bfd *abfd, struct bfd_link_info *info, bfd *input_bfd, asecti
 		      unsigned i = 0;
 		      for (; i < rel_jumps_count; ++i)
 			{
-			  if (rel_jumps[i].symbol == src->symbol)
+			  if (rel_jumps[i].symbol == src->symbol
+			      && rel_jumps[i].addend == addend)
 			    {
 			      to = rel_jumps[i].offset;
 			      dist = to - from;
@@ -334,6 +342,7 @@ insert_long_jumps (bfd *abfd, struct bfd_link_info *info, bfd *input_bfd, asecti
 		      rel_jumps = (struct rel_chain*) realloc (rel_jumps, sizeof(struct rel_chain) * rel_jumps_max);
 		    }
 		  rel_jumps[slot].symbol = src->symbol;
+		  rel_jumps[slot].addend = addend;
 		  rel_jumps[slot].offset = s->rawsize + s->output_offset;
 		  if (slot == rel_jumps_count)
 		    ++rel_jumps_count;
@@ -459,8 +468,11 @@ insert_long_jumps (bfd *abfd, struct bfd_link_info *info, bfd *input_bfd, asecti
 	      || !amiga_word_branch_p (input_bfd, data, src->relent.address))
 	    continue;
 
+	  /* The target's offset from the symbol, as in the sizing pass.  */
+	  signed addend = bfd_get_signed_16 (input_bfd, data + src->relent.address);
+
 	  // check if relative jump is in 16 bit range
-	  to = src->symbol->section->output_offset + src->symbol->value;
+	  to = src->symbol->section->output_offset + src->symbol->value + addend;
 	  from = input_section->output_offset + src->relent.address;
 	  dist = to - from;
 
@@ -473,7 +485,8 @@ insert_long_jumps (bfd *abfd, struct bfd_link_info *info, bfd *input_bfd, asecti
 	      unsigned i = 0;
 	      for (; i < rel_jumps_count; ++i)
 		{
-		  if (rel_jumps[i].symbol == src->symbol)
+		  if (rel_jumps[i].symbol == src->symbol
+		      && rel_jumps[i].addend == addend)
 		    {
 		      to = rel_jumps[i].offset;
 		      dist = to - from;
@@ -506,10 +519,8 @@ insert_long_jumps (bfd *abfd, struct bfd_link_info *info, bfd *input_bfd, asecti
 	  input_section->compressed_size += 6;
 	  data[endpos] = 0x4e;
 	  data[endpos + 1] = 0xf9;
-	  data[endpos + 2] = 0;
-	  data[endpos + 3] = 0;
-	  data[endpos + 4] = 0;
-	  data[endpos + 5] = 0;
+	  /* The absolute reloc below adds the symbol's address to this.  */
+	  bfd_put_32 (input_bfd, addend, data + endpos + 2);
 
 	  // update rel_jumps
 	  unsigned slot = 0;
@@ -519,6 +530,7 @@ insert_long_jumps (bfd *abfd, struct bfd_link_info *info, bfd *input_bfd, asecti
 		break;
 	    }
 	  rel_jumps[slot].symbol = src->symbol;
+	  rel_jumps[slot].addend = addend;
 	  rel_jumps[slot].offset = endpos + input_section->output_offset;
 	  if (slot == rel_jumps_count)
 	    ++rel_jumps_count;
