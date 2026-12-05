@@ -510,12 +510,31 @@ insert_long_jumps (bfd *abfd, struct bfd_link_info *info, bfd *input_bfd, asecti
 		}
 	    }
 
-	  printf ("INFO: using long jump from %s to %s:%s\n", input_section->owner->filename,
-		  src->symbol->section->owner->filename, src->symbol->name);
-	  fflush (stdout);
+	  /* The jump goes at the end of the section, which can be out of
+	     range too when the section is larger than 32K.  The target is
+	     named with its offset from the symbol, which for a label is
+	     often its section's.  */
+	  signed endpos = input_section->compressed_size;
+	  signed relpos = src->relent.address;
+	  signed offset = endpos - relpos;
+	  char plus[16] = "";
+	  if (addend != 0)
+	    sprintf (plus, "%c%#x", addend < 0 ? '-' : '+',
+		     (unsigned) (addend < 0 ? -addend : addend));
+	  if (offset > 32767)
+	    info->callbacks->einfo
+	      (_("%X%P: %pB(%pA+%#x): branch to `%s%s' cannot reach a long jump "
+		 "at the end of its section\n"),
+	       input_bfd, input_section, relpos, src->symbol->name, plus);
+	  else
+	    {
+	      printf ("INFO: using long jump from %s to %s:%s%s\n",
+		      input_section->owner->filename,
+		      src->symbol->section->owner->filename, src->symbol->name, plus);
+	      fflush (stdout);
+	    }
 
 	  // 1. append a long jump
-	  signed endpos = input_section->compressed_size;
 	  input_section->compressed_size += 6;
 	  data[endpos] = 0x4e;
 	  data[endpos + 1] = 0xf9;
@@ -536,15 +555,6 @@ insert_long_jumps (bfd *abfd, struct bfd_link_info *info, bfd *input_bfd, asecti
 	    ++rel_jumps_count;
 
 	  // 2. apply relocation
-	  signed relpos = src->relent.address;
-	  signed offset = endpos - relpos;
-	  /* The jump goes at the end of the section, which can be out of
-	     range too when the section is larger than 32K.  */
-	  if (offset > 32767)
-	    info->callbacks->einfo
-	      (_("%X%P: %pB(%pA+%#x): branch to `%s' cannot reach a long jump "
-		 "at the end of its section\n"),
-	       input_bfd, input_section, relpos, src->symbol->name);
 	  data[relpos] = offset >> 8;
 	  data[relpos + 1] = offset;
 
