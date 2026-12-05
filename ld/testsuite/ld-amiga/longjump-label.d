@@ -1,7 +1,7 @@
 #name: Amiga long jumps to labels inside their section
 #source: longjump-label.s
 #ld: -e _start
-#warning: INFO: using long jump from .*longjump-label\.o to .*:\.text\.far
+#warning: INFO: using long jump from .*longjump-label\.o to .*:\.text\.far\+0x2
 #objdump: -s -j .text --stop-address=0x18
 #target: m68k-*-amigaos*
 
