@@ -145,6 +145,21 @@ static unsigned r_datadata_count;
 static unsigned r_datadata_max;
 static int datadata_addend;
 
+/* Whether the 16-bit pc-relative field at ADDRESS in CONTENTS is the
+   displacement of a word branch: bra.w, bsr.w, Bcc.w or DBcc, which a long
+   jump can take over.  Any other instruction, such as lea d16(pc), needs
+   the address itself, so its reloc is left to fail as out of range.  */
+static bool
+amiga_word_branch_p (bfd *abfd, const bfd_byte *contents, bfd_vma address)
+{
+  unsigned int op;
+
+  if (address < 2)
+    return false;
+  op = bfd_get_16 (abfd, contents + address - 2);
+  return (op & 0xf0ff) == 0x6000 || (op & 0xf0f8) == 0x50c8;
+}
+
 static bool
 insert_long_jumps (bfd *abfd, struct bfd_link_info *info, bfd *input_bfd, asection *input_section,
 		   struct bfd_link_order *link_order, bfd_byte **datap, bool owned, asymbol **symbols)
@@ -227,6 +242,9 @@ insert_long_jumps (bfd *abfd, struct bfd_link_info *info, bfd *input_bfd, asecti
 	      s->rawsize = s->compressed_size;
 
 	      amiga_reloc_type *src;
+	      /* The section's own contents, read for the first reloc that
+		 needs its instruction.  */
+	      bfd_byte *contents = NULL;
 	      amiga_sync_reloc_symbols (s, s->owner == input_bfd
 					   ? symbols : s->owner->outsymbols);
 	      for (src = (amiga_reloc_type*) s->relocation; src; src = src->next)
@@ -256,6 +274,20 @@ insert_long_jumps (bfd *abfd, struct bfd_link_info *info, bfd *input_bfd, asecti
 		    }
 
 		  if (src->relent.howto->type != H_PC16 || src->symbol->section->output_section != target)
+		    continue;
+
+		  if (contents == NULL)
+		    {
+		      contents = bfd_malloc (s->compressed_size);
+		      if (contents == NULL
+			  || !bfd_get_section_contents (s->owner, s, contents, 0,
+							s->compressed_size))
+			{
+			  free (contents);
+			  return false;
+			}
+		    }
+		  if (!amiga_word_branch_p (s->owner, contents, src->relent.address))
 		    continue;
 
 		  // check if relative jump is in 16 bit range
@@ -308,6 +340,7 @@ insert_long_jumps (bfd *abfd, struct bfd_link_info *info, bfd *input_bfd, asecti
 
 		  s->rawsize += 6;
 		}
+	      free (contents);
 
 	      DPRINT(10, ("\n"));
 
@@ -422,7 +455,8 @@ insert_long_jumps (bfd *abfd, struct bfd_link_info *info, bfd *input_bfd, asecti
 	  signed from;
 	  signed to;
 	  signed dist;
-	  if (src->relent.howto->type != H_PC16 || src->symbol->section->output_section != target)
+	  if (src->relent.howto->type != H_PC16 || src->symbol->section->output_section != target
+	      || !amiga_word_branch_p (input_bfd, data, src->relent.address))
 	    continue;
 
 	  // check if relative jump is in 16 bit range
