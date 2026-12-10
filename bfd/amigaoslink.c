@@ -1091,7 +1091,25 @@ amiga_perform_reloc (
 
   target_section = sym->section;
   if (target_section->kept_section)
-      sym->section = target_section = target_section->kept_section;
+    {
+      /* The FDE of a discarded one-only copy describes that copy's code,
+	 not the kept one's, which may differ: the same inline function at
+	 -O0 in one object and at -O2 in another.  Its pc_begin becomes 0,
+	 which the unwinder skips, as an ELF linker drops the FDE.  */
+      if (r->howto->type == H_ABS32 && strcmp (sec->name, ".eh_frame") == 0)
+	{
+	  bfd_put_32 (abfd, 0, (bfd_byte *) data + r->address);
+	  return bfd_reloc_ok;
+	}
+      /* Any other reference goes to the kept copy.  A section symbol is
+	 redirected for this reloc alone: the FDEs refer to it too.  */
+      if (sym->flags & BSF_SECTION_SYM)
+	r->sym_ptr_ptr = &target_section->kept_section->symbol;
+      else
+	sym->section = target_section->kept_section;
+      sym = *r->sym_ptr_ptr;
+      target_section = sym->section;
+    }
 
   if (bfd_is_und_section(target_section))
     {

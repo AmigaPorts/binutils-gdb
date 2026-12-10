@@ -22,6 +22,7 @@ SECTIONS
     *(.gnu.linkonce.t.*)
     *(.gnu.linkonce.r.*)
     *(.gcc_except_table*)
+    *(.eh_frame)
     ${RELOCATING+*(SORT_BY_NAME(.list___EH_FRAME*))}
     ${RELOCATING+*(SORT_BY_NAME(.list_*))}
     ${RELOCATING+*(.end_of_lists)}
