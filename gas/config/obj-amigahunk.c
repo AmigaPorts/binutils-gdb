@@ -288,8 +288,9 @@ obj_amiga_weak (
     {
       c = get_symbol_name (&name);
       symbolP = symbol_find_or_make (name);
-      *input_line_pointer = c;
+      restore_line_pointer (c);
       SKIP_WHITESPACE ();
+      c = *input_line_pointer;
       S_SET_WEAK (symbolP);
       if (c == ',')
 	{
