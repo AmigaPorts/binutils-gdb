@@ -518,19 +518,19 @@ amiga_object_p (bfd * abfd)
 
 static sec_ptr amiga_get_section_by_hunk_number (bfd *abfd, long hunk_number)
 {
-  /* A cache, so we don't have to search the entire list every time.  */
-  static sec_ptr last_reference;
-  static bfd *last_bfd;
+  /* The section found last, so we don't have to search the entire list
+     every time.  It is kept in the bfd, which frees it: a bfd opened
+     after this one was closed may get its address, as strip does with
+     its second file or the next archive member.  */
+  sec_ptr last = AMIGA_DATA (abfd)->last_hunk_section;
   sec_ptr p;
 
-  if (last_reference)
-    if (last_bfd == abfd && last_reference->target_index == hunk_number)
-       return last_reference;
+  if (last != NULL && last->target_index == hunk_number)
+    return last;
   for (p = abfd->sections; p != NULL; p = p->next)
     if (p->target_index == hunk_number)
       {
-	last_reference = p;
-	last_bfd = abfd;
+	AMIGA_DATA (abfd)->last_hunk_section = p;
 	return p;
       }
   BFD_FAIL ();
