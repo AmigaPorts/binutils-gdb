@@ -192,3 +192,40 @@ proc amiga_weak_archive_test {} {
 }
 
 amiga_weak_archive_test
+
+# strip with more than one file, and with the members of an archive, reads
+# each one after closing the one before, so a new input bfd may get the
+# address of a closed one.  The relocs of each must still resolve to its own
+# hunks: each file comes out as it does stripped alone.  strip used to crash
+# or to write relocs against the hunks of the closed file.
+
+proc amiga_strip_two_test {} {
+    global as strip objdump srcdir subdir
+
+    set test "Amiga strip of two objects"
+    if { ![ld_assemble $as $srcdir/$subdir/strip-two.s tmpdir/strip-two.o] } {
+	fail $test
+	return
+    }
+    file copy -force tmpdir/strip-two.o tmpdir/strip-two-a.o
+    file copy -force tmpdir/strip-two.o tmpdir/strip-two-b.o
+    if { ![run_host_cmd_yesno $strip "-g tmpdir/strip-two.o -o tmpdir/strip-two-1.o"]
+	 || ![run_host_cmd_yesno $strip "-g tmpdir/strip-two-a.o tmpdir/strip-two-b.o"] } {
+	fail $test
+	return
+    }
+
+    regsub -line {^.*file format.*$} \
+	[run_host_cmd $objdump "-rts tmpdir/strip-two-1.o"] {} want
+    foreach f { a b } {
+	regsub -line {^.*file format.*$} \
+	    [run_host_cmd $objdump "-rts tmpdir/strip-two-$f.o"] {} got
+	if { ![string equal $want $got] } {
+	    fail "$test ($f)"
+	    return
+	}
+    }
+    pass $test
+}
+
+amiga_strip_two_test
