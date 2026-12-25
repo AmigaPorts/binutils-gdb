@@ -62,6 +62,7 @@ if { [istarget m68*-*-*] || [istarget fido*-*-*] } then {
     # fido does not have a floating point unit.
     if ![istarget fido-*-*] then {
 	run_dump_test fmoveml
+	run_dump_test extended-immediate
     }
 
     run_dump_test mcf-mov3q
