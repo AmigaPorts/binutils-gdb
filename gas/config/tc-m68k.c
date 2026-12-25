@@ -1861,6 +1861,10 @@ m68k_ip (char *instring)
 			   && (opP->disp.exp.X_op != O_constant
 			       || ! issword (opP->disp.exp.X_add_number)))
 		    losing++;
+		  else if (s[1] == 'K'
+			   && (opP->disp.exp.X_op != O_constant
+			       || (valueT) opP->disp.exp.X_add_number > 0xfff))
+		    losing++;
 		  break;
 
 		case '^':
@@ -3273,6 +3277,9 @@ m68k_ip (char *instring)
 	      insop (tmpreg >> 16, opcode);
 	      if (isvar (&opP->disp))
 		the_ins.reloc[the_ins.nrel - 1].n = (opcode->m_codenum) * 2;
+	      break;
+	    case 'K':
+	      the_ins.opcode[1] |= tmpreg;
 	      break;
 	    case '3':
 	      tmpreg &= 0xFF;
