@@ -1,0 +1,9 @@
+	movep.w	later(%a0),%d1
+	movep.l	%d1,later+2(%a0)
+	movep.w	b-a(%a0),%d1
+	movep.w	4(%a0),%d1
+	movep.w	ext(%a0),%d1
+	movep.l	%d1,ext(%a0)
+	.set	later,6
+a:	nop
+b:	nop
