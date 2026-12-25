@@ -5152,6 +5152,17 @@ md_apply_fix (fixS *fixP, valueT *valP, segT seg ATTRIBUTE_UNUSED)
   buf += fixP->fx_where;
   /* End ibm compiler workaround.  */
 
+  if (fixP->fx_size == 8)
+    {
+      /* There is no 64-bit relocation.  */
+      if (fixP->fx_addsy || fixP->fx_subsy)
+	as_bad_where (fixP->fx_file, fixP->fx_line,
+		      _("a 64-bit value must be constant"));
+      md_number_to_chars (buf, *valP, 8);
+      fixP->fx_done = 1;
+      return;
+    }
+
   val = SEXT (val);
 
   if (fixP->fx_addsy == NULL && fixP->fx_pcrel == 0)

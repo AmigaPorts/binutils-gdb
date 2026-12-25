@@ -85,6 +85,8 @@ if { [istarget m68*-*-*] || [istarget fido*-*-*] } then {
     run_dump_test mcf-wdebug
     run_dump_test arch-cpu-1
     run_dump_test cpu32
+    run_dump_test quad-forward
+    run_dump_test quad-external
 
     run_dump_test br-isaa
     run_dump_test br-isab
