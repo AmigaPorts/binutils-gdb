@@ -4551,6 +4551,28 @@ m68k_finish_arch (void)
     m68k_init_arch ();
 }
 
+/* Return the number of bytes that a fixup of width WID patches.  */
+
+static int
+m68k_fix_size (int wid)
+{
+  switch (wid)
+    {
+    case 'B':
+    case 'b':
+    case '3':
+      return 1;
+    case 'w':
+    case 'W':
+      return 2;
+    case 'l':
+      return 4;
+    default:
+      as_fatal (_("Don't know how to figure out width of %c in md_assemble()"),
+		wid);
+    }
+}
+
 void
 md_assemble (char *str)
 {
@@ -4656,28 +4678,7 @@ md_assemble (char *str)
       /* Put out symbol-dependent info.  */
       for (m = 0; m < the_ins.nrel; m++)
 	{
-	  switch (the_ins.reloc[m].wid)
-	    {
-	    case 'B':
-	      n = 1;
-	      break;
-	    case 'b':
-	      n = 1;
-	      break;
-	    case '3':
-	      n = 1;
-	      break;
-	    case 'w':
-	    case 'W':
-	      n = 2;
-	      break;
-	    case 'l':
-	      n = 4;
-	      break;
-	    default:
-	      as_fatal (_("Don't know how to figure out width of %c in md_assemble()"),
-			the_ins.reloc[m].wid);
-	    }
+	  n = m68k_fix_size (the_ins.reloc[m].wid);
 
 	  fixP = fix_new_exp (frag_now,
 			      ((toP - frag_now->fr_literal)
@@ -4717,7 +4718,7 @@ md_assemble (char *str)
 
   for (n = 0, fromP = &the_ins.opcode[0]; n < the_ins.nfrag; n++)
     {
-      int wid;
+      int wid, size;
 
       if (n == 0)
 	wid = 2 * the_ins.fragb[n].fragoff;
@@ -4747,28 +4748,29 @@ md_assemble (char *str)
 	}
       for (m = 0; m < the_ins.nrel; m++)
 	{
+	  /* Count the fields after the variable part from there.  */
 	  if ((the_ins.reloc[m].n) >= 2 * shorts_this_frag)
 	    {
 	      the_ins.reloc[m].n -= 2 * shorts_this_frag;
-	      break;
+	      continue;
 	    }
 	  wid = the_ins.reloc[m].wid;
 	  if (wid == 0)
 	    continue;
 	  the_ins.reloc[m].wid = 0;
-	  wid = (wid == 'b') ? 1 : (wid == 'w') ? 2 : (wid == 'l') ? 4 : 4000;
+	  size = m68k_fix_size (wid);
 
 	  fixP = fix_new_exp (frag_now,
 			      ((toP - frag_now->fr_literal)
 			       - the_ins.numo * 2 + the_ins.reloc[m].n),
-			      wid,
+			      size,
 			      &the_ins.reloc[m].exp,
 			      the_ins.reloc[m].pcrel,
-			      get_reloc_code (wid, the_ins.reloc[m].pcrel,
+			      get_reloc_code (size, the_ins.reloc[m].pcrel,
 					      the_ins.reloc[m].pic_reloc),
 			      the_ins.reloc[m].baserel);
 	  fixP->fx_pcrel_adjust = the_ins.reloc[m].pcrel_fix;
-	  fixP->fx_signed = the_ins.reloc[m].signed_word;
+	  fixP->fx_signed = wid == 'B' || the_ins.reloc[m].signed_word;
 	}
       (void) frag_var (rs_machine_dependent, FRAG_VAR_SIZE, 0,
 		       the_ins.fragb[n].fragty,
@@ -4790,25 +4792,25 @@ md_assemble (char *str)
     }
   for (m = 0; m < the_ins.nrel; m++)
     {
-      int wid;
+      int wid, size;
 
       wid = the_ins.reloc[m].wid;
       if (wid == 0)
 	continue;
       the_ins.reloc[m].wid = 0;
-      wid = (wid == 'b') ? 1 : (wid == 'w') ? 2 : (wid == 'l') ? 4 : 4000;
+      size = m68k_fix_size (wid);
 
       fixP = fix_new_exp (frag_now,
 			  ((the_ins.reloc[m].n + toP - frag_now->fr_literal)
 			   - shorts_this_frag * 2),
-			  wid,
+			  size,
 			  &the_ins.reloc[m].exp,
 			  the_ins.reloc[m].pcrel,
-			  get_reloc_code (wid, the_ins.reloc[m].pcrel,
+			  get_reloc_code (size, the_ins.reloc[m].pcrel,
 					  the_ins.reloc[m].pic_reloc),
 			  the_ins.reloc[m].baserel);
       fixP->fx_pcrel_adjust = the_ins.reloc[m].pcrel_fix;
-      fixP->fx_signed = the_ins.reloc[m].signed_word;
+      fixP->fx_signed = wid == 'B' || the_ins.reloc[m].signed_word;
     }
 }
 
