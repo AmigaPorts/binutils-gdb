@@ -1179,6 +1179,15 @@ amiga_perform_reloc (
   DPRINT(5,("%s: size=%u\n",r->howto->name,bfd_get_reloc_size(r->howto)));
   switch (r->howto->type)
     {
+    case H_ABS8:
+      /* LoadSeg has no 8-bit relocation, so the address of a hunk can't
+	 be used.  */
+      if (bfd_is_abs_section (target_section))
+	relocation = sym->value;
+      else
+	ret = bfd_reloc_notsupported;
+      break;
+
     case H_ABS16:
     case H_ABS32:
 AbsReloc:
