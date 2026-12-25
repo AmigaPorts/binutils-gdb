@@ -83,6 +83,8 @@ if { [istarget m68*-*-*] || [istarget fido*-*-*] } then {
     run_dump_test br-isab
     run_dump_test br-isac
 
+    run_dump_test fixup-after-relax
+
     run_dump_test ctrl-1
     run_dump_test ctrl-2
 

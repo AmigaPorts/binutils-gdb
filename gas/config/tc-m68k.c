@@ -4598,10 +4598,11 @@ md_assemble (char *str)
 	}
       for (m = 0; m < the_ins.nrel; m++)
 	{
+	  /* Count the fields after the variable part from there.  */
 	  if ((the_ins.reloc[m].n) >= 2 * shorts_this_frag)
 	    {
 	      the_ins.reloc[m].n -= 2 * shorts_this_frag;
-	      break;
+	      continue;
 	    }
 	  wid = the_ins.reloc[m].wid;
 	  if (wid == 0)
