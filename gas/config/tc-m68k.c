@@ -1421,6 +1421,115 @@ tc_gen_reloc (asection *section ATTRIBUTE_UNUSED, fixS *fixp)
    m68k_ip_begin() will crash.  */
 static htab_t op_hash;
 
+/* Multiply NUMBER, whose *SIZE digits of base 10000 start with the
+   lowest one, by FACTOR and add CARRY.  */
+
+static void
+decimal_multiply_add (unsigned short *number, unsigned int *size,
+		      unsigned int factor, unsigned int carry)
+{
+  unsigned int i;
+
+  for (i = 0; i < *size; i++)
+    {
+      carry += number[i] * factor;
+      number[i] = carry % 10000;
+      carry /= 10000;
+    }
+  for (; carry != 0; carry /= 10000)
+    number[(*size)++] = carry % 10000;
+}
+
+/* Convert generic_floating_point_number to the 6 WORDS of a packed
+   decimal number with 17 digits.  Return false if the exponent needs
+   more than three digits.  */
+
+static bool
+gen_to_packed (LITTLENUM_TYPE *words)
+{
+  /* 10**1000 has 208 littlenums, and 10**-1000 as many after the point.  */
+  enum { MAX_SCALE = 208 };
+  const FLONUM_TYPE *f = &generic_floating_point_number;
+  /* A littlenum adds at most 16 * log10 (5) digits, less than 12.  */
+  unsigned short number[(MAX_SCALE + SIZE_OF_LARGE_NUMBER) * 3];
+  char digits[ARRAY_SIZE (number) * 4 + 1];
+  const LITTLENUM_TYPE *lp;
+  unsigned int size = 0, count, i;
+  long scale = f->exponent, exponent = 0;
+  char *d = digits;
+
+  memset (words, 0, 6 * sizeof (*words));
+
+  if (f->sign != '+' && f->sign != '-')
+    {
+      /* Infinity has a fraction of 0, anything else is not a number.  */
+      words[0] = f->sign == 'N' ? 0xffff : 0x7fff;
+      if (f->sign != 'P' && f->sign != 'N')
+	memset (words + 2, 0xff, 4 * sizeof (*words));
+      return true;
+    }
+
+  if (f->sign == '-')
+    words[0] = 0x8000;
+  if (f->low > f->leader)
+    return true;
+
+  gas_assert (f->leader - f->low < SIZE_OF_LARGE_NUMBER);
+  if (scale > MAX_SCALE || scale + (f->leader - f->low) < -MAX_SCALE - 1)
+    return false;
+
+  for (lp = f->leader; lp >= f->low; lp--)
+    decimal_multiply_add (number, &size, 1 << LITTLENUM_NUMBER_OF_BITS, *lp);
+  if (size == 0)
+    return true;
+  for (; scale > 0; scale--)
+    decimal_multiply_add (number, &size, 1 << LITTLENUM_NUMBER_OF_BITS, 0);
+  /* 2**-16 is 5**16 * 10**-16.  */
+  for (; scale < 0; scale++, exponent -= 16)
+    for (i = 0; i < 4; i++)
+      decimal_multiply_add (number, &size, 5 * 5 * 5 * 5, 0);
+
+  for (i = size; i-- != 0; d += 4)
+    sprintf (d, "%04u", number[i]);
+  count = d - digits;
+  for (d = digits; *d == '0'; d++)
+    count--;
+  exponent += count - 1;
+
+  /* Pad short numbers, and round long ones to even.  */
+  for (i = 0; i < 17; i++)
+    number[i] = i < count ? d[i] - '0' : 0;
+  if (count > 17
+      && (d[17] > '5'
+	  || (d[17] == '5'
+	      && ((number[16] & 1) != 0
+		  || strspn (d + 18, "0") != count - 18))))
+    {
+      while (i != 0 && number[i - 1] == 9)
+	number[--i] = 0;
+      if (i != 0)
+	number[i - 1]++;
+      else
+	{
+	  number[0] = 1;
+	  exponent++;
+	}
+    }
+
+  if (exponent < 0)
+    {
+      words[0] |= 0x4000;
+      exponent = -exponent;
+    }
+  if (exponent > 999)
+    return false;
+  words[0] |= (exponent / 100 << 8 | exponent / 10 % 10 << 4 | exponent % 10);
+  words[1] = number[0];
+  for (i = 1; i < 17; i++)
+    words[2 + (i - 1) / 4] |= number[i] << (12 - (i - 1) % 4 * 4);
+  return true;
+}
+
 /* Assemble an m68k instruction.  */
 
 static void
@@ -2596,6 +2705,15 @@ m68k_ip (char *instring)
 		  outro = 15;
 		  break;
 		case 'p':
+		  if (op (&opP->disp) == O_big && offs (&opP->disp) <= 0)
+		    {
+		      if (!gen_to_packed (words))
+			opP->error = _("operand out of range");
+		      for (wordp = words; wordp < words + 6; wordp++)
+			addword (*wordp);
+		      baseo = 0;
+		      break;
+		    }
 		  baseo = 6;
 		  outro = -1;
 		  break;
