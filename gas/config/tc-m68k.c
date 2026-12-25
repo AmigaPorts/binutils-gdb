@@ -2592,7 +2592,7 @@ m68k_ip (char *instring)
 		  outro = 11;
 		  break;
 		case 'x':
-		  baseo = 5;
+		  baseo = 6;
 		  outro = 15;
 		  break;
 		case 'p':
@@ -2643,7 +2643,9 @@ m68k_ip (char *instring)
 		    addword (*wordp);
 		  break;
 		}
-	      gen_to_words (words, baseo, (long) outro);
+	      /* The precision of an extended number doesn't count the gap
+		 after its exponent.  */
+	      gen_to_words (words, outro == 15 ? 5 : baseo, (long) outro);
 	      for (wordp = words; baseo--; wordp++)
 		addword (*wordp);
 	      break;
