@@ -116,6 +116,7 @@ if { [istarget m68*-*-*] || [istarget fido*-*-*] } then {
 
     run_dump_test pmove
     run_dump_test float-exact
+    run_dump_test float-tie
 }
 if [info exists errorInfo] then {
     unset errorInfo
