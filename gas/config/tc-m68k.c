@@ -3319,6 +3319,8 @@ m68k_ip (char *instring)
 	      as_warn (_("Expression out of range, using 0"));
 	      tmpreg = 0;
 	    }
+	  if (isvar (&opP->disp))
+	    add_fix ('w', &opP->disp, 0, 0, opP->disp.baserel);
 	  addword (tmpreg);
 	  break;
 
