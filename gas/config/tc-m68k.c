@@ -1531,6 +1531,15 @@ m68080_bank_prefix (const char *args, int count)
   int regs = 0;
   int i, n;
 
+  /* Skip the selector in front of the source and the destination of
+     perm.  */
+  if (startswith (args, "#K"))
+    {
+      args += 2;
+      op++;
+      count--;
+    }
+
   /* Branch targets and the offset and width of a bit field have no
      bank.  */
   for (i = 0; i < count; i++)
@@ -1898,6 +1907,14 @@ m68k_ip (char *instring)
 			   && ! isvar (&opP->disp)
 			   && (opP->disp.exp.X_op != O_constant
 			       || ! issword (opP->disp.exp.X_add_number)))
+		    losing++;
+		  else if (s[1] == 'K'
+			   && (opP->disp.exp.X_op != O_constant
+			       || (valueT) opP->disp.exp.X_add_number > 0xfff
+			       /* With a bank prefix, perm takes an address
+				  register for one of e0-e23.  */
+			       || (opP[1].mode == AREG && opP[1].bank != 0)
+			       || (opP[2].mode == AREG && opP[2].bank != 0)))
 		    losing++;
 		  break;
 
@@ -3310,6 +3327,9 @@ m68k_ip (char *instring)
 	      insop (tmpreg >> 16, opcode);
 	      if (isvar (&opP->disp))
 		the_ins.reloc[the_ins.nrel - 1].n = (opcode->m_codenum) * 2;
+	      break;
+	    case 'K':
+	      the_ins.opcode[1] |= tmpreg;
 	      break;
 	    case '3':
 	      tmpreg &= 0xFF;
