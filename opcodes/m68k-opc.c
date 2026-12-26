@@ -32,6 +32,19 @@
    the type of the operand and the second describes the encoding.
    include/opcodes/m68k.h describes them in detail.  */
 
+/* AMMX of the Apollo 68080.  The size, quadword by default, is that of
+   immediate data.  */
+#define AMMX(name, opcode, mask, args) \
+  {name, 4, opcode, mask, "Nq" args, m68080 }, \
+  {name "q", 4, opcode, mask, "Nq" args, m68080 }, \
+  {name "w", 4, opcode, mask, "Nw" args, m68080 }
+/* With a source, a second source and a destination.  */
+#define AMMX3(name, code) \
+  AMMX (name, two(0xfe00, code), two(0xfe00, 0x00ff), "5X5Y")
+/* With a source and a destination.  */
+#define AMMX2(name, code) \
+  AMMX (name, two(0xfe00, code), two(0xfe80, 0xf0ff), "5Y")
+
 const struct m68k_opcode m68k_opcodes[] =
 {
 {"abcd", 2,	one(0140400),	one(0170770), "DsDd", m68000up },
@@ -48,6 +61,8 @@ const struct m68k_opcode m68k_opcodes[] =
 
 {"addqb", 2,	one(0050000),	one(0170700), "Qd$b", m68000up },
 {"addqw", 2,	one(0050100),	one(0170700), "Qd%w", m68000up },
+/* The Apollo 68080 has these for b0 to b7.  */
+{"addql", 2,	one(0050010),	one(0170770), "Qd8s", m68080 },
 {"addql", 2,	one(0050200),	one(0170700), "Qd%l", m68000up | mcfisa_a },
 
 /* The add opcode can generate the adda, addi, and addq instructions.  */
@@ -118,6 +133,24 @@ const struct m68k_opcode m68k_opcodes[] =
 {"asrw", 2,	one(0160300),	one(0177700), "~s",   m68000up },
 {"asrl", 2,	one(0160200),	one(0170770), "QdDs", m68000up | mcfisa_a },
 {"asrl", 2,	one(0160240),	one(0170770), "DdDs", m68000up | mcfisa_a },
+
+/* Apollo 68080: an odd byte displacement reaches twice as far.  */
+{"bhis2", 2,	one(0061001),	one(0177401), "Be", m68080 },
+{"blss2", 2,	one(0061401),	one(0177401), "Be", m68080 },
+{"bccs2", 2,	one(0062001),	one(0177401), "Be", m68080 },
+{"bcss2", 2,	one(0062401),	one(0177401), "Be", m68080 },
+{"bnes2", 2,	one(0063001),	one(0177401), "Be", m68080 },
+{"beqs2", 2,	one(0063401),	one(0177401), "Be", m68080 },
+{"bvcs2", 2,	one(0064001),	one(0177401), "Be", m68080 },
+{"bvss2", 2,	one(0064401),	one(0177401), "Be", m68080 },
+{"bpls2", 2,	one(0065001),	one(0177401), "Be", m68080 },
+{"bmis2", 2,	one(0065401),	one(0177401), "Be", m68080 },
+{"bges2", 2,	one(0066001),	one(0177401), "Be", m68080 },
+{"blts2", 2,	one(0066401),	one(0177401), "Be", m68080 },
+{"bgts2", 2,	one(0067001),	one(0177401), "Be", m68080 },
+{"bles2", 2,	one(0067401),	one(0177401), "Be", m68080 },
+{"bras2", 2,	one(0060001),	one(0177401), "Be", m68080 },
+{"bsrs2", 2,	one(0060401),	one(0177401), "Be", m68080 },
 
 {"bhiw", 2,	one(0061000),	one(0177777), "BW", m68000up | mcfisa_a },
 {"blsw", 2,	one(0061400),	one(0177777), "BW", m68000up | mcfisa_a },
@@ -295,6 +328,7 @@ const struct m68k_opcode m68k_opcodes[] =
 {"cmpw", 4,	one(0006100),	one(0177700), "#wDs", mcfisa_b | mcfisa_c },
 {"cmpw", 2,	one(0130510),	one(0170770), "+s+d", m68000up },
 {"cmpw", 2,	one(0130100),	one(0170700), "*wDd", m68000up | mcfisa_b | mcfisa_c },
+{"cmpl", 2,	one(0140600),	one(0170770), "8sDd", m68080 }, /* Apollo 68080 */
 {"cmpl", 2,	one(0130700),	one(0170700), "*lAd", m68000up | mcfisa_a },
 {"cmpl", 6,	one(0006200),	one(0177700), "#l$s", m68000 | m68010 },
 {"cmpl", 6,	one(0006200),	one(0177700), "#l@s", m68020up | cpu32 | fido_a },
@@ -326,6 +360,24 @@ const struct m68k_opcode m68k_opcodes[] =
 {"cp0st",    6, one (0176600), one (01777700), ".R1pwjEK3", mcfisa_a},
 {"cp1st",    6, one (0177600), one (01777700), ".R1pwjEK3", mcfisa_a},
 
+/* Apollo 68080: a long counter, shown by an odd displacement.  */
+{"dbccl", 2,	one(0052310),	one(0177770), "DsB~", m68080 },
+{"dbcsl", 2,	one(0052710),	one(0177770), "DsB~", m68080 },
+{"dbeql", 2,	one(0053710),	one(0177770), "DsB~", m68080 },
+{"dbfl", 2,	one(0050710),	one(0177770), "DsB~", m68080 },
+{"dbgel", 2,	one(0056310),	one(0177770), "DsB~", m68080 },
+{"dbgtl", 2,	one(0057310),	one(0177770), "DsB~", m68080 },
+{"dbhil", 2,	one(0051310),	one(0177770), "DsB~", m68080 },
+{"dblel", 2,	one(0057710),	one(0177770), "DsB~", m68080 },
+{"dblsl", 2,	one(0051710),	one(0177770), "DsB~", m68080 },
+{"dbltl", 2,	one(0056710),	one(0177770), "DsB~", m68080 },
+{"dbmil", 2,	one(0055710),	one(0177770), "DsB~", m68080 },
+{"dbnel", 2,	one(0053310),	one(0177770), "DsB~", m68080 },
+{"dbpll", 2,	one(0055310),	one(0177770), "DsB~", m68080 },
+{"dbtl", 2,	one(0050310),	one(0177770), "DsB~", m68080 },
+{"dbvcl", 2,	one(0054310),	one(0177770), "DsB~", m68080 },
+{"dbvsl", 2,	one(0054710),	one(0177770), "DsB~", m68080 },
+
 {"dbcc", 2,	one(0052310),	one(0177770), "DsBw", m68000up },
 {"dbcs", 2,	one(0052710),	one(0177770), "DsBw", m68000up },
 {"dbeq", 2,	one(0053710),	one(0177770), "DsBw", m68000up },
@@ -342,8 +394,6 @@ const struct m68k_opcode m68k_opcodes[] =
 {"dbt", 2,	one(0050310),	one(0177770), "DsBw", m68000up },
 {"dbvc", 2,	one(0054310),	one(0177770), "DsBw", m68000up },
 {"dbvs", 2,	one(0054710),	one(0177770), "DsBw", m68000up },
-
-{"dbral", 2, one(0050710), one(0177770), "DsB~", m68080 },   // APOLLO 68080 DBRAL
 
 {"divsw", 2,	one(0100700),	one(0170700), ";wDd", m68000up | mcfhwdiv },
 
@@ -395,6 +445,9 @@ const struct m68k_opcode m68k_opcodes[] =
 
 {"extw", 2,	one(0044200),	one(0177770), "Ds", m68000up|mcfisa_a },
 {"extl", 2,	one(0044300),	one(0177770), "Ds", m68000up|mcfisa_a },
+/* Apollo 68080.  */
+{"extubl", 2,	one(0045700),	one(0177770), "Ds", m68080 },
+{"extuwl", 2,	one(0046700),	one(0177770), "Ds", m68080 },
 {"extbl", 2,	one(0044700),	one(0177770), "Ds", m68020up | cpu32 | fido_a | mcfisa_a },
 
 {"ff1", 2,   	one(0002300), one(0177770), "Ds", mcfisa_aa | mcfisa_c},
@@ -675,6 +728,39 @@ const struct m68k_opcode m68k_opcodes[] =
 {"fcoshx", 4,	two(0xF000, 0x4819), two(0xF1C0, 0xFC7F), "Ii;xF7", mfloat },
 {"fcoshx", 4,	two(0xF000, 0x0019), two(0xF1C0, 0xE07F), "IiFt",   mfloat },
 
+{"fdbeql", 4,	two(0xF048, 0x0001), two(0xF1F8, 0xFFFF), "IiDsB~", m68080 },
+{"fdbfl", 4,	two(0xF048, 0x0000), two(0xF1F8, 0xFFFF), "IiDsB~", m68080 },
+{"fdbgel", 4,	two(0xF048, 0x0013), two(0xF1F8, 0xFFFF), "IiDsB~", m68080 },
+{"fdbgll", 4,	two(0xF048, 0x0016), two(0xF1F8, 0xFFFF), "IiDsB~", m68080 },
+{"fdbglel", 4,	two(0xF048, 0x0017), two(0xF1F8, 0xFFFF), "IiDsB~", m68080 },
+{"fdbgtl", 4,	two(0xF048, 0x0012), two(0xF1F8, 0xFFFF), "IiDsB~", m68080 },
+{"fdblel", 4,	two(0xF048, 0x0015), two(0xF1F8, 0xFFFF), "IiDsB~", m68080 },
+{"fdbltl", 4,	two(0xF048, 0x0014), two(0xF1F8, 0xFFFF), "IiDsB~", m68080 },
+{"fdbnel", 4,	two(0xF048, 0x000E), two(0xF1F8, 0xFFFF), "IiDsB~", m68080 },
+{"fdbngel", 4,	two(0xF048, 0x001C), two(0xF1F8, 0xFFFF), "IiDsB~", m68080 },
+{"fdbngll", 4,	two(0xF048, 0x0019), two(0xF1F8, 0xFFFF), "IiDsB~", m68080 },
+{"fdbnglel", 4,	two(0xF048, 0x0018), two(0xF1F8, 0xFFFF), "IiDsB~", m68080 },
+{"fdbngtl", 4,	two(0xF048, 0x001D), two(0xF1F8, 0xFFFF), "IiDsB~", m68080 },
+{"fdbnlel", 4,	two(0xF048, 0x001A), two(0xF1F8, 0xFFFF), "IiDsB~", m68080 },
+{"fdbnltl", 4,	two(0xF048, 0x001B), two(0xF1F8, 0xFFFF), "IiDsB~", m68080 },
+{"fdbogel", 4,	two(0xF048, 0x0003), two(0xF1F8, 0xFFFF), "IiDsB~", m68080 },
+{"fdbogll", 4,	two(0xF048, 0x0006), two(0xF1F8, 0xFFFF), "IiDsB~", m68080 },
+{"fdbogtl", 4,	two(0xF048, 0x0002), two(0xF1F8, 0xFFFF), "IiDsB~", m68080 },
+{"fdbolel", 4,	two(0xF048, 0x0005), two(0xF1F8, 0xFFFF), "IiDsB~", m68080 },
+{"fdboltl", 4,	two(0xF048, 0x0004), two(0xF1F8, 0xFFFF), "IiDsB~", m68080 },
+{"fdborl", 4,	two(0xF048, 0x0007), two(0xF1F8, 0xFFFF), "IiDsB~", m68080 },
+{"fdbseql", 4,	two(0xF048, 0x0011), two(0xF1F8, 0xFFFF), "IiDsB~", m68080 },
+{"fdbsfl", 4,	two(0xF048, 0x0010), two(0xF1F8, 0xFFFF), "IiDsB~", m68080 },
+{"fdbsnel", 4,	two(0xF048, 0x001E), two(0xF1F8, 0xFFFF), "IiDsB~", m68080 },
+{"fdbstl", 4,	two(0xF048, 0x001F), two(0xF1F8, 0xFFFF), "IiDsB~", m68080 },
+{"fdbtl", 4,	two(0xF048, 0x000F), two(0xF1F8, 0xFFFF), "IiDsB~", m68080 },
+{"fdbueql", 4,	two(0xF048, 0x0009), two(0xF1F8, 0xFFFF), "IiDsB~", m68080 },
+{"fdbugel", 4,	two(0xF048, 0x000B), two(0xF1F8, 0xFFFF), "IiDsB~", m68080 },
+{"fdbugtl", 4,	two(0xF048, 0x000A), two(0xF1F8, 0xFFFF), "IiDsB~", m68080 },
+{"fdbulel", 4,	two(0xF048, 0x000D), two(0xF1F8, 0xFFFF), "IiDsB~", m68080 },
+{"fdbultl", 4,	two(0xF048, 0x000C), two(0xF1F8, 0xFFFF), "IiDsB~", m68080 },
+{"fdbunl", 4,	two(0xF048, 0x0008), two(0xF1F8, 0xFFFF), "IiDsB~", m68080 },
+
 {"fdbeq", 4,	two(0xF048, 0x0001), two(0xF1F8, 0xFFFF), "IiDsBw", mfloat },
 {"fdbf", 4,	two(0xF048, 0x0000), two(0xF1F8, 0xFFFF), "IiDsBw", mfloat },
 {"fdbge", 4,	two(0xF048, 0x0013), two(0xF1F8, 0xFFFF), "IiDsBw", mfloat },
@@ -882,6 +968,7 @@ const struct m68k_opcode m68k_opcodes[] =
 {"fmoveb", 4,	two(0xF000, 0x7800), two(0xF1C0, 0xFC7F), "IiF7$b", mfloat },
 {"fmoved", 4,	two(0xF000, 0x5400), two(0xF1C0, 0xFC7F), "Ii;FF7", mfloat },
 {"fmoved", 4,	two(0xF000, 0x7400), two(0xF1C0, 0xFC7F), "IiF7~F", mfloat },
+{"fmoved", 4,	two(0xF000, 0x7400), two(0xF1F8, 0xFC7F), "IiF7Ds", m68080 },
 {"fmoved", 4,	two(0xF000, 0x0000), two(0xF1C0, 0xE07F), "IiF8F7", cfloat },
 {"fmoved", 4,	two(0xF000, 0x5400), two(0xF1C0, 0xFC7F), "IiwsF7", cfloat },
 {"fmoved", 4,	two(0xF000, 0x7400), two(0xF1C0, 0xFC7F), "IiF7ws", cfloat },
@@ -950,6 +1037,25 @@ const struct m68k_opcode m68k_opcodes[] =
 {"fdmovex", 4,	two(0xF000, 0x0044), two(0xF1C0, 0xE07F), "IiF8F7", m68040up },
 {"fdmovex", 4,	two(0xF000, 0x4844), two(0xF1C0, 0xFC7F), "Ii;xF7", m68040up },
 {"fdmovep", 4,	two(0xF000, 0x4C44), two(0xF1C0, 0xFC7F), "Ii;pF7", m68040up },
+
+/* Apollo 68080.  */
+{"fmoveurzb", 4,	two(0xF000, 0x7803), two(0xF1C0, 0xFC7F), "IiF7$b", m68080 },
+{"fmoveurzw", 4,	two(0xF000, 0x7003), two(0xF1C0, 0xFC7F), "IiF7$w", m68080 },
+{"fmoveurzl", 4,	two(0xF000, 0x6003), two(0xF1C0, 0xFC7F), "IiF7$l", m68080 },
+{"fmoverzb", 4,	two(0xF000, 0x7801), two(0xF1C0, 0xFC7F), "IiF7$b", m68080 },
+{"fmoverzw", 4,	two(0xF000, 0x7001), two(0xF1C0, 0xFC7F), "IiF7$w", m68080 },
+{"fmoverzl", 4,	two(0xF000, 0x6001), two(0xF1C0, 0xFC7F), "IiF7$l", m68080 },
+/* fmove between two of e0 to e23: from and to the floating-point register.  */
+{"floadib", 4,	two(0xF000, 0x5800), two(0xF1C0, 0xFC7F), "IiDsF7", m68080 },
+{"floadid", 4,	two(0xF000, 0x5400), two(0xF1C0, 0xFC7F), "IiDsF7", m68080 },
+{"floadil", 4,	two(0xF000, 0x4000), two(0xF1C0, 0xFC7F), "IiDsF7", m68080 },
+{"floadis", 4,	two(0xF000, 0x4400), two(0xF1C0, 0xFC7F), "IiDsF7", m68080 },
+{"floadiw", 4,	two(0xF000, 0x5000), two(0xF1C0, 0xFC7F), "IiDsF7", m68080 },
+{"fstoreib", 4,	two(0xF000, 0x7800), two(0xF1C0, 0xFC7F), "IiF7Ds", m68080 },
+{"fstoreid", 4,	two(0xF000, 0x7400), two(0xF1C0, 0xFC7F), "IiF7Ds", m68080 },
+{"fstoreil", 4,	two(0xF000, 0x6000), two(0xF1C0, 0xFC7F), "IiF7Ds", m68080 },
+{"fstoreis", 4,	two(0xF000, 0x6400), two(0xF1C0, 0xFC7F), "IiF7Ds", m68080 },
+{"fstoreiw", 4,	two(0xF000, 0x7000), two(0xF1C0, 0xFC7F), "IiF7Ds", m68080 },
 
 {"fmovecrx", 4,	two(0xF000, 0x5C00), two(0xF1FF, 0xFC00), "Ii#CF7", mfloat },
 
@@ -1473,6 +1579,9 @@ const struct m68k_opcode m68k_opcodes[] =
 {"jbsr", 2,	one(0060400),	one(0177400), "Bs", m68000up | mcfisa_a },
 {"jbsr", 2,	one(0047200),	one(0177700), "!s", m68000up | mcfisa_a },
 
+/* The Apollo 68080 has these for b0 to b7.  */
+{"lea", 2,	one(0040500),	one(0170700), "!s8d", m68080 },
+{"lea", 2,	one(0040710),	one(0170770), "9sAd", m68080 },
 {"lea", 2,	one(0040700),	one(0170700), "!sAd", m68000up | mcfisa_a },
 
 {"lpstop", 6,	two(0174000,0000700),two(0177777,0177777),"#w", cpu32 | fido_a | m68060 },
@@ -1556,6 +1665,7 @@ const struct m68k_opcode m68k_opcodes[] =
 
 	jtc@cygnus.com - 97/01/24.  */
 
+{"moveal", 2,	one(0010100),	one(0170700), ";l8d", m68080 }, /* Apollo 68080 */
 {"moveal", 2,	one(0020100),	one(0170700), "*lAd", m68000up | mcfisa_a },
 {"moveaw", 2,	one(0030100),	one(0170700), "*wAd", m68000up | mcfisa_a },
 
@@ -1618,6 +1728,9 @@ const struct m68k_opcode m68k_opcodes[] =
 {"movew", 2,	one(0043300),	one(0177770), "DsSd", mcfisa_a },
 {"movew", 4,	one(0043374),	one(0177777), "#wSd", mcfisa_a },
 
+/* The Apollo 68080 has these for b0 to b7.  */
+{"movel", 2,	one(0010100),	one(0170700), ";l8d", m68080 },
+{"movel", 2,	one(0010010),	one(0170070), "8s$d", m68080 },
 {"movel", 2,	one(0070000),	one(0170400), "MsDd", m68000up | mcfisa_a },
 {"movel", 2,	one(0020000),	one(0170000), "*l%d", m68000up },
 {"movel", 2,	one(0020000),	one(0170000), "ms%d", mcfisa_a },
@@ -1676,14 +1789,33 @@ const struct m68k_opcode m68k_opcodes[] =
 {"mvzb", 2,	one(0070600),	one(0170700), "*bDd", mcfisa_b | mcfisa_c },
 {"mvzw", 2,	one(0070700),	one(0170700), "*wDd", mcfisa_b | mcfisa_c },
 
-{"moviwl",4,    one(0121000),   one(0177700), "#w$s", m68080 }, // Apollo 68080
+{"moviwl", 4,	one(0030075),	one(0170077), "#w$d", m68080 }, /* Apollo 68080 */
 {"mov3ql", 2,   one(0120100),   one(0170700), "xd%s", m68080 }, // Apollo 68080
 {"mvsb", 2,     one(0120400),   one(0170700), "*bDd", m68080 }, // Apollo 68080
 {"mvsw", 2,     one(0120500),   one(0170700), "*wDd", m68080 }, // Apollo 68080
 {"mvzb", 2,     one(0120600),   one(0170700), "*bDd", m68080 }, // Apollo 68080
 {"mvzw", 2,     one(0120700),   one(0170700), "*wDd", m68080 }, // Apollo 68080
-{"move2l", 4,   two(0007200, 000021), two(0177700, 006077), "$sR1R2", m68080 }, // APOLLO 68080 
-{"move2l", 4,   two(0007200, 004021), two(0177700, 006077), "R1R2$s", m68080 }, // APOLLO 68080
+/* Apollo 68080.  */
+{"move2b", 4,	two(0007000, 0000021), two(0177700, 006077), "$sR1R2", m68080 },
+{"move2b", 4,	two(0007000, 0004021), two(0177700, 006077), "R1R2$s", m68080 },
+{"move2w", 4,	two(0007100, 0000021), two(0177700, 006077), "$sR1R2", m68080 },
+{"move2w", 4,	two(0007100, 0004021), two(0177700, 006077), "R1R2$s", m68080 },
+{"move2l", 4,	two(0007200, 0000021), two(0177700, 006077), "$sR1R2", m68080 },
+{"move2l", 4,	two(0007200, 0004021), two(0177700, 006077), "R1R2$s", m68080 },
+{"movehw", 4,	two(0007100, 0000023), two(0177700, 0107777), "@sD1", m68080 },
+{"movehw", 4,	two(0007100, 0004023), two(0177700, 0107777), "D1~s", m68080 },
+{"movexl", 4,	two(0007200, 0000020), two(0177700, 0007777), "@sR1", m68080 },
+{"movexl", 4,	two(0007210, 0000020), two(0177770, 0007777), "AsR1", m68080 },
+{"movexl", 4,	two(0007200, 0004020), two(0177700, 0007777), "R1~s", m68080 },
+{"movexw", 4,	two(0007100, 0000020), two(0177700, 0007777), "@sR1", m68080 },
+{"movexw", 4,	two(0007110, 0000020), two(0177770, 0007777), "AsR1", m68080 },
+{"movexw", 4,	two(0007100, 0004020), two(0177700, 0007777), "R1~s", m68080 },
+{"movz2b", 4,	two(0007000, 0000022), two(0177700, 0107077), "|sD1D2", m68080 },
+{"movz2w", 4,	two(0007100, 0000022), two(0177700, 0107077), "|sD1D2", m68080 },
+{"movzb", 4,	two(0007000, 0000026), two(0177700, 0107777), "@sD1", m68080 },
+{"movzb", 4,	two(0007000, 0004026), two(0177700, 0107777), "D1~s", m68080 },
+{"movzw", 4,	two(0007100, 0000026), two(0177700, 0107777), "@sD1", m68080 },
+{"movzw", 4,	two(0007100, 0004026), two(0177700, 0107777), "D1~s", m68080 },
 
 {"movesb", 4,	two(0007000, 0),     two(0177700, 07777), "~sR1", m68010up },
 {"movesb", 4,	two(0007000, 04000), two(0177700, 07777), "R1~s", m68010up },
@@ -1691,6 +1823,16 @@ const struct m68k_opcode m68k_opcodes[] =
 {"movesw", 4,	two(0007100, 04000), two(0177700, 07777), "R1~s", m68010up },
 {"movesl", 4,	two(0007200, 0),     two(0177700, 07777), "~sR1", m68010up },
 {"movesl", 4,	two(0007200, 04000), two(0177700, 07777), "R1~s", m68010up },
+
+/* The 68080 has an instruction of its own by this name.  */
+{"movsb", 4,	two(0007000, 0000024), two(0177700, 0107777), "@sD1", m68080 },
+{"movsb", 4,	two(0007000, 0004024), two(0177700, 0107777), "D1~s", m68080 },
+{"movsb", 4,	two(0007000, 0),     two(0177700, 07777), "~sR1", m68010up & ~m68080 },
+{"movsb", 4,	two(0007000, 04000), two(0177700, 07777), "R1~s", m68010up & ~m68080 },
+{"movsw", 4,	two(0007100, 0000024), two(0177700, 0107777), "@sD1", m68080 },
+{"movsw", 4,	two(0007100, 0004024), two(0177700, 0107777), "D1~s", m68080 },
+{"movsw", 4,	two(0007100, 0),     two(0177700, 07777), "~sR1", m68010up & ~m68080 },
+{"movsw", 4,	two(0007100, 04000), two(0177700, 07777), "R1~s", m68010up & ~m68080 },
 
 {"move16", 4,	two(0xf620, 0x8000), two(0xfff8, 0x8fff), "+s+1", m68040up },
 {"move16", 2,	one(0xf600),		one(0xfff8), "+s_L", m68040up },
@@ -1838,6 +1980,72 @@ const struct m68k_opcode m68k_opcodes[] =
 {"pdbws", 4,	two(0xf048, 0x0008),	two(0xfff8, 0xffff), "DsBw", m68851 },
 
 {"pea", 2,	one(0044100),		one(0177700), "!s", m68000up|mcfisa_a },
+
+AMMX ("bflyb", two(0xfe00, 0x1c), two(0xfe00, 0x01ff), "5X5Y6Y"),
+AMMX ("bflyw", two(0xfe00, 0x1d), two(0xfe00, 0x01ff), "5X5Y6Y"),
+AMMX3 ("bsel", 0x29),
+AMMX2 ("c2p", 0x28),
+AMMX2 ("load", 0x01),
+AMMX ("loadi", two(0xfe00, 0x1001), two(0xfe80, 0xf0ff), "5Y"),
+{"lslq", 4,	two(0xfe00, 0x38), two(0xfe00, 0x00ff), "Nq5X5Y", m68080 },
+{"lslq", 4,	two(0xfe00, 0x38), two(0xfe00, 0x00ff), "Nw5X5Y", m68080 },
+{"lslqq", 4,	two(0xfe00, 0x38), two(0xfe00, 0x00ff), "Nq5X5Y", m68080 },
+{"lslqw", 4,	two(0xfe00, 0x38), two(0xfe00, 0x00ff), "Nw5X5Y", m68080 },
+{"lsrq", 4,	two(0xfe00, 0x39), two(0xfe00, 0x00ff), "Nq5X5Y", m68080 },
+{"lsrq", 4,	two(0xfe00, 0x39), two(0xfe00, 0x00ff), "Nw5X5Y", m68080 },
+{"lsrqq", 4,	two(0xfe00, 0x39), two(0xfe00, 0x00ff), "Nq5X5Y", m68080 },
+{"lsrqw", 4,	two(0xfe00, 0x39), two(0xfe00, 0x00ff), "Nw5X5Y", m68080 },
+{"minterm", 4,	two(0xfe00, 0x2a), two(0xfeb3, 0xf0ff), "7u5Y", m68080 },
+{"pack3216", 4,	two(0xfe00, 0x07), two(0xfe00, 0x00ff), "5X5YPs", m68080 },
+{"packuswb", 4,	two(0xfe00, 0x06), two(0xfe00, 0x00ff), "5X5YPs", m68080 },
+AMMX3 ("paddb", 0x10),
+AMMX3 ("paddusb", 0x14),
+AMMX3 ("paddusw", 0x15),
+AMMX3 ("paddw", 0x11),
+AMMX3 ("pand", 0x08),
+AMMX3 ("pandn", 0x0b),
+AMMX3 ("pavgb", 0x0c),
+AMMX3 ("pcmpeqb", 0x20),
+AMMX3 ("pcmpeqw", 0x21),
+AMMX3 ("pcmpgeb", 0x2c),
+AMMX3 ("pcmpgew", 0x2d),
+AMMX3 ("pcmpgtb", 0x2e),
+AMMX3 ("pcmpgtw", 0x2f),
+AMMX3 ("pcmphib", 0x22),
+AMMX3 ("pcmphiw", 0x23),
+AMMX3 ("peor", 0x0a),
+AMMX3 ("pmaxsb", 0x34),
+AMMX3 ("pmaxsw", 0x35),
+AMMX3 ("pmaxub", 0x36),
+AMMX3 ("pmaxuw", 0x37),
+AMMX3 ("pminsb", 0x30),
+AMMX3 ("pminsw", 0x31),
+AMMX3 ("pminub", 0x32),
+AMMX3 ("pminuw", 0x33),
+AMMX3 ("pmul88", 0x18),
+AMMX3 ("pmula", 0x19),
+AMMX3 ("pmulh", 0x1a),
+AMMX3 ("pmull", 0x1b),
+AMMX3 ("por", 0x09),
+AMMX3 ("psubb", 0x12),
+AMMX3 ("psubusb", 0x16),
+AMMX3 ("psubusw", 0x17),
+AMMX3 ("psubw", 0x13),
+{"store", 4,	two(0xfe00, 0x04), two(0xfe40, 0x0fff), "5XPs", m68080 },
+{"storeq", 4,	two(0xfe00, 0x04), two(0xfe40, 0x0fff), "5XPs", m68080 },
+{"storec", 4,	two(0xfe00, 0x24), two(0xfe00, 0x00ff), "5X5YPs", m68080 },
+{"storei", 4,	two(0xfe00, 0x104), two(0xfe40, 0x0fff), "5XPs", m68080 },
+{"storeiq", 4,	two(0xfe00, 0x104), two(0xfe40, 0x0fff), "5XPs", m68080 },
+{"storeilm", 4,	two(0xfe00, 0x25), two(0xfe00, 0x00ff), "5X5YPs", m68080 },
+{"storem", 4,	two(0xfe00, 0x05), two(0xfe00, 0x00ff), "5X5YPs", m68080 },
+{"storem3", 4,	two(0xfe00, 0x26), two(0xfe40, 0x0cff), "5X#YPs", m68080 },
+{"storem3", 4,	two(0xfe00, 0x26), two(0xfe00, 0x00ff), "5X5YPs", m68080 },
+{"transhi", 4,	two(0xfe00, 0x02), two(0xfeb3, 0xf1ff), "7u5Y6Y", m68080 },
+{"translo", 4,	two(0xfe00, 0x03), two(0xfeb3, 0xf1ff), "7u5Y6Y", m68080 },
+AMMX ("unpack1632", two(0xfe00, 0x1e), two(0xfe80, 0xf1ff), "5Y6Y"),
+{"vperm", 4,	two(0xfe3f, 0), two(0xfe3f, 0x00f0), ".#V5U5X5Y", m68080 },
+
+{"perm", 4,	two(0x4cc0, 0), two(0xfff0, 0), ".#KRsR1", m68080 }, /* Apollo 68080 */
 
 {"pflusha", 2,	one(0xf518),		one(0xfff8), "", m68040up },
 {"pflusha", 4,	two(0xf000,0x2400), two(0xffff,0xffff), "", m68030 | m68851 },
@@ -2057,6 +2265,8 @@ const struct m68k_opcode m68k_opcodes[] =
 
   /* Traps have to come before conditional sets, as they have a more
      specific opcode.  */
+{"touch", 2,	one(0xf630),	one(0xfff8), "Pi", m68080 }, /* Apollo 68080 */
+
 {"trapcc", 2,	one(0052374),	one(0177777), "", m68020up | cpu32 | fido_a },
 {"trapcs", 2,	one(0052774),	one(0177777), "", m68020up | cpu32 | fido_a },
 {"trapeq", 2,	one(0053774),	one(0177777), "", m68020up | cpu32 | fido_a },
@@ -2162,6 +2372,7 @@ const struct m68k_opcode m68k_opcodes[] =
 
 {"subqb", 2,	one(0050400),	one(0170700), "Qd$b", m68000up },
 {"subqw", 2,	one(0050500),	one(0170700), "Qd%w", m68000up },
+{"subql", 2,	one(0050410),	one(0170770), "Qd8s", m68080 }, /* Apollo 68080 */
 {"subql", 2,	one(0050600),	one(0170700), "Qd%l", m68000up | mcfisa_a },
 
 /* The sub opcode can generate the suba, subi, and subq instructions.  */
@@ -2289,6 +2500,22 @@ const struct m68k_opcode_alias m68k_opcode_aliases[] =
   { "bleb",	"bles", },
   { "brab",	"bras", },
   { "bsrb",	"bsrs", },
+  { "bhib2",	"bhis2", },
+  { "blsb2",	"blss2", },
+  { "bccb2",	"bccs2", },
+  { "bcsb2",	"bcss2", },
+  { "bneb2",	"bnes2", },
+  { "beqb2",	"beqs2", },
+  { "bvcb2",	"bvcs2", },
+  { "bvsb2",	"bvss2", },
+  { "bplb2",	"bpls2", },
+  { "bmib2",	"bmis2", },
+  { "bgeb2",	"bges2", },
+  { "bltb2",	"blts2", },
+  { "bgtb2",	"bgts2", },
+  { "bleb2",	"bles2", },
+  { "brab2",	"bras2", },
+  { "bsrb2",	"bsrs2", },
   { "bhs",	"bccw" },
   { "bhss",	"bccs" },
   { "bhsb",	"bccs" },
@@ -2344,6 +2571,7 @@ const struct m68k_opcode_alias m68k_opcode_aliases[] =
   { "dbhs",	"dbcc", },
   { "dbhsw",	"dbcc", },
   { "dbra",	"dbf", },
+  { "dbral",	"dbfl", },
   { "dbraw",	"dbf", },
   { "tdivsl",	"divsll", },
   { "divs",	"divsw", },
@@ -2450,9 +2678,8 @@ const struct m68k_opcode_alias m68k_opcode_aliases[] =
   { "movecl",	"movec", },
   { "movpl",	"movepl", },
   { "movw",	"movew", },
-  { "movsb",	"movesb", },
   { "movsl",	"movesl", },
-  { "movsw",	"movesw", },
+  { "moveh",	"movehw", },
   { "mov3q",	"mov3ql", },
 
   { "tdivul",	"divull", },	/* For m68k-svr4.  */
