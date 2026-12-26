@@ -2511,10 +2511,20 @@ void morphos_add_sdkid_if_missing(void)
 	      ptr += fix;
 	    }
 
-	  ptr = memmem (msg, sz, "MorphOS_SDK: ", 13);
-	  /* Either at the beginning of section or preceeded by \0 */
-	  if (ptr == msg || (ptr && ptr[-1] == '\0'))
-	    morphos_sdkid_seen = true;
+	  /* Only count SDK IDs at the start of a .comment record.  */
+	  ptr = msg;
+	  while (ptr < msg + sz)
+	    {
+	      char *nul = memchr (ptr, 0, msg + sz - ptr);
+	      if (!nul)
+		break;
+	      if (startswith (ptr, "MorphOS_SDK: "))
+		{
+		  morphos_sdkid_seen = true;
+		  break;
+		}
+	      ptr = nul + 1;
+	    }
 
 	  free (msg);
 	}

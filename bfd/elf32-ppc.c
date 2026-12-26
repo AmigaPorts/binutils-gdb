@@ -8234,6 +8234,19 @@ ppc_elf_relocate_section (struct bfd_link_info *info,
 	case R_PPC_REL14:
 	case R_PPC_REL14_BRTAKEN:
 	case R_PPC_REL14_BRNTAKEN:
+	  /* MorphOS loads sections independently.  Even local branches
+	     have no fixed displacement across output sections.  */
+	  if (morphos && sec && sec->output_section
+	      && !bfd_is_abs_section (sec)
+	      && sec->output_section != input_section->output_section)
+	    {
+	      _bfd_error_handler
+		(_("%pB: %s relocation against %s crosses sections"),
+		 input_bfd, howto->name, sym_name);
+	      bfd_set_error (bfd_error_bad_value);
+	      return false;
+	    }
+
 	  /* If these relocations are not to a named symbol, they can be
 	     handled right here, no need to bother the dynamic linker.  */
 	  if (SYMBOL_CALLS_LOCAL (info, h)
@@ -8415,20 +8428,6 @@ ppc_elf_relocate_section (struct bfd_link_info *info,
 	      asection *dst = sec->output_section;
 	      asection *src = input_section->output_section;
 
-	      /* Resolve local branches now.  Only the loader knows the
-		 relative addresses of separate sections.  */
-	      if (r_type == R_PPC_REL24 || r_type == R_PPC_REL14)
-		{
-		  if (dst != src)
-		    {
-		      _bfd_error_handler
-			(_("%pB: %s relocation against %s crosses sections"),
-			 input_bfd, howto->name, sym_name);
-		      bfd_set_error (bfd_error_bad_value);
-		      return false;
-		    }
-		  break;
-		}
 	      if (r_type == R_PPC_REL32 && dst == src)
 		break;
 
@@ -8443,7 +8442,8 @@ ppc_elf_relocate_section (struct bfd_link_info *info,
 		      bfd_set_error (bfd_error_bad_value);
 		      return false;
 		    }
-		  bfd_put_32 (info->output_bfd, input_section->output_offset + offset2,
+		  bfd_put_32 (info->output_bfd,
+			      src->vma + input_section->output_offset + offset2,
 			      ddr_sec->contents + ddr_sec->size);
 		  ddr_sec->size += 4;
 		}

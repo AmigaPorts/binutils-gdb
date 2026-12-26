@@ -12650,7 +12650,18 @@ _bfd_elf_final_link (bfd *obfd, struct bfd_link_info *info)
     obfd->flags |= DYNAMIC;
 
   if (morphos)
-    bfd_set_start_address (obfd, 0);
+    {
+      /* A final MorphOS link already emits the loader's subset of
+	 relocations.  Generic ELF emission would overwrite that table.  */
+      if (info->emitrelocations && !bfd_link_relocatable (info))
+	{
+	  _bfd_error_handler
+	    (_("--emit-relocs is not supported for MorphOS final links"));
+	  bfd_set_error (bfd_error_bad_value);
+	  return false;
+	}
+      bfd_set_start_address (obfd, 0);
+    }
 
   dynamic = htab->dynamic_sections_created;
   dynobj = htab->dynobj;
