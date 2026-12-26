@@ -23,6 +23,35 @@ if { [istarget powerpc-*-warpos*] } {
     run_dump_test "warpos-weak"
     run_dump_test "warpos-eh"
     run_dump_test "warpos-unsupported"
+
+    # The WarpOS assembler writes PowerPC ELF.  Supply a 68k HUNK_UNIT
+    # directly: bsr.l to another hunk must become an absolute jsr.
+    set test "WarpOS cross-hunk branch in a 68k startup stub"
+    set f [open tmpdir/stub.o wb]
+    puts -nonewline $f [binary format I* {
+	999 0
+	1000 2 0x2e746578 0x74000000
+	1001 2 0x61ff0000 0x00004e75
+	1021 1 1 2 0
+	1007 0x01000002 0x5f737461 0x72740000 0 0
+	1010
+	1000 2 0x2e646174 0x61000000
+	1002 1 0
+	1010
+    }]
+    close $f
+    if { [ld_link $ld tmpdir/stub "-e _start tmpdir/stub.o"] } {
+	set f [open tmpdir/stub rb]
+	set contents [read $f]
+	close $f
+	if { [string first [binary format H* 4eb9000000004e75] $contents] >= 0 } {
+	    pass $test
+	} else {
+	    fail $test
+	}
+    } else {
+	fail $test
+    }
     return
 }
 

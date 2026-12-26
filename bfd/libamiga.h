@@ -177,6 +177,7 @@ typedef struct amiga_per_section {
   raw_reloc_type *relocs;
   aname_list_type * sym_names;
   unsigned int gc_count;
+  bool ppc_code; /* Explicit HUNK_PPC_CODE rather than HUNK_CODE.  */
   bool strong_def; /* writer: a non-weak EXT_DEF is written for this section */
 } amiga_per_section_type;
 

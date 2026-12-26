@@ -1040,8 +1040,14 @@ amiga_pcrel32_to_abs (arelent *r, sec_ptr sec, bfd_byte *data)
 {
   unsigned int opcode;
 
-  if (bfd_get_arch (sec->owner) != bfd_arch_m68k
-      || r->howto->type != H_PC32 || r->address < 2
+  /* WarpOS links a 68k HUNK_CODE startup stub with PowerPC ELF.
+     An object-wide architecture cannot distinguish the two.  */
+  if (bfd_get_flavour (sec->owner) == bfd_target_amiga_flavour
+      ? amiga_per_section (sec)->ppc_code
+      : bfd_get_arch (sec->owner) != bfd_arch_m68k)
+    return false;
+
+  if (r->howto->type != H_PC32 || r->address < 2
       || (sec->flags & SEC_CODE) == 0)
     return false;
 
@@ -1157,16 +1163,8 @@ amiga_perform_reloc (
 	  *error_message = msg;
 	  return bfd_reloc_dangerous;
 	}
-      if (r->howto->type == H_PC26)
-	{
-	  /* Set AA to branch to absolute zero (plus any addend already
-	     in the field).  The WarpOS startup code tests the address
-	     of a weak function before calling it through a direct bl.  */
-	  bfd_byte *p = (bfd_byte *) data + r->address;
-	  bfd_putb32 (bfd_getb32 (p) | 2, p);
-	  return bfd_reloc_ok;
-	}
-      if (r->howto->pc_relative && !amiga_pcrel32_to_abs (r, sec, data))
+      if (r->howto->pc_relative && r->howto->type != H_PC26
+	  && !amiga_pcrel32_to_abs (r, sec, data))
 	{
 	  static char msg[512];
 	  snprintf (msg, sizeof (msg),
@@ -1248,8 +1246,18 @@ AbsReloc:
     case H_PC8: /* pcrel */
     case H_PC26:
     case H_PC32:
-      if (bfd_is_abs_section(target_section)) /* Ref to absolute hunk */
-	relocation=sym->value;
+      if (bfd_is_abs_section (target_section))
+	{
+	  /* LoadSeg can put the code anywhere.  Branch to the absolute
+	     address (zero for a missing weak definition) with AA set.
+	     my_add_to preserves AA, LK and the original addend.  */
+	  if (r->howto->type == H_PC26)
+	    {
+	      bfd_byte *p = (bfd_byte *) data + r->address;
+	      bfd_putb32 (bfd_getb32 (p) | 2, p);
+	    }
+	  relocation = sym->value;
+	}
       else if (bfd_is_com_section(target_section)) /* Error.. */
 	{
 	  ret=bfd_reloc_undefined;

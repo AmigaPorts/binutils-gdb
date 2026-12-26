@@ -5,3 +5,8 @@ _start:
 	bl optional@plt
 	b optional
 	.long optional
+	bl abs
+	b abs+4
+	bl absolute
+	.globl absolute
+	.set absolute, 0x1000

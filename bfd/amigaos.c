@@ -1276,6 +1276,8 @@ amiga_handle_cdb_hunk (
 
       amiga_per_section(current_section)->disk_size = len; /* size on disk */
       amiga_per_section(current_section)->attribute = hunk_attribute;
+      amiga_per_section (current_section)->ppc_code
+	= HUNK_VALUE (hunk_type) == HUNK_PPC_CODE;
 
       /* SBF: reserve symbol space for parsed stabs. */
       if (HUNK_VALUE (hunk_type) == HUNK_DEBUG && current_name && (0 == strcmp (current_name, ".stab")))
