@@ -98,6 +98,10 @@ int amiga_base_relative = 0;
 /* This one is used to indicate -resident linking */
 int amiga_resident = 0;
 
+/* Write HUNK_RELRELOC32 for pc-relative references to another hunk.
+   LoadSeg knows it since V39.  */
+int amiga_pcrel32_reloc = 0;
+
 bool
 default_indirect_link_order (bfd *, struct bfd_link_info *,
 	 asection *, struct bfd_link_order *, bool);
@@ -1175,6 +1179,15 @@ amiga_perform_reloc (
   DPRINT(5,("%s: size=%u\n",r->howto->name,bfd_get_reloc_size(r->howto)));
   switch (r->howto->type)
     {
+    case H_ABS8:
+      /* LoadSeg has no 8-bit relocation, so the address of a hunk can't
+	 be used.  */
+      if (bfd_is_abs_section (target_section))
+	relocation = sym->value;
+      else
+	ret = bfd_reloc_notsupported;
+      break;
+
     case H_ABS16:
     case H_ABS32:
 AbsReloc:
@@ -1226,6 +1239,19 @@ AbsReloc:
 	{
 	  if (amiga_pcrel32_to_abs (r, sec, data))
 	    goto AbsReloc;
+
+	  /* LoadSeg subtracts the address of the patched longword.
+	     Leave the target offset to the hunk writer, just as for
+	     ABS32.  Load-file RELRELOC32 uses 16-bit patch offsets.  */
+	  if (amiga_pcrel32_reloc && r->howto->type == H_PC32 && !hard_reloc
+	      && sec->output_offset <= 0xffff
+	      && r->address <= 0xffff - sec->output_offset)
+	    {
+	      if (amiga_base_relative)
+		amiga_update_target_section (target_section);
+	      copy = true;
+	      break;
+	    }
 
 	  DPRINT(5,("pc relative, but out-of-range\n"));
 	  ret=bfd_reloc_outofrange;

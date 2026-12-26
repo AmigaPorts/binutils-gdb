@@ -19,6 +19,7 @@
    02110-1301, USA.  */
 
 #include "as.h"
+#include <limits.h>
 #include "safe-ctype.h"
 #include "obstack.h"
 #include "subsegs.h"
@@ -38,6 +39,9 @@ static void m68k_elf_gnu_attribute (int);
 
 #ifdef TE_AMIGA
 extern const bfd_target amiga_vec;
+#endif
+#ifdef AMIGA_MOT
+#include "tc-m68k-amiga.h"
 #endif
 long
 md_pcrel_from_m68k (fixS *fixP, segT current_section);
@@ -345,6 +349,35 @@ struct m68k_it
   short bank;
 
   struct m68k_op operands[6];
+#ifdef AMIGA_MOT
+  bool source_disp;
+  bool raw_fp_immediate;
+  bool storm_fp_immediate;
+  bool control_operand;
+  bool function_code_operand;
+  bool fp_control_operand;
+  bool fp_operand;
+  bool movem_operand;
+  /* The REG symbol of a MOVEM list that is defined later.  */
+  symbolS *later_list;
+  bool numeric_branch;
+  bool explicit_byte_branch;
+  bool from_movea;
+  /* The displacement operand of each variable part, and whether it
+     uses the effective address in the low bits.  */
+  struct m68k_exp *disp_operand[6];
+  /* The extension word that an outer displacement belongs to.  */
+  int outer_ext[6];
+  /* An operand is relative to PC, as opposed to a branch target.  */
+  bool pc_operand;
+  bool low_ea;
+  symbolS *immediate_base;
+  symbolS *word_immediate;
+  expressionS *quick_count;
+  /* Replacements for a deferred immediate, or zero.  */
+  unsigned short fold_zero, fold_ones, fold_quick;
+  unsigned char fold_size;
+#endif
 
   int nexp;			/* Number of exprs in use.  */
   struct m68k_exp exprs[4];
@@ -357,7 +390,7 @@ struct m68k_it
       offsetT foff;
       int fragty;
     }
-  fragb[4];
+  fragb[6];
 
   int nrel;			/* Num of reloc structs in use.  */
   struct
@@ -380,6 +413,8 @@ struct m68k_it
       enum pic_relocation pic_reloc;
 #endif
       char baserel;
+      /* Whether the CPU sign-extends this word.  */
+      bool signed_word;
     }
   reloc[5];			/* Five is enough???  */
 };
@@ -440,11 +475,22 @@ add_fix (int width, struct m68k_exp *exp, int pc_rel, int pc_fix, int base_rel)
   the_ins.reloc[the_ins.nrel].exp = exp->exp;
   the_ins.reloc[the_ins.nrel].wid = width;
   the_ins.reloc[the_ins.nrel].pcrel_fix = pc_fix;
+  the_ins.reloc[the_ins.nrel].signed_word = false;
 #ifdef OBJ_ELF
   the_ins.reloc[the_ins.nrel].pic_reloc = exp->pic_reloc;
 #endif  
   the_ins.reloc[the_ins.nrel].pcrel = pc_rel;
+  the_ins.reloc[the_ins.nrel].signed_word = false;
   the_ins.reloc[the_ins.nrel++].baserel = base_rel;
+}
+
+/* Add a fix for a 16-bit displacement from an address register.  A base
+   relative one isn't final until the linker subtracts the base.  */
+static void
+add_disp_fix (struct m68k_exp *exp)
+{
+  add_fix ('w', exp, 0, 0, exp->baserel);
+  the_ins.reloc[the_ins.nrel - 1].signed_word = !exp->baserel;
 }
 
 /* Cause an extra frag to be generated here, inserting up to 10 bytes
@@ -869,6 +915,40 @@ relax_typeS md_relax_table[] =
   { 32767, -32768,  2, TAB (BRANCHBWPL, LONG) },
   {     0,	0,  10, 0 },
   {     1,	1,  0, 0 },
+#ifdef AMIGA_MOT
+  { 0, 0, 0, 0 },
+  { 0, 0, 2, 0 },		/* ABSTOSD is always a word.  */
+  { 0, 0, 0, 0 },
+  { 0, 0, 0, 0 },
+  { 0, 0, 0, 0 },
+  { 0, 0, 2, 0 },		/* AMIGA_DISP unless folded to (An).  */
+  { 0, 0, 4, 0 },		/* Immediate followed by displacement.  */
+  { 0, 0, 0, 0 },
+  { 0, 0, 0, 0 },		/* AMIGA_IMM byte inside MOVEQ.  */
+  { 0, 0, 2, 0 },		/* AMIGA_IMM sign-extended word.  */
+  { 0, 0, 4, 0 },		/* AMIGA_IMM full longword.  */
+  { 0, 0, 0, 0 },
+  { 0, 0, 0, 0 },
+  { 0, 0, 2, 0 },		/* AMIGA_INDEX full extension plus word.  */
+  { 0, 0, 4, 0 },		/* Full extension plus long.  */
+  { 0, 0, 0, 0 },
+  { 0, 0, 0, 0 },		/* AMIGA_ABS decided during estimation.  */
+  { 0, 0, 0, 0 },
+  { 0, 0, 0, 0 },
+  { 0, 0, 0, 0 },
+  { 0, 0, 0, 0 },
+  { 0, 0, 2, 0 },		/* AMIGA_BASE d16(An).  */
+  { 0, 0, 6, 0 },		/* Full extension plus long displacement.  */
+  { 0, 0, 0, 0 },
+  { 0, 0, 0, 0 },
+  { 0, 0, 2, 0 },		/* AMIGA_OUTER word.  */
+  { 0, 0, 4, 0 },		/* Long.  */
+  { 0, 0, 0, 0 },
+  { 0, 0, 0, 0 },		/* AMIGA_REGS decided during estimation.  */
+  { 0, 0, 0, 0 },
+  { 0, 0, 0, 0 },
+  { 0, 0, 0, 0 },
+#endif
 };
 
 /* These are the machine dependent pseudo-ops.  These are included so
@@ -1231,6 +1311,15 @@ tc_gen_reloc (asection *section ATTRIBUTE_UNUSED, fixS *fixp)
   arelent *reloc;
   bfd_reloc_code_real_type code;
 
+#ifdef AMIGA_MOT
+  if ((fixp->tc_fix_data & AMIGA_FIX_NO_RELOC) && !fixp->fx_pcrel)
+    {
+      as_bad_where (fixp->fx_file, fixp->fx_line,
+		    _("relocation not allowed under OPT P+"));
+      return NULL;
+    }
+#endif
+
   /* If the tcbit is set, then this was a fixup of a negative value
      that was never resolved.  We do not have a reloc to handle this,
      so just return.  We assume that other code will have detected this
@@ -1304,7 +1393,7 @@ tc_gen_reloc (asection *section ATTRIBUTE_UNUSED, fixS *fixp)
 	    }
 	}
     }
-  else if (fixp->tc_fix_data)
+  else if (fixp->tc_fix_data & 1)
     {
       switch (fixp->fx_size)
 	{
@@ -1409,6 +1498,115 @@ tc_gen_reloc (asection *section ATTRIBUTE_UNUSED, fixS *fixp)
    m68k_ip_begin() will crash.  */
 static htab_t op_hash;
 
+/* Multiply NUMBER, whose *SIZE digits of base 10000 start with the
+   lowest one, by FACTOR and add CARRY.  */
+
+static void
+decimal_multiply_add (unsigned short *number, unsigned int *size,
+		      unsigned int factor, unsigned int carry)
+{
+  unsigned int i;
+
+  for (i = 0; i < *size; i++)
+    {
+      carry += number[i] * factor;
+      number[i] = carry % 10000;
+      carry /= 10000;
+    }
+  for (; carry != 0; carry /= 10000)
+    number[(*size)++] = carry % 10000;
+}
+
+/* Convert generic_floating_point_number to the 6 WORDS of a packed
+   decimal number with 17 digits.  Return false if the exponent needs
+   more than three digits.  */
+
+static bool
+gen_to_packed (LITTLENUM_TYPE *words)
+{
+  /* 10**1000 has 208 littlenums, and 10**-1000 as many after the point.  */
+  enum { MAX_SCALE = 208 };
+  const FLONUM_TYPE *f = &generic_floating_point_number;
+  /* A littlenum adds at most 16 * log10 (5) digits, less than 12.  */
+  unsigned short number[(MAX_SCALE + SIZE_OF_LARGE_NUMBER) * 3];
+  char digits[ARRAY_SIZE (number) * 4 + 1];
+  const LITTLENUM_TYPE *lp;
+  unsigned int size = 0, count, i;
+  long scale = f->exponent, exponent = 0;
+  char *d = digits;
+
+  memset (words, 0, 6 * sizeof (*words));
+
+  if (f->sign != '+' && f->sign != '-')
+    {
+      /* Infinity has a fraction of 0, anything else is not a number.  */
+      words[0] = f->sign == 'N' ? 0xffff : 0x7fff;
+      if (f->sign != 'P' && f->sign != 'N')
+	memset (words + 2, 0xff, 4 * sizeof (*words));
+      return true;
+    }
+
+  if (f->sign == '-')
+    words[0] = 0x8000;
+  if (f->low > f->leader)
+    return true;
+
+  gas_assert (f->leader - f->low < SIZE_OF_LARGE_NUMBER);
+  if (scale > MAX_SCALE || scale + (f->leader - f->low) < -MAX_SCALE - 1)
+    return false;
+
+  for (lp = f->leader; lp >= f->low; lp--)
+    decimal_multiply_add (number, &size, 1 << LITTLENUM_NUMBER_OF_BITS, *lp);
+  if (size == 0)
+    return true;
+  for (; scale > 0; scale--)
+    decimal_multiply_add (number, &size, 1 << LITTLENUM_NUMBER_OF_BITS, 0);
+  /* 2**-16 is 5**16 * 10**-16.  */
+  for (; scale < 0; scale++, exponent -= 16)
+    for (i = 0; i < 4; i++)
+      decimal_multiply_add (number, &size, 5 * 5 * 5 * 5, 0);
+
+  for (i = size; i-- != 0; d += 4)
+    sprintf (d, "%04u", number[i]);
+  count = d - digits;
+  for (d = digits; *d == '0'; d++)
+    count--;
+  exponent += count - 1;
+
+  /* Pad short numbers, and round long ones to even.  */
+  for (i = 0; i < 17; i++)
+    number[i] = i < count ? d[i] - '0' : 0;
+  if (count > 17
+      && (d[17] > '5'
+	  || (d[17] == '5'
+	      && ((number[16] & 1) != 0
+		  || strspn (d + 18, "0") != count - 18))))
+    {
+      while (i != 0 && number[i - 1] == 9)
+	number[--i] = 0;
+      if (i != 0)
+	number[i - 1]++;
+      else
+	{
+	  number[0] = 1;
+	  exponent++;
+	}
+    }
+
+  if (exponent < 0)
+    {
+      words[0] |= 0x4000;
+      exponent = -exponent;
+    }
+  if (exponent > 999)
+    return false;
+  words[0] |= (exponent / 100 << 8 | exponent / 10 % 10 << 4 | exponent % 10);
+  words[1] = number[0];
+  for (i = 1; i < 17; i++)
+    words[2 + (i - 1) / 4] |= number[i] << (12 - (i - 1) % 4 * 4);
+  return true;
+}
+
 /* Assemble an m68k instruction.  */
 
 static void
@@ -1463,6 +1661,9 @@ m68k_ip (char *instring)
   c = *p;
   *p = '\0';
   opcode = str_hash_find (op_hash, instring);
+#ifdef AMIGA_MOT
+  opcode = amiga_find_opcode (opcode, instring, pdot, p, c);
+#endif
   *p = c;
 
   if (pdot != NULL)
@@ -1497,6 +1698,14 @@ m68k_ip (char *instring)
       return;
     }
 
+#ifdef AMIGA_MOT
+  /* The MRI shortcut below picks the first encoding unconditionally.
+     Let normal architecture matching choose between zero-operand
+     variants (notably PFLUSHA on 68851/68030 versus 68040).  */
+  if (amiga_mot && opcode->m_opnum == 0)
+    p += strlen (p);
+  else
+#endif
   if (flag_mri && opcode->m_opnum == 0)
     {
       /* In MRI mode, random garbage is allowed after an instruction
@@ -1509,6 +1718,10 @@ m68k_ip (char *instring)
       return;
     }
 
+#ifdef AMIGA_MOT
+  if (amiga_mot)
+    amiga_begin_operands (instring, p);
+#endif
   for (opP = &the_ins.operands[0]; *p; opP++)
     {
       p = crack_operand (p, opP);
@@ -1521,6 +1734,10 @@ m68k_ip (char *instring)
     }
 
   opsfound = opP - &the_ins.operands[0];
+
+#ifdef AMIGA_MOT
+  opcode = amiga_adjust_operands (opcode, instring, pdot, &opsfound);
+#endif
 
   /* This ugly hack is to support the floating pt opcodes in their
      standard form.  Essentially, we fake a first entry of type COP#1 */
@@ -1739,6 +1956,10 @@ m68k_ip (char *instring)
 			   && ! isvar (&opP->disp)
 			   && (opP->disp.exp.X_op != O_constant
 			       || ! issword (opP->disp.exp.X_add_number)))
+		    losing++;
+		  else if (s[1] == 'K'
+			   && (opP->disp.exp.X_op != O_constant
+			       || (valueT) opP->disp.exp.X_add_number > 0xfff))
 		    losing++;
 		  break;
 
@@ -2106,7 +2327,11 @@ m68k_ip (char *instring)
 		  else if (opP->disp.exp.X_op != O_constant
 			   || ! issbyte (opP->disp.exp.X_add_number))
 		    losing++;
-		  else if (! m68k_quick
+		  else if ((!m68k_quick
+#ifdef AMIGA_MOT
+			    || amiga_no_moveq
+#endif
+			    )
 			   && instring[3] != 'q'
 			   && instring[4] != 'q')
 		    losing++;
@@ -2122,10 +2347,28 @@ m68k_ip (char *instring)
 		case 'Q':
 		  if (opP->mode != IMMED)
 		    losing++;
+#ifdef AMIGA_MOT
+		  /* Only explicit quick arithmetic and shift/rotate counts
+		     have a fixed encoding before a forward EQU or label
+		     difference is known.  */
+		  else if (amiga_mot && s[1] == 'd'
+			   && (amiga_pending_count (opP->disp.exp.X_op)
+			       || (opP->disp.exp.X_op == O_symbol
+				   && !S_IS_DEFINED (opP->disp.exp.X_add_symbol)))
+			   && (startswith (instring, "addq")
+			       || startswith (instring, "subq")
+			       || (!startswith (instring, "add")
+				   && !startswith (instring, "sub"))))
+		    break;
+#endif
 		  else if (opP->disp.exp.X_op != O_constant
 			   || TRUNC (opP->disp.exp.X_add_number) - 1 > 7)
 		    losing++;
-		  else if (! m68k_quick
+		  else if ((!m68k_quick
+#ifdef AMIGA_MOT
+			    || amiga_no_addq
+#endif
+			    )
 			   && (startswith (instring, "add")
 			       || startswith (instring, "sub"))
 			   && instring[3] != 'q')
@@ -2483,6 +2726,11 @@ m68k_ip (char *instring)
   the_ins.opcode[0] = getone (opcode);
   the_ins.opcode[1] = gettwo (opcode);
 
+#ifdef AMIGA_MOT
+  if (amiga_expand_lea ())
+    return;
+#endif
+
   {
     // 68080 support
     int k;
@@ -2506,6 +2754,10 @@ m68k_ip (char *instring)
 
       /* This switch is a doozy.
 	 Watch the first step; it's a big one! */
+#ifdef AMIGA_MOT
+      if ((*s == 'l' || *s == 'L') && s[1] == 'w')
+	amiga_note_movem (opP->mask);
+#endif
       switch (s[0])
 	{
 
@@ -2534,6 +2786,11 @@ m68k_ip (char *instring)
 	case '4':
 #ifndef NO_68851
 	case '|':
+#endif
+#ifdef AMIGA_MOT
+	  if (opP->reg == PC && (opP->mode == DISP || opP->mode == BASE
+				 || opP->mode == PRE || opP->mode == POST))
+	    the_ins.pc_operand = true;
 #endif
 	  switch (opP->mode)
 	    {
@@ -2580,10 +2837,19 @@ m68k_ip (char *instring)
 		  outro = 11;
 		  break;
 		case 'x':
-		  baseo = 5;
+		  baseo = 6;
 		  outro = 15;
 		  break;
 		case 'p':
+		  if (op (&opP->disp) == O_big && offs (&opP->disp) <= 0)
+		    {
+		      if (!gen_to_packed (words))
+			opP->error = _("operand out of range");
+		      for (wordp = words; wordp < words + 6; wordp++)
+			addword (*wordp);
+		      baseo = 0;
+		      break;
+		    }
 		  baseo = 6;
 		  outro = -1;
 		  break;
@@ -2594,11 +2860,22 @@ m68k_ip (char *instring)
 		break;
 
 	      /* We gotta put out some float.  */
+#ifdef AMIGA_MOT
+	      if (amiga_fp_integer (opP, baseo, outro == -1))
+		break;
+#endif
 	      if (op (&opP->disp) != O_big)
 		{
 		  valueT val;
 		  int gencnt;
 
+#ifdef AMIGA_MOT
+		  if (amiga_mot && op (&opP->disp) != O_constant)
+		    {
+		      opP->error = _("floating-point immediate must be constant");
+		      break;
+		    }
+#endif
 		  /* Can other cases happen here?  */
 		  if (op (&opP->disp) != O_constant)
 		    abort ();
@@ -2631,7 +2908,16 @@ m68k_ip (char *instring)
 		    addword (*wordp);
 		  break;
 		}
-	      gen_to_words (words, baseo, (long) outro);
+#ifdef AMIGA_MOT
+	      if (amiga_native_phx && outro == 15)
+		{
+		  amiga_add_extended ();
+		  break;
+		}
+#endif
+	      /* The precision of an extended number doesn't count the gap
+		 after its exponent.  */
+	      gen_to_words (words, outro == 15 ? 5 : baseo, (long) outro);
 	      for (wordp = words; baseo--; wordp++)
 		addword (*wordp);
 	      break;
@@ -2653,11 +2939,18 @@ m68k_ip (char *instring)
 	    case DISP:
 
 	      nextword = get_num (&opP->disp, 90);
+#ifdef AMIGA_MOT
+	      if (amiga_defer_displacement (opP, s[1] == 'd', &tmpreg))
+		break;
+#endif
 
 	      /* Convert mode 5 addressing with a zero offset into
 		 mode 2 addressing to reduce the instruction size by a
 		 word.  */
 	      if (! isvar (&opP->disp)
+#ifdef AMIGA_MOT
+		  && !amiga_no_zero_disp
+#endif
 		  && (nextword == 0)
 		  && (opP->disp.size == SIZE_UNSPEC)
 		  && (opP->reg >= ADDR0)
@@ -2687,7 +2980,17 @@ m68k_ip (char *instring)
 	      if (!issword (nextword)
 		  || (isvar (&opP->disp)
 		      && ((opP->disp.size == SIZE_UNSPEC
-			   && flag_short_refs == 0
+			   && (flag_short_refs == 0
+#ifdef AMIGA_MOT
+			       /* Even with short base offsets a local PC
+				  displacement can exceed a signed word.  */
+			       || (amiga_mot && opP->reg == PC
+				   && op (&opP->disp) == O_symbol
+				   && !the_ins.nfrag && s[1] != 'd')
+			       || (opP->reg != PC
+				   && amiga_program_label (&opP->disp))
+#endif
+			       )
 			   && cpu_of_arch (current_architecture) >= m68020
 			   && ! arch_coldfire_p (current_architecture))
 			  || opP->disp.size == SIZE_LONG)))
@@ -2747,7 +3050,7 @@ m68k_ip (char *instring)
 			  add_fix ('w', &opP->disp, 1, 0, opP->disp.baserel);
 			}
 		      else
-			add_fix ('w', &opP->disp, 0, 0, opP->disp.baserel);
+			add_disp_fix (&opP->disp);
 		    }
 		}
 	      addword (nextword);
@@ -2757,7 +3060,15 @@ m68k_ip (char *instring)
 	    case PRE:
 	    case BASE:
 	      nextword = 0;
+#ifdef AMIGA_MOT
+	      amiga_keep_zero_fields (opP);
+#endif
 	      baseo = get_num (&opP->disp, 90);
+#ifdef AMIGA_MOT
+	      if (amiga_mot && amiga_near_reg && opP->reg == amiga_near_reg
+		  && isvar (&opP->disp))
+		opP->disp.baserel = 1;
+#endif
 	      if (opP->mode == POST || opP->mode == PRE)
 		outro = get_num (&opP->odisp, 90);
 	      /* Figure out the `addressing mode'.
@@ -2782,6 +3093,9 @@ m68k_ip (char *instring)
 		tmpreg = 0x30 + opP->reg - ADDR;	/* 6.areg */
 
 	      siz1 = opP->disp.size;
+#ifdef AMIGA_MOT
+	      siz1 = amiga_base_size (opP, siz1);
+#endif
 	      if (opP->mode == POST || opP->mode == PRE)
 		siz2 = opP->odisp.size;
 	      else
@@ -2987,18 +3301,36 @@ m68k_ip (char *instring)
 		}
 	      addword (nextword);
 
+#ifdef AMIGA_MOT
+	      int ext_word = the_ins.numo - 1;
+	      if (amiga_defer_index (opP, nextword, siz1))
+		{
+		  if (opP->mode == BASE)
+		    break;
+		  siz1 = SIZE_UNSPEC;
+		}
+#endif
 	      if (siz1 != SIZE_UNSPEC && isvar (&opP->disp))
 		{
 		  if (opP->reg == PC || opP->reg == ZPC)
 		    add_fix (siz1 == SIZE_LONG ? 'l' : 'w', &opP->disp, 1, 2, opP->disp.baserel);
 		  else
-		    add_fix (siz1 == SIZE_LONG ? 'l' : 'w', &opP->disp, 0, 0, opP->disp.baserel);
+		    {
+		      if (siz1 == SIZE_LONG)
+			add_fix ('l', &opP->disp, 0, 0, opP->disp.baserel);
+		      else
+			add_disp_fix (&opP->disp);
+		    }
 		}
 	      if (siz1 == SIZE_LONG)
 		addword (baseo >> 16);
 	      if (siz1 != SIZE_UNSPEC)
 		addword (baseo);
 
+#ifdef AMIGA_MOT
+	      if (amiga_defer_outer (opP, siz2, ext_word))
+		break;
+#endif
 	      if (siz2 != SIZE_UNSPEC && isvar (&opP->odisp))
 		add_fix (siz2 == SIZE_LONG ? 'l' : 'w', &opP->odisp, 0, 0, opP->odisp.baserel);
 	      if (siz2 == SIZE_LONG)
@@ -3010,6 +3342,11 @@ m68k_ip (char *instring)
 
 	    case ABSL:
 	      nextword = get_num (&opP->disp, 90);
+#ifdef AMIGA_MOT
+	      if (amiga_no_abs_short && opP->disp.size == SIZE_UNSPEC
+		  && (amiga_no_pc || !isvar (&opP->disp)))
+		opP->disp.size = SIZE_LONG;
+#endif
 	      switch (opP->disp.size)
 		{
 		default:
@@ -3022,7 +3359,11 @@ m68k_ip (char *instring)
 		      break;
 		    }
 		  if (isvar (&opP->disp)
-		      && !subs (&opP->disp)
+		      && (!subs (&opP->disp)
+#ifdef AMIGA_MOT
+			  || (amiga_mot && op (&opP->disp) == O_add)
+#endif
+			  )
 		      && adds (&opP->disp)
 #ifdef OBJ_ELF
 		      /* If the displacement needs pic relocation it
@@ -3030,16 +3371,30 @@ m68k_ip (char *instring)
 		      && opP->disp.pic_reloc == pic_none
 #endif
 		      && !flag_long_jumps
+#ifdef AMIGA_MOT
+		      && !(amiga_native_phx && !strncasecmp (instring, "cmp", 3)
+			   && TOLOWER (instring[3]) != 'i'
+			   && (opsfound == 1 || the_ins.operands[0].mode == IMMED))
+#endif
 		      && !strchr ("~%&$?", s[0]))
 		    {
 		      tmpreg = 0x3A;	/* 7.2 */
-		      add_frag (adds (&opP->disp),
-				SEXT (offs (&opP->disp)),
+		      add_frag (subs (&opP->disp)
+				? make_expr_symbol (&opP->disp.exp)
+				: adds (&opP->disp),
+				subs (&opP->disp) ? 0 : SEXT (offs (&opP->disp)),
 				TAB (ABSTOPCREL, SZ_UNDEF));
 		      break;
 		    }
 		  /* Fall through.  */
 		case SIZE_LONG:
+#ifdef AMIGA_MOT
+		  if (amiga_defer_absolute (opP))
+		    {
+		      tmpreg = 0x39;
+		      break;
+		    }
+#endif
 		  if (isvar (&opP->disp))
 		    add_fix ('l', &opP->disp, 0, 0, opP->disp.baserel);
 
@@ -3142,6 +3497,9 @@ m68k_ip (char *instring)
 	      if (isvar (&opP->disp))
 		the_ins.reloc[the_ins.nrel - 1].n = (opcode->m_codenum) * 2;
 	      break;
+	    case 'K':
+	      the_ins.opcode[1] |= tmpreg;
+	      break;
 	    case '3':
 	      tmpreg &= 0xFF;
 	      /* Fall through.  */
@@ -3163,18 +3521,78 @@ m68k_ip (char *instring)
 	  break;
 
 	case 'B':
+#ifdef AMIGA_MOT
+	  if (amiga_mot
+	      && op (&opP->disp) == O_constant)
+	    {
+	      op (&opP->disp) = O_symbol;
+	      adds (&opP->disp) = section_symbol (now_seg);
+	      /* Numeric targets have no label to move with relaxation.
+		 Use the specified width or the default word displacement.  */
+	      the_ins.numeric_branch = true;
+	      if (s[1] == 'L')
+		goto long_branch;
+	      if (s[1] == 'B')
+		{
+		  add_fix ('B', &opP->disp, 1, -1, opP->disp.baserel);
+		  break;
+		}
+	      if (strchr ("bgswW", s[1]))
+		{
+		  add_fix ('w', &opP->disp, 1, 0, opP->disp.baserel);
+		  addword (0);
+		  break;
+		}
+	    }
+#endif
 	  tmpreg = get_num (&opP->disp, 90);
 
 	  switch (s[1])
 	    {
 	    case 'B':
+#ifdef AMIGA_MOT
+	      /* PhxAss OPT 0 uses word displacements even for .S/.B.  */
+	      if (amiga_opt_zero && !amiga_no_opt
+		  && (the_ins.opcode[0] & 0xf000) == 0x6000)
+		goto amiga_word_branch;
+	      if ((amiga_relax_branches || amiga_native_phx)
+		  && adds (&opP->disp) && !subs (&opP->disp))
+		{
+		  the_ins.explicit_byte_branch = true;
+		  have_disp = HAVE_LONG_BRANCH (current_architecture);
+		  use_pl = LONG_BRANCH_VIA_COND (current_architecture);
+		  goto var_branch;
+		}
+#endif
 	      add_fix ('B', &opP->disp, 1, -1, opP->disp.baserel);
 	      break;
 	    case 'W':
+#ifdef AMIGA_MOT
+	    amiga_word_branch:
+	      if ((amiga_native_phx || amiga_relax_branches) && !amiga_opt_zero
+		  && (the_ins.opcode[0] & 0xf000) == 0x6000
+		  && adds (&opP->disp) && !subs (&opP->disp))
+		{
+		  have_disp = HAVE_LONG_BRANCH (current_architecture);
+		  use_pl = LONG_BRANCH_VIA_COND (current_architecture);
+		  goto var_branch;
+		}
+#endif
 	      add_fix ('w', &opP->disp, 1, 0, opP->disp.baserel);
 	      addword (0);
 	      break;
 	    case 'L':
+#ifdef AMIGA_MOT
+	      if (amiga_relax_branches && !amiga_opt_zero
+		  && (the_ins.opcode[0] & 0xf000) == 0x6000
+		  && adds (&opP->disp) && !subs (&opP->disp))
+		{
+		  the_ins.opcode[0] &= 0xff00;
+		  have_disp = HAVE_LONG_BRANCH (current_architecture);
+		  use_pl = LONG_BRANCH_VIA_COND (current_architecture);
+		  goto var_branch;
+		}
+#endif
 	    long_branch:
 	      the_ins.opcode[0] |= 0xff;
 	      add_fix ('l', &opP->disp, 1, 0, opP->disp.baserel);
@@ -3194,6 +3612,15 @@ m68k_ip (char *instring)
 	      have_disp = HAVE_LONG_CALL (current_architecture);
 
 	      var_branch:
+#ifdef AMIGA_MOT
+	      if ((amiga_opt_zero || amiga_no_branch_opt) && adds (&opP->disp)
+		  && (the_ins.opcode[0] & 0xf000) == 0x6000)
+		{
+		  add_fix ('w', &opP->disp, 1, 0, opP->disp.baserel);
+		  addword (0);
+		  break;
+		}
+#endif
 	      if (subs (&opP->disp)	/* We can't relax it.  */
 #ifdef OBJ_ELF
 		  /* If the displacement needs pic relocation it cannot be
@@ -3319,6 +3746,8 @@ m68k_ip (char *instring)
 	      as_warn (_("Expression out of range, using 0"));
 	      tmpreg = 0;
 	    }
+	  if (isvar (&opP->disp))
+	    add_disp_fix (&opP->disp);
 	  addword (tmpreg);
 	  break;
 
@@ -3563,6 +3992,14 @@ m68k_ip (char *instring)
 	  break;
 
 	case 'Q':
+#ifdef AMIGA_MOT
+	  if (amiga_mot && (opP->disp.exp.X_op == O_symbol
+			    || amiga_pending_count (opP->disp.exp.X_op)))
+	    {
+	      the_ins.quick_count = &opP->disp.exp;
+	      break;
+	    }
+#endif
 	  tmpreg = get_num (&opP->disp, 10);
 	  if (tmpreg == 8)
 	    tmpreg = 0;
@@ -3779,6 +4216,14 @@ m68k_ip (char *instring)
   }
   /* By the time when get here (FINALLY) the_ins contains the complete
      instruction, ready to be emitted. . .  */
+#ifdef AMIGA_MOT
+  if (amiga_mot && !the_ins.quick_count)
+    {
+      the_ins.fold_size = 0;
+      amiga_select_encoding (instring);
+      amiga_defer_immediate ();
+    }
+#endif
 }
 
 static int
@@ -4012,6 +4457,11 @@ crack_operand (char *str, struct m68k_op *opP)
     {
       if (! inquote)
 	{
+#ifdef AMIGA_MOT
+	  /* A bit-field width can start with an arbitrary symbol.  */
+	  if (amiga_mot && !parens && *str == ':' && beg_str[-1] == '{')
+	    break;
+#endif
 	  if (*str == '(')
 	    parens++;
 	  else if (*str == ')')
@@ -4024,8 +4474,18 @@ crack_operand (char *str, struct m68k_op *opP)
 	      --parens;
 	    }
 	}
-      if (flag_mri && *str == '\'')
-	inquote = ! inquote;
+#ifdef AMIGA_MOT
+      if (amiga_mot)
+	{
+	  if (*str == inquote)
+	    inquote = 0;
+	  else if (!inquote && (*str == '\'' || *str == '"' || *str == '`'))
+	    inquote = *str;
+	}
+      else
+#endif
+	if (flag_mri && *str == '\'')
+	  inquote = ! inquote;
     }
   if (!*str && parens)
     {				/* ERROR.  */
@@ -4034,11 +4494,18 @@ crack_operand (char *str, struct m68k_op *opP)
     }
   c = *str;
   *str = '\0';
+#ifdef AMIGA_MOT
+  if (amiga_crack_operand (beg_str, str, opP) != 0)
+#else
   if (m68k_ip_op (beg_str, opP) != 0)
+#endif
     {
       *str = c;
       return str;
     }
+#ifdef AMIGA_MOT
+  amiga_apply_basereg (opP);
+#endif
   *str = c;
   if (c == '}')
     c = *++str;			/* JF bitfield hack.  */
@@ -4098,6 +4565,7 @@ struct init_entry
   };
 
 #if TE_AMIGA
+  /* The frame pointer of the Amiga GCC.  In Motorola syntax FP is A6.  */
   #define FRAME ADDR5
 #else
   #define FRAME ADDR6
@@ -4390,20 +4858,20 @@ init_regtable (void)
 {
   int i;
   for (i = 0; init_table[i].name; i++)
-    insert_reg (init_table[i].name, init_table[i].number);
+    {
+#ifdef AMIGA_MOT
+      if (amiga_mot && amiga_skip_register (&init_table[i]))
+	continue;
+#endif
+      insert_reg (init_table[i].name, init_table[i].number);
+    }
 }
 
-void
-md_assemble (char *str)
-{
-  const char *er;
-  short *fromP;
-  char *toP = NULL;
-  int m, n = 0;
-  char *to_beg_P;
-  int shorts_this_frag;
-  fixS *fixP;
+/* Settle the architecture from the options and directives so far.  */
 
+static void
+m68k_finish_arch (void)
+{
   if (!selected_cpu && !selected_arch)
     {
       /* We've not selected an architecture yet.  Set the default
@@ -4414,11 +4882,51 @@ md_assemble (char *str)
     }
   if (!initialized)
     m68k_init_arch ();
+}
+
+/* Return the number of bytes that a fixup of width WID patches.  */
+
+static int
+m68k_fix_size (int wid)
+{
+  switch (wid)
+    {
+    case 'B':
+    case 'b':
+    case '3':
+      return 1;
+    case 'w':
+    case 'W':
+      return 2;
+    case 'l':
+      return 4;
+    default:
+      as_fatal (_("Don't know how to figure out width of %c in md_assemble()"),
+		wid);
+    }
+}
+
+void
+md_assemble (char *str)
+{
+  const char *er;
+  short *fromP;
+  char *toP = NULL;
+  int m, n = 0;
+  char *to_beg_P = NULL;
+  fixS *fixP;
+
+  m68k_finish_arch ();
 
   /* In MRI mode, the instruction and operands are separated by a
      space.  Anything following the operands is a comment.  The label
      has already been removed.  */
+#ifdef AMIGA_MOT
+  /* In Motorola syntax the statement parser has removed the comment.  */
+  if (flag_mri && !amiga_mot)
+#else
   if (flag_mri)
+#endif
     {
       char *s;
       int fields = 0;
@@ -4480,6 +4988,15 @@ md_assemble (char *str)
   dwarf2_emit_insn (0);
 #endif
 
+#ifdef AMIGA_MOT
+  if (the_ins.quick_count)
+    amiga_emit_quick_count ();
+  if (the_ins.later_list)
+    {
+      amiga_emit_later_list ();
+      return;
+    }
+#endif
   if (the_ins.nfrag == 0)
     {
       /* No frag hacking involved; just put it out.  */
@@ -4507,28 +5024,7 @@ md_assemble (char *str)
       /* Put out symbol-dependent info.  */
       for (m = 0; m < the_ins.nrel; m++)
 	{
-	  switch (the_ins.reloc[m].wid)
-	    {
-	    case 'B':
-	      n = 1;
-	      break;
-	    case 'b':
-	      n = 1;
-	      break;
-	    case '3':
-	      n = 1;
-	      break;
-	    case 'w':
-	    case 'W':
-	      n = 2;
-	      break;
-	    case 'l':
-	      n = 4;
-	      break;
-	    default:
-	      as_fatal (_("Don't know how to figure out width of %c in md_assemble()"),
-			the_ins.reloc[m].wid);
-	    }
+	  n = m68k_fix_size (the_ins.reloc[m].wid);
 
 	  fixP = fix_new_exp (frag_now,
 			      ((toP - frag_now->fr_literal)
@@ -4540,7 +5036,24 @@ md_assemble (char *str)
 					      the_ins.reloc[m].pic_reloc),
 			      the_ins.reloc[m].baserel);
 	  fixP->fx_pcrel_adjust = the_ins.reloc[m].pcrel_fix;
-	  if (the_ins.reloc[m].wid == 'B')
+	  if (the_ins.reloc[m].signed_word)
+	    fixP->fx_signed = 1;
+#ifdef AMIGA_MOT
+	  if (the_ins.pc_operand && the_ins.reloc[m].pcrel)
+	    fixP->tc_fix_data |= AMIGA_FIX_PC_OPERAND;
+	  if (the_ins.numeric_branch && fixP->fx_pcrel)
+	    {
+	      fixP->fx_signed = 1;
+	      fixP->tc_fix_data |= AMIGA_FIX_NUMERIC_BRANCH;
+	    }
+#endif
+	  if (the_ins.reloc[m].wid == 'B'
+#ifdef AMIGA_MOT
+	      /* MOVEQ accepts $80-$ff when the value is already known.  */
+	      && !(amiga_mot && !the_ins.reloc[m].pcrel
+		   && (the_ins.opcode[0] & 0xf100) == 0x7000)
+#endif
+	      )
 	    fixP->fx_signed = 1;
 	}
       return;
@@ -4566,14 +5079,15 @@ md_assemble (char *str)
     frag_grow (wid);
   }
 
+#ifdef AMIGA_MOT
+  char *outer_ptr[ARRAY_SIZE (the_ins.fragb)] = { NULL };
+#endif
   for (n = 0, fromP = &the_ins.opcode[0]; n < the_ins.nfrag; n++)
     {
-      int wid;
+      int wid, size;
+      int end = the_ins.fragb[n].fragoff;
 
-      if (n == 0)
-	wid = 2 * the_ins.fragb[n].fragoff;
-      else
-	wid = 2 * (the_ins.numo - the_ins.fragb[n - 1].fragoff);
+      wid = 2 * (end - (n ? the_ins.fragb[n - 1].fragoff : 0));
 
       if (the_ins.bank)
         wid += 2;
@@ -4587,46 +5101,67 @@ md_assemble (char *str)
   	  toP += 2;
   	}
 
-      to_beg_P = toP;
-      shorts_this_frag = 0;
+#ifdef AMIGA_MOT
+      /* Both variable displacements in MOVE share the opcode word, as
+	 does an operand after a deferred immediate.  */
+      if (n == 0 || (!the_ins.fold_size
+		     && the_ins.fragb[n].fragty != TAB (AMIGA_DISP, SHORT)
+		     && the_ins.fragb[n].fragty != TAB (AMIGA_BASE, SHORT)
+		     && the_ins.fragb[n].fragty != TAB (AMIGA_ABS, SZ_UNDEF)))
+#endif
+	to_beg_P = toP;
       for (m = wid / 2; m; --m)
 	{
 	  md_number_to_chars (toP, (long) (*fromP), 2);
+#ifdef AMIGA_MOT
+	  for (int k = n; k < the_ins.nfrag; ++k)
+	    if (the_ins.fragb[k].fragty == TAB (AMIGA_OUTER, SHORT)
+		&& fromP - the_ins.opcode == the_ins.outer_ext[k])
+	      outer_ptr[k] = toP;
+#endif
 	  toP += 2;
 	  fromP++;
-	  shorts_this_frag++;
 	}
       for (m = 0; m < the_ins.nrel; m++)
 	{
-	  if ((the_ins.reloc[m].n) >= 2 * shorts_this_frag)
-	    {
-	      the_ins.reloc[m].n -= 2 * shorts_this_frag;
-	      break;
-	    }
+	  /* Leave the fields after this variable part for later.  */
+	  if (the_ins.reloc[m].n >= 2 * end)
+	    continue;
 	  wid = the_ins.reloc[m].wid;
 	  if (wid == 0)
 	    continue;
 	  the_ins.reloc[m].wid = 0;
-	  wid = (wid == 'b') ? 1 : (wid == 'w') ? 2 : (wid == 'l') ? 4 : 4000;
+	  size = m68k_fix_size (wid);
 
 	  fixP = fix_new_exp (frag_now,
 			      ((toP - frag_now->fr_literal)
-			       - the_ins.numo * 2 + the_ins.reloc[m].n),
-			      wid,
+			       - end * 2 + the_ins.reloc[m].n),
+			      size,
 			      &the_ins.reloc[m].exp,
 			      the_ins.reloc[m].pcrel,
-			      get_reloc_code (wid, the_ins.reloc[m].pcrel,
+			      get_reloc_code (size, the_ins.reloc[m].pcrel,
 					      the_ins.reloc[m].pic_reloc),
 			      the_ins.reloc[m].baserel);
 	  fixP->fx_pcrel_adjust = the_ins.reloc[m].pcrel_fix;
+	  fixP->fx_signed = wid == 'B' || the_ins.reloc[m].signed_word;
+#ifdef AMIGA_MOT
+	  if (the_ins.pc_operand && the_ins.reloc[m].pcrel)
+	    fixP->tc_fix_data |= AMIGA_FIX_PC_OPERAND;
+#endif
 	}
+#ifdef AMIGA_MOT
+      amiga_init_frag (n);
+#endif
       (void) frag_var (rs_machine_dependent, FRAG_VAR_SIZE, 0,
 		       the_ins.fragb[n].fragty,
-		       the_ins.fragb[n].fadd, the_ins.fragb[n].foff, to_beg_P);
+		       the_ins.fragb[n].fadd, the_ins.fragb[n].foff,
+#ifdef AMIGA_MOT
+		       outer_ptr[n] ? outer_ptr[n] :
+#endif
+		       to_beg_P);
     }
   gas_assert (the_ins.nfrag >= 1);
   n = the_ins.numo - the_ins.fragb[the_ins.nfrag - 1].fragoff;
-  shorts_this_frag = 0;
   if (n)
     {
       toP = frag_more (n * 2);
@@ -4635,29 +5170,33 @@ md_assemble (char *str)
 	  md_number_to_chars (toP, (long) (*fromP), 2);
 	  toP += 2;
 	  fromP++;
-	  shorts_this_frag++;
 	}
     }
   for (m = 0; m < the_ins.nrel; m++)
     {
-      int wid;
+      int wid, size;
 
       wid = the_ins.reloc[m].wid;
       if (wid == 0)
 	continue;
       the_ins.reloc[m].wid = 0;
-      wid = (wid == 'b') ? 1 : (wid == 'w') ? 2 : (wid == 'l') ? 4 : 4000;
+      size = m68k_fix_size (wid);
 
       fixP = fix_new_exp (frag_now,
 			  ((the_ins.reloc[m].n + toP - frag_now->fr_literal)
-			   - shorts_this_frag * 2),
-			  wid,
+			   - the_ins.numo * 2),
+			  size,
 			  &the_ins.reloc[m].exp,
 			  the_ins.reloc[m].pcrel,
-			  get_reloc_code (wid, the_ins.reloc[m].pcrel,
+			  get_reloc_code (size, the_ins.reloc[m].pcrel,
 					  the_ins.reloc[m].pic_reloc),
 			  the_ins.reloc[m].baserel);
       fixP->fx_pcrel_adjust = the_ins.reloc[m].pcrel_fix;
+      fixP->fx_signed = wid == 'B' || the_ins.reloc[m].signed_word;
+#ifdef AMIGA_MOT
+      if (the_ins.pc_operand && the_ins.reloc[m].pcrel)
+	fixP->tc_fix_data |= AMIGA_FIX_PC_OPERAND;
+#endif
     }
 }
 
@@ -4692,6 +5231,10 @@ md_begin (void)
   struct m68k_incant *hack, *slak;
   int i;
 
+#ifdef AMIGA_MOT
+  amiga_begin ();
+#endif
+
   /* Set up hash tables with 68000 instructions.
      similar to what the vax assembler does.  */
   /* RMS claims the thing to do is take the m68k-opcode.h table, and make
@@ -4704,7 +5247,13 @@ md_begin (void)
   if (flag_mri)
     {
       flag_reg_prefix_optional = 1;
+#ifdef AMIGA_MOT
+      /* A literal d16(PC) is already a displacement.  MRI instead
+	 requests a PC-relative relocation against the absolute section.  */
+      m68k_abspcadd = !amiga_mot;
+#else
       m68k_abspcadd = 1;
+#endif
       if (! m68k_rel32_from_cmdline)
 	m68k_rel32 = 0;
     }
@@ -4817,6 +5366,11 @@ md_begin (void)
 	  str_hash_insert (op_hash, alias, val, 1);
 	}
     }
+
+#ifdef AMIGA_MOT
+  if (amiga_mot)
+    amiga_begin_symbols ();
+#endif
 
   for (i = 0; i < (int) sizeof (notend_table); i++)
     {
@@ -4931,7 +5485,12 @@ m68k_frob_symbol (symbolS *sym)
       struct m68k_tc_sy *l;
       l = symbol_get_tc (sym);
 
-      if (l->text)
+      if (l->text
+#ifdef AMIGA_MOT
+	  && !(amiga_mot && (S_GET_SEGMENT (sym) == reg_section
+			     || S_GET_SEGMENT (sym) == absolute_section))
+#endif
+	  )
         as_warn_where (l->file, l->line,
 		       _("text label `%s' aligned to odd boundary"),
 		       S_GET_NAME (sym));
@@ -4979,6 +5538,11 @@ m68k_mri_mode_change (int on)
 const char *
 md_atof (int type, char *litP, int *sizeP)
 {
+#ifdef AMIGA_MOT
+  const char *err;
+  if (amiga_mot && amiga_atof (type, litP, sizeP, &err))
+    return err;
+#endif
   return ieee_md_atof (type, litP, sizeP, true);
 }
 
@@ -5001,7 +5565,23 @@ md_apply_fix (fixS *fixP, valueT *valP, segT seg ATTRIBUTE_UNUSED)
   buf += fixP->fx_where;
   /* End ibm compiler workaround.  */
 
+  if (fixP->fx_size == 8)
+    {
+      /* There is no 64-bit relocation.  */
+      if (fixP->fx_addsy || fixP->fx_subsy)
+	as_bad_where (fixP->fx_file, fixP->fx_line,
+		      _("a 64-bit value must be constant"));
+      md_number_to_chars (buf, *valP, 8);
+      fixP->fx_done = 1;
+      return;
+    }
+
   val = SEXT (val);
+
+#ifdef AMIGA_MOT
+  if (amiga_apply_fix (fixP, *valP, val, (unsigned char *) buf))
+    return;
+#endif
 
   if (fixP->fx_addsy == NULL && fixP->fx_pcrel == 0)
     fixP->fx_done = 1;
@@ -5112,6 +5692,12 @@ md_apply_fix (fixS *fixP, valueT *valP, segT seg ATTRIBUTE_UNUSED)
   if ((fixP->fx_pcrel
        || fixP->fx_r_type == BFD_RELOC_8_PCREL
        || fixP->fx_r_type == BFD_RELOC_NONE)
+#ifdef AMIGA_MOT
+      /* MOVEQ and data differences can also produce a byte fixup.
+	 Only a branch has its PC one byte beyond the field.  */
+      && (!amiga_mot || (fixP->fx_pcrel_adjust & 0xff) == 0xff
+	  || fixP->fx_pcrel_adjust == 64)
+#endif
       && fixP->fx_size == 1
       && (fixP->fx_addsy == NULL
 	  || S_IS_DEFINED (fixP->fx_addsy))
@@ -5140,6 +5726,10 @@ md_convert_frag_1 (fragS *fragP)
   buffer_address += fragP->fr_fix;
   /* End ibm compiler workaround.  */
 
+#ifdef AMIGA_MOT
+  if (amiga_convert_frag (fragP))
+    return;
+#endif
   /* The displacement of the address, from current location.  */
   disp = fragP->fr_symbol ? S_GET_VALUE (fragP->fr_symbol) : 0;
   disp = (disp + fragP->fr_offset) - object_address;
@@ -5152,6 +5742,15 @@ md_convert_frag_1 (fragS *fragP)
     case TAB (BRANCHBW, BYTE):
     case TAB (BRANCHBWPL, BYTE):
       know (issbyte (disp));
+#ifdef AMIGA_MOT
+      if (disp == 0 && M68K_CAN_REMOVE_BRANCH (fragP))
+	{
+	  /* Intervening alignment ended up requiring no bytes.  */
+	  fragP->fr_opcode[0] = 0x4e;
+	  fragP->fr_opcode[1] = 0x71;
+	  break;
+	}
+#endif
       if (disp == 0)
 	as_bad_where (fragP->fr_file, fragP->fr_line,
 		      _("short branch with zero offset: use :w"));
@@ -5385,6 +5984,11 @@ md_convert_frag (bfd *abfd ATTRIBUTE_UNUSED,
 int
 md_estimate_size_before_relax (fragS *fragP, segT segment)
 {
+#ifdef AMIGA_MOT
+  int size;
+  if (amiga_estimate_size (fragP, &size))
+    return size;
+#endif
   /* Handle SZ_UNDEF first, it can be changed to BYTE or SHORT.  */
   switch (fragP->fr_subtype)
     {
@@ -5456,11 +6060,27 @@ md_estimate_size_before_relax (fragS *fragP, segT segment)
 	}
       break;
 
+#ifdef AMIGA_MOT
+    case TAB (AMIGA_ABS, SZ_UNDEF):
+#endif
     case TAB (ABSTOPCREL, SZ_UNDEF):
       {
+#ifdef AMIGA_MOT
+	if (amiga_mot && amiga_estimate_absolute (fragP, &size))
+	  return size;
+	if (fragP->fr_subtype == TAB (ABSTOSD, SHORT))
+	  break;
+#endif
 	if ((S_GET_SEGMENT (fragP->fr_symbol) == segment
+#ifdef AMIGA_MOT
+	     && !fragP->tc_frag_data.absolute.no_pc
+#endif
 	     && relaxable_symbol (fragP->fr_symbol)))
 	  {
+#ifdef AMIGA_MOT
+	    if (amiga_jump_to_branch (fragP))
+	      break;
+#endif
 	    fragP->fr_subtype = TAB (ABSTOPCREL, SHORT);
 	  }
 	else
@@ -5490,6 +6110,14 @@ md_estimate_size_before_relax (fragS *fragP, segT segment)
 	{
 	  fragS *sym_frag;
 
+#ifdef AMIGA_MOT
+	  if (amiga_mot)
+	    {
+	      if (amiga_estimate_branch (fragP))
+		return -2;
+	      break;
+	    }
+#endif
 	  sym_frag = symbol_get_frag (fragP->fr_symbol);
 	  if (S_GET_VALUE (fragP->fr_symbol) == sym_frag->fr_address)
 	    {
@@ -5792,6 +6420,10 @@ mri_chip (void)
     }
   *input_line_pointer = c;
 
+  /* The first instruction would add the architecture of the options to
+     the one set here.  */
+  m68k_finish_arch ();
+
   if (*input_line_pointer == '/')
     current_architecture = 0;
   else
@@ -5943,6 +6575,34 @@ static const struct opt_action opt_table[] =
 
 /* The MRI OPT pseudo-op.  */
 
+/* Set the option NAME, which the character C follows, to ON.  Return false
+   if there is no such option.  */
+
+static bool
+set_option (const char *name, char c, bool on)
+{
+  const struct opt_action *o;
+  size_t i;
+
+  for (i = 0, o = opt_table; i < OPTCOUNT; i++, o++)
+    if (strcasecmp (name, o->name) == 0)
+      {
+	/* Restore input_line_pointer now in case the option takes
+	   arguments.  */
+	(void) restore_line_pointer (c);
+	if (o->pfn)
+	  (*o->pfn) (o->arg, on);
+	else if (o->pvar != NULL)
+	  {
+	    if (! on && o->arg == o->notarg)
+	      as_bad (_("option `%s' may not be negated"), o->name);
+	    *o->pvar = on ? o->arg : o->notarg;
+	  }
+	return true;
+      }
+  return false;
+}
+
 static void
 s_opt (int ignore ATTRIBUTE_UNUSED)
 {
@@ -5951,8 +6611,6 @@ s_opt (int ignore ATTRIBUTE_UNUSED)
       int t;
       char *s;
       char c;
-      int i;
-      const struct opt_action *o;
 
       SKIP_WHITESPACE ();
 
@@ -5970,30 +6628,7 @@ s_opt (int ignore ATTRIBUTE_UNUSED)
 
       c = get_symbol_name (&s);
 
-      for (i = 0, o = opt_table; i < OPTCOUNT; i++, o++)
-	{
-	  if (strcasecmp (s, o->name) == 0)
-	    {
-	      if (o->pfn)
-		{
-		  /* Restore input_line_pointer now in case the option
-		     takes arguments.  */
-		  (void) restore_line_pointer (c);
-		  (*o->pfn) (o->arg, t);
-		}
-	      else if (o->pvar != NULL)
-		{
-		  if (! t && o->arg == o->notarg)
-		    as_bad (_("option `%s' may not be negated"), s);
-		  restore_line_pointer (c);
-		  *o->pvar = t ? o->arg : o->notarg;
-		}
-	      else
-		*input_line_pointer = c;
-	      break;
-	    }
-	}
-      if (i >= OPTCOUNT)
+      if (!set_option (s, c, t))
 	{
 	  as_bad (_("option `%s' not recognized"), s);
 	  restore_line_pointer (c);
@@ -7616,6 +8251,12 @@ const struct option md_longopts[] = {
   {"disp-size-default-32", no_argument, NULL, OPTION_DISP_SIZE_DEFAULT_32},
 #define OPTION_PCREL (OPTION_MD_BASE + 7)
   {"pcrel", no_argument, NULL, OPTION_PCREL},
+#ifdef AMIGA_MOT
+#define OPTION_AMIGA_COMPAT (OPTION_MD_BASE + 8)
+  {"amiga-compat", required_argument, NULL, OPTION_AMIGA_COMPAT},
+#define OPTION_AMIGA_NO_OPT (OPTION_MD_BASE + 9)
+  {"amiga-no-opt", no_argument, NULL, OPTION_AMIGA_NO_OPT},
+#endif
   {NULL, no_argument, NULL, 0}
 };
 const size_t md_longopts_size = sizeof (md_longopts);
@@ -7625,6 +8266,14 @@ md_parse_option (int c, const char *arg)
 {
   switch (c)
     {
+#ifdef AMIGA_MOT
+    case OPTION_AMIGA_COMPAT:
+      amiga_select_profile (arg);
+      break;
+    case OPTION_AMIGA_NO_OPT:
+      amiga_no_opt = true;
+      break;
+#endif
     case 'l':			/* -l means keep external to 2 bit offset
 				   rather than 16 bit one.  */
       flag_short_refs = 1;
@@ -7683,11 +8332,12 @@ md_parse_option (int c, const char *arg)
       break;
 
     case OPTION_BASE_SIZE_DEFAULT_16:
-      m68k_index_width_default = SIZE_WORD;
-      break;
-
     case OPTION_BASE_SIZE_DEFAULT_32:
-      m68k_index_width_default = SIZE_LONG;
+#ifdef AMIGA_MOT
+      amiga_index_explicit = true;
+#endif
+      m68k_index_width_default = (c == OPTION_BASE_SIZE_DEFAULT_16
+				  ? SIZE_WORD : SIZE_LONG);
       break;
 
     case OPTION_DISP_SIZE_DEFAULT_16:
@@ -7719,8 +8369,6 @@ md_parse_option (int c, const char *arg)
 	;
       else
 	return 0;
-
-      m68k_init_arch();
       break;
 
     default:
@@ -7791,7 +8439,12 @@ m68k_init_arch (void)
 
   if (cpu_of_arch (current_architecture) < m68020
       || arch_coldfire_p (current_architecture))
-    md_relax_table[TAB (PCINDEX, BYTE)].rlx_more = 0;
+#ifdef AMIGA_MOT
+    /* MC68020 may enable full indexed addressing later.  The encoder
+       already forces the brief form for pre-020 instructions.  */
+    if (!amiga_mot)
+#endif
+      md_relax_table[TAB (PCINDEX, BYTE)].rlx_more = 0;
 
   initialized = 1;
 }
@@ -7801,6 +8454,13 @@ md_show_usage (FILE *stream)
 {
   const char *default_cpu = TARGET_CPU;
   int i;
+
+#ifdef AMIGA_MOT
+  fprintf (stream, _("\
+--amiga-compat=devpac|genam|phxass|vasm\n\
+			accept Motorola syntax as this Amiga assembler does\n\
+--amiga-no-opt		keep instructions and branch sizes as written\n"));
+#endif
 
   /* Get the canonical name for the default target CPU.  */
   if (*default_cpu == 'm')
@@ -7991,6 +8651,14 @@ md_pcrel_from_m68k (fixS *fixP, segT current_section)
   /* Amiga Hunk adjusts to current address. */
   if (stdoutput->xvec == &amiga_vec)
     {
+#ifdef AMIGA_MOT
+      /* For an explicit difference, gas/write.c first adds the PC
+	 base with the subtrahend present and then subtracts it after
+	 clearing fx_subsy.  Include the field offset in the first step
+	 so the linker can subtract the field address exactly once.  */
+      if (amiga_mot && fixP->fx_subsy)
+	return fixP->fx_where + fixP->fx_frag->fr_address - adjust;
+#endif
       /*
        * A PC-relative relocation against another section or an
        * undefined symbol is deferred to the Amiga linker, which
@@ -8289,3 +8957,7 @@ tc_m68k_check_adjusted_broken_word (offsetT new_offset, struct broken_word *brok
 		  (long) new_offset);
 }
 
+#ifdef AMIGA_MOT
+#include "tc-m68k-amiga-read.c"
+#include "tc-m68k-amiga.c"
+#endif
