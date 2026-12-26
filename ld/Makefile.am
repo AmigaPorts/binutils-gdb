@@ -326,6 +326,8 @@ ALL_EMULATION_SOURCES = \
 	emcorepe.c \
 	emn10200.c \
 	emn10300.c \
+	emorphos.c \
+	emorphos_baserel.c \
 	emoxiebox.c \
 	emsp430X.c \
 	emsp430elf.c \
