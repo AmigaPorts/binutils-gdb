@@ -369,6 +369,7 @@ ALL_EMULATION_SOURCES = \
 	ev850_rh850.c \
 	evanilla.c \
 	evaxnbsd.c \
+	ewarpos.c \
 	exgateelf.c \
 	ez80.c \
 	ez8001.c \

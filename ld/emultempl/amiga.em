@@ -68,7 +68,7 @@ extern int amiga_resident;
 static void gld${EMULATION_NAME}_before_parse PARAMS ((void));
 static char *gld${EMULATION_NAME}_get_script PARAMS ((int *isfile));
 
-#if defined(TARGET_IS_amiga)
+#if defined(TARGET_IS_amiga) || defined(TARGET_IS_warpos)
 
 /* Handle amiga specific options; their OPTION_* values are in ldlex.h.  */
 
