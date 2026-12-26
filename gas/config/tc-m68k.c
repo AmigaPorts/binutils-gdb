@@ -344,7 +344,8 @@ struct m68k_it
 
   short bank;
 
-  struct m68k_op operands[6];
+  /* Up to six, and the coprocessor number that m68k_ip adds.  */
+  struct m68k_op operands[7];
 
   int nexp;			/* Number of exprs in use.  */
   struct m68k_exp exprs[4];
@@ -1424,7 +1425,7 @@ m68k_ip (char *instring)
   char c;
   int losing;
   int opsfound;
-  struct m68k_op operands_backup[6];
+  struct m68k_op operands_backup[ARRAY_SIZE (the_ins.operands)];
   LITTLENUM_TYPE words[6];
   LITTLENUM_TYPE *wordp;
   unsigned long ok_arch = 0;
@@ -1511,6 +1512,12 @@ m68k_ip (char *instring)
 
   for (opP = &the_ins.operands[0]; *p; opP++)
     {
+      if (opP == &the_ins.operands[ARRAY_SIZE (the_ins.operands) - 1])
+	{
+	  the_ins.error = _("too many operands");
+	  return;
+	}
+
       p = crack_operand (p, opP);
 
       if (opP->error)
@@ -2599,9 +2606,12 @@ m68k_ip (char *instring)
 		  valueT val;
 		  int gencnt;
 
-		  /* Can other cases happen here?  */
 		  if (op (&opP->disp) != O_constant)
-		    abort ();
+		    {
+		      opP->error
+			= _("floating-point immediate must be a constant");
+		      break;
+		    }
 
 		  val = (valueT) offs (&opP->disp);
 		  gencnt = 0;
