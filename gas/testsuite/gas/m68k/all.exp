@@ -93,6 +93,8 @@ if { [istarget m68*-*-*] || [istarget fido*-*-*] } then {
     run_dump_test 68080-reglist-err
     run_dump_test 68080-int
     run_dump_test 68080-int-err
+    run_dump_test 68080-fpu
+    run_dump_test 68080-fpu-err
     run_dump_test ctrl-2
 
     gas_test_error "p11673.s" "-march=isab" "movel immediate with offset unsupported on isab"
