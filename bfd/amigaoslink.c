@@ -113,7 +113,7 @@ aout_amiga_final_link (bfd *, struct bfd_link_info *);
 sec_ptr amiga_make_unique_section (bfd *, const char *);
 
 static bfd_reloc_status_type
-my_add_to (arelent *, void *, int, int);
+my_add_to (arelent *, void *, int64_t, int);
 static void amiga_update_target_section (sec_ptr);
 static bfd_reloc_status_type
 amiga_perform_reloc (bfd *, arelent *, void *, sec_ptr, bfd *, char **);
@@ -861,7 +861,7 @@ static bfd_reloc_status_type
 my_add_to (
      arelent *r,
      void * data,
-     int add, int flags)
+     int64_t add, int flags)
 {
   bfd_reloc_status_type ret=bfd_reloc_ok;
   bfd_byte *p=((bfd_byte *)data)+r->address;
@@ -1080,6 +1080,7 @@ amiga_perform_reloc (
   bool copy;
   int flags;
   bool hard_reloc;
+  bool ppc_rel32;
 
   /* Everything below reads amiga private data from the output bfd, so a
      hunk object cannot go into an output of another format, as with
@@ -1112,6 +1113,10 @@ amiga_perform_reloc (
       DPRINT(5,("Leaving amiga_perf_reloc, modified\n"));
       return bfd_reloc_ok;
     }
+
+  ppc_rel32 = (r->howto->type == H_PC32
+	       && bfd_get_flavour (sec->owner) == bfd_target_elf_flavour
+	       && bfd_get_arch (sec->owner) == bfd_arch_powerpc);
 
   /* Try to apply the reloc */
 
@@ -1164,7 +1169,7 @@ amiga_perform_reloc (
 	  return bfd_reloc_dangerous;
 	}
       if (r->howto->pc_relative && r->howto->type != H_PC26
-	  && !amiga_pcrel32_to_abs (r, sec, data))
+	  && !ppc_rel32 && !amiga_pcrel32_to_abs (r, sec, data))
 	{
 	  static char msg[512];
 	  snprintf (msg, sizeof (msg),
@@ -1239,24 +1244,61 @@ AbsReloc:
 	}
       break;
 
+    case H_PC26:
+      {
+	/* Only the complete branch displacement needs to fit.  A RELA
+	   addend on its own can be unaligned or outside the field.  */
+	int64_t disp = (int32_t) r->addend;
+	if (bfd_is_abs_section (target_section))
+	  {
+	    /* LoadSeg can put the code anywhere.  Use AA for absolute
+	       destinations, including a missing weak definition.  */
+	    bfd_byte *p = (bfd_byte *) data + r->address;
+	    bfd_putb32 (bfd_getb32 (p) | 2, p);
+	    disp += (int32_t) sym->value;
+	  }
+	else
+	  {
+	    if (bfd_is_com_section (target_section))
+	      return bfd_reloc_undefined;
+	    if (!hard_reloc
+		&& sec->output_section != target_section->output_section)
+	      return bfd_reloc_outofrange;
+	    disp += sym->value;
+	    disp += target_section->output_offset;
+	    disp -= sec->output_offset;
+	    disp -= r->address;
+	    if (hard_reloc)
+	      {
+		disp += target_section->output_section->vma;
+		disp -= sec->output_section->vma;
+	      }
+	  }
+	return my_add_to (r, data, disp, flags);
+      }
+
     case H_PC16:
       if (r->address == 0x80000000)
 	return bfd_reloc_ok;
       /* fall through */
     case H_PC8: /* pcrel */
-    case H_PC26:
     case H_PC32:
       if (bfd_is_abs_section (target_section))
 	{
-	  /* LoadSeg can put the code anywhere.  Branch to the absolute
-	     address (zero for a missing weak definition) with AA set.
-	     my_add_to preserves AA, LK and the original addend.  */
-	  if (r->howto->type == H_PC26)
-	    {
-	      bfd_byte *p = (bfd_byte *) data + r->address;
-	      bfd_putb32 (bfd_getb32 (p) | 2, p);
-	    }
 	  relocation = sym->value;
+	  if (ppc_rel32)
+	    {
+	      /* R_PPC_REL32 is S + A - P.  There is no loader fixup
+		 to subtract a hunk's unknown load address.  */
+	      if (!hard_reloc)
+		{
+		  *error_message = (char *) _("R_PPC_REL32 against an absolute "
+					      "symbol requires a fixed address");
+		  return bfd_reloc_dangerous;
+		}
+	      relocation -= (sec->output_section->vma
+			     + sec->output_offset + r->address);
+	    }
 	}
       else if (bfd_is_com_section(target_section)) /* Error.. */
 	{
@@ -1541,8 +1583,8 @@ struct generic_write_global_symbol_info
    reloc of the same size and kind, and let amiga_perform_reloc apply it or
    keep it for the loader.  ELF relocs carry their addend in the reloc
    (RELA), amiga ones in the section data, so fold the addend into the
-   data first.  Anything a hunk cannot express is an error rather than a
-   silently resolved address.  */
+   data first, except for final PowerPC branches whose range check must
+   include the symbol and place.  */
 static bfd_reloc_status_type
 elf_perform_reloc (
      bfd *abfd,
@@ -1623,7 +1665,7 @@ elf_perform_reloc (
       }
 
   r->howto = &howto_table[index];
-  if (r->addend != 0)
+  if (r->addend != 0 && (index != R_PC26 || obfd != NULL))
     {
       ret = my_add_to (r, data, r->addend, 0);
       if (ret != bfd_reloc_ok)
@@ -1873,8 +1915,9 @@ amiga_final_link (
 
   DPRINT (10, ("Got all relocs\n"));
 
-  /* SBF: check if some offset is given, then all relocs are resolved using
-     output_section->vma. */
+  /* The WarpOS emulation records an explicit .text address before final
+     link.  Also recognize scripts that move the location counter before
+     .text without giving the output section an address of its own.  */
   for (o = abfd->sections; o != NULL; o = o->next)
     {
       /* Padding between the 68k startup stub and aligned PowerPC text

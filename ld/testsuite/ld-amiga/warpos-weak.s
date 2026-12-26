@@ -10,3 +10,5 @@ _start:
 	bl absolute
 	.globl absolute
 	.set absolute, 0x1000
+	bl odd+1
+	bl neg-0x2000004

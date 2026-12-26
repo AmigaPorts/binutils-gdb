@@ -119,6 +119,26 @@ amiga_after_open (void)
 }
 
 static void
+amiga_finish (void)
+{
+#ifdef TARGET_IS_warpos
+  /* -Ttext, --section-start and a constant script address can coincide
+     with the natural alignment after the 68k stub.  BFD sees only the
+     resulting VMA, so preserve the explicit address here.  */
+  if (!bfd_link_relocatable (&link_info)
+      && bfd_get_flavour (link_info.output_bfd) == bfd_target_amiga_flavour)
+    {
+      lang_output_section_statement_type *os
+	= lang_output_section_find (".text");
+      if (os != NULL && os->bfd_section != NULL && os->addr_tree != NULL
+	  && os->addr_tree->type.node_class == etree_value)
+	AMIGA_DATA (link_info.output_bfd)->vma_reloc = true;
+    }
+#endif
+  finish_default ();
+}
+
+static void
 amiga_list_options (FILE *file)
 {
   fprintf (file, _("\
@@ -235,7 +255,7 @@ struct ld_emulation_xfer_struct ld_${EMULATION_NAME}_emulation =
   gld${EMULATION_NAME}_get_script,	/* get_script */
   "${EMULATION_NAME}",			/* emulation_name */
   "${OUTPUT_FORMAT}",			/* target_name */
-  finish_default,					/* finish */
+  amiga_finish,				/* finish */
   NULL,					/* create_output_section_statements */
   NULL,					/* open_dynamic_library */
   NULL,					/* place_orphan */

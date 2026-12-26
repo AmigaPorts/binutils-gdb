@@ -1,5 +1,5 @@
-#name: WarpOS diagnoses unsupported split address relocations
+#name: WarpOS diagnoses unsupported split addresses and symbolic absolute branches
 #source: warpos-unsupported.s
 #ld: -e _start
 #target: powerpc-*-warpos*
-#error: .*relocation .*R_PPC_ADDR16_HA.* is not supported
+#error_output: warpos-unsupported.l

@@ -15,3 +15,7 @@ r3:
 	.long r1-.
 	.long r2-.
 	.long r3-.
+	.long r4-.
+	.section .data.rel.local..LDFCM0,"aw"
+r4:
+	.long _start
