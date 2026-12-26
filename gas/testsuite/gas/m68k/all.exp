@@ -86,6 +86,8 @@ if { [istarget m68*-*-*] || [istarget fido*-*-*] } then {
     run_dump_test ctrl-1
     run_dump_test perm
     run_dump_test perm-range
+    run_dump_test 68080-regs
+    run_dump_test 68080-regs-err
     run_dump_test ctrl-2
 
     gas_test_error "p11673.s" "-march=isab" "movel immediate with offset unsupported on isab"
