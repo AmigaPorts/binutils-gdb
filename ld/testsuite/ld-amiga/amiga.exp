@@ -21,6 +21,7 @@
 if { [istarget powerpc-*-warpos*] } {
     run_dump_test "warpos"
     run_dump_test "warpos-weak"
+    run_dump_test "warpos-eh"
     run_dump_test "warpos-unsupported"
     return
 }

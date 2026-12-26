@@ -36,6 +36,7 @@ SECTIONS
     *(SORT_BY_NAME(.sdata.DW.ref.*))
     *(SORT_BY_NAME(.data.rel.DW.ref.*))
     *(SORT_BY_NAME(.data.rel.local.DW.ref.*))
+    *(SORT_BY_NAME(.data.rel.local..LDFCM*))
     . = ALIGN(4);
     ${RELOCATING+__EH_FRAME_BEGIN__ = .;}
     *(.eh_frame)
