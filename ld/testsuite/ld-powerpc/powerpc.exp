@@ -29,6 +29,11 @@ if { [istarget "powerpc-*-morphos*"] } {
 		  branch-local branch-global branch-same emit emit-r sdk mixed} {
 	run_dump_test "morphos-$test"
     }
+    foreach test {relax relax-undef} {
+	run_dump_test "morphos-$test"
+	run_dump_test "morphos-$test" {{ld "-q"} {name "with -q"}}
+    }
+    run_dump_test "morphos-relax-final"
     run_ld_link_tests {
 	{"MorphOS final link" "" "" "" {morphos.s} {} "morphos-exec"}
 	{"MorphOS partial link" "-r" "" "" {morphos.s} {} "morphos-rel"}

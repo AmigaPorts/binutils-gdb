@@ -7095,7 +7095,10 @@ ppc_elf_relocate_section (struct bfd_link_info *info,
   bool is_vxworks_tls;
   unsigned int picfixup_size = 0;
   struct ppc_elf_relax_info *relax_info = NULL;
-  bool morphos = get_elf_backend_data (info->output_bfd)->target_os == is_morphos;
+  /* The generic ELF writer handles all partial-link relocations,
+     including the HA/LO pair produced from an R_PPC_RELAX stub.  */
+  bool morphos = (!bfd_link_relocatable (info)
+		  && get_elf_backend_data (info->output_bfd)->target_os == is_morphos);
   asection *ddr_sec = NULL;
   asection *sdata_sec = NULL;
   asection *sbss_sec = NULL;

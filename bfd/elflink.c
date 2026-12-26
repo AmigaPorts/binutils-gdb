@@ -9756,7 +9756,7 @@ elf_link_adjust_relocs (bfd *abfd,
   unsigned int count = reldata->count;
   struct elf_link_hash_entry **rel_hash = reldata->hashes;
 
-  if (bed->target_os == is_morphos && (!sort || count == 0))
+  if (bed->target_os == is_morphos && !bfd_link_relocatable (info))
     reldata->hdr->sh_size = sec->reloc_count * reldata->hdr->sh_entsize;
 
   if (reldata->hdr->sh_entsize == bed->s->sizeof_rel)
@@ -13007,8 +13007,8 @@ _bfd_elf_final_link (bfd *obfd, struct bfd_link_info *info)
       esdo->rel.count = 0;
       esdo->rela.count = 0;
 
-      /* MorphOS uses reloc_count to append loader relocations.  */
-      if (morphos)
+      /* Only final MorphOS links append loader relocations.  */
+      if (morphos && !bfd_link_relocatable (info))
 	o->reloc_count = 0;
 
       if ((esdo->this_hdr.sh_offset == (file_ptr) -1)
