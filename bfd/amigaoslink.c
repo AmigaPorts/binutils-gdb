@@ -68,6 +68,7 @@ the original routines from @file{linker.c} and @file{reloc.c}.
 #include "genlink.h"
 #include "libamiga.h"
 #include "elf/m68k.h"
+#include "elf/ppc.h"
 #include <time.h>
 
 #define bfd_msg (*_bfd_error_handler)
@@ -128,7 +129,7 @@ enum { ADDEND_UNSIGNED=0x01, RELOC_SIGNED=0x02 };
 
 int relocation;
 
-extern reloc_howto_type  howto_table[10];
+extern reloc_howto_type howto_table[R__MAX];
 
 /* A long jump: to SYMBOL plus ADDEND, at OFFSET in the output .text.  */
 struct rel_chain {
@@ -630,7 +631,8 @@ get_relocated_section_contents (
 	input_section->rawsize = input_section->size;
     }
   else if (bfd_get_flavour (input_bfd) == bfd_target_elf_flavour
-	   && bfd_get_arch (input_bfd) == bfd_arch_m68k)
+	   && (bfd_get_arch (input_bfd) == bfd_arch_m68k
+	       || bfd_get_arch (input_bfd) == bfd_arch_powerpc))
     {
       reloc_func = elf_perform_reloc;
       if (!input_section->rawsize)
@@ -786,7 +788,7 @@ get_relocated_section_contents (
 			   input_section,
 			   relocateable ? abfd : (bfd *) NULL,
 			   &error_message);
-	  if (relocateable)
+	  if (relocateable && r == bfd_reloc_ok)
 	    {
 	      asection *os = input_section->output_section;
 
@@ -866,6 +868,25 @@ my_add_to (
   int val;
 
   DPRINT(5,("Entering add_value\n"));
+
+  /* A PowerPC branch displacement occupies bits 2..25.  Preserve the
+     opcode above it and the AA/LK bits below it.  */
+  if (r->howto->type == H_PC26)
+    {
+      bfd_vma insn = bfd_getb32 (p);
+      int64_t disp = insn & 0x03fffffc;
+
+      if (disp & 0x02000000)		/* sign-extend the 26-bit field */
+	disp -= 0x04000000;
+      disp += add;
+
+      if ((disp & 3) != 0 || disp < -0x02000000 || disp > 0x01fffffc)
+	ret = bfd_reloc_overflow;
+      else
+	bfd_putb32 ((insn & ~(bfd_vma) 0x03fffffc) | (disp & 0x03fffffc), p);
+
+      return ret;
+    }
 
   switch (r->howto->size)
     {
@@ -1019,7 +1040,8 @@ amiga_pcrel32_to_abs (arelent *r, sec_ptr sec, bfd_byte *data)
 {
   unsigned int opcode;
 
-  if (r->howto->type != H_PC32 || r->address < 2
+  if (bfd_get_arch (sec->owner) != bfd_arch_m68k
+      || r->howto->type != H_PC32 || r->address < 2
       || (sec->flags & SEC_CODE) == 0)
     return false;
 
@@ -1135,6 +1157,15 @@ amiga_perform_reloc (
 	  *error_message = msg;
 	  return bfd_reloc_dangerous;
 	}
+      if (r->howto->type == H_PC26)
+	{
+	  /* Set AA to branch to absolute zero (plus any addend already
+	     in the field).  The WarpOS startup code tests the address
+	     of a weak function before calling it through a direct bl.  */
+	  bfd_byte *p = (bfd_byte *) data + r->address;
+	  bfd_putb32 (bfd_getb32 (p) | 2, p);
+	  return bfd_reloc_ok;
+	}
       if (r->howto->pc_relative && !amiga_pcrel32_to_abs (r, sec, data))
 	{
 	  static char msg[512];
@@ -1215,6 +1246,7 @@ AbsReloc:
 	return bfd_reloc_ok;
       /* fall through */
     case H_PC8: /* pcrel */
+    case H_PC26:
     case H_PC32:
       if (bfd_is_abs_section(target_section)) /* Ref to absolute hunk */
 	relocation=sym->value;
@@ -1497,7 +1529,7 @@ struct generic_write_global_symbol_info
   bool failed;
 };
 
-/* Perform an m68k ELF relocation in a hunk link: turn it into the amiga
+/* Perform an m68k or PowerPC ELF relocation in a hunk link: turn it into the amiga
    reloc of the same size and kind, and let amiga_perform_reloc apply it or
    keep it for the loader.  ELF relocs carry their addend in the reloc
    (RELA), amiga ones in the section data, so fold the addend into the
@@ -1514,40 +1546,73 @@ elf_perform_reloc (
 {
   static char msg[256];
   bfd_reloc_status_type ret;
-  int index; /* into howto_table, in the order of amigaos.c's R_ABS32... */
+  int index;
 
-  switch (r->howto->type)
+  if (bfd_get_arch (sec->owner) == bfd_arch_powerpc)
     {
-    case R_68K_NONE:
-      return bfd_reloc_ok;
-    case R_68K_32:
-      index = 0;
-      break;
-    case R_68K_16:
-      index = 1;
-      break;
-    case R_68K_8:
-      index = 2;
-      break;
-    case R_68K_PC32:
-      index = 3;
-      break;
-    case R_68K_PC16:
-      index = 4;
-      break;
-    case R_68K_PC8:
-      index = 5;
-      break;
-    default:
-      /* GOT and PLT relocs would need the linker to build a GOT in a data
-	 hunk, and a4-relative small data has no standard ELF reloc; code
-	 for a hunk target should not need either.  */
-      snprintf (msg, sizeof (msg),
+      /* A duplicate COMDAT has no code to describe.  Its .eh_frame
+	 and .stab relocations must stay zero, including any RELA addend.  */
+      if (obfd == NULL && discarded_section ((*r->sym_ptr_ptr)->section)
+	  && (strcmp (sec->name, ".eh_frame") == 0
+	      || strncmp (sec->name, ".stab", 5) == 0))
+	return bfd_reloc_ok;
+
+      switch (r->howto->type)
+	{
+	case R_PPC_NONE:
+	  return bfd_reloc_ok;
+	case R_PPC_ADDR32:
+	  index = R_ABS32;
+	  break;
+	case R_PPC_REL32:
+	  index = R_PC32;
+	  break;
+	case R_PPC_PLTREL24:
+	  /* The addend selects a GOT entry in ELF.  A static hunk
+	     link branches directly to the destination.  */
+	  r->addend = 0;
+	  /* Fall through.  */
+	case R_PPC_REL24:
+	case R_PPC_LOCAL24PC:
+	  index = R_PC26;
+	  break;
+	default:
+	  return bfd_reloc_notsupported;
+	}
+    }
+  else
+    switch (r->howto->type)
+      {
+      case R_68K_NONE:
+	return bfd_reloc_ok;
+      case R_68K_32:
+	index = R_ABS32;
+	break;
+      case R_68K_16:
+	index = R_ABS16;
+	break;
+      case R_68K_8:
+	index = R_ABS8;
+	break;
+      case R_68K_PC32:
+	index = R_PC32;
+	break;
+      case R_68K_PC16:
+	index = R_PC16;
+	break;
+      case R_68K_PC8:
+	index = R_PC8;
+	break;
+      default:
+	/* GOT and PLT relocs would need the linker to build a GOT in a data
+	   hunk, and a4-relative small data has no standard ELF reloc; code
+	   for a hunk target should not need either.  */
+	snprintf (msg, sizeof (msg),
 		_("ELF reloc %s cannot be represented in an amiga hunk"),
 		r->howto->name);
-      *error_message = msg;
-      return bfd_reloc_dangerous;
-    }
+	*error_message = msg;
+	return bfd_reloc_dangerous;
+      }
 
   r->howto = &howto_table[index];
   if (r->addend != 0)
@@ -1803,14 +1868,18 @@ amiga_final_link (
   /* SBF: check if some offset is given, then all relocs are resolved using
      output_section->vma. */
   for (o = abfd->sections; o != NULL; o = o->next)
-    if (o->vma != 0
-        && (o->prev == NULL
-            || o->prev->size + o->prev->vma != o->vma)
-        && 0 == strncmp (".text", o->name, 5))
-      {
-        AMIGA_DATA (abfd)->vma_reloc = true;
-        break;
-      }
+    {
+      /* Padding between the 68k startup stub and aligned PowerPC text
+	 does not make a fixed-address image.  Keep loader relocations.  */
+      if (o->vma != 0 && strncmp (".text", o->name, 5) == 0
+	  && (o->prev == NULL
+	      || BFD_ALIGN (o->prev->vma + o->prev->size,
+			   (bfd_vma) 1 << o->alignment_power) != o->vma))
+	{
+	  AMIGA_DATA (abfd)->vma_reloc = true;
+	  break;
+	}
+    }
 
   /* Set before the relocs are counted for the -resident table.  This
      function also links a.out output, whose tdata is not an amiga_data.  */
