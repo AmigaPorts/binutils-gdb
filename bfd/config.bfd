@@ -1113,6 +1113,10 @@ case "${targ}" in
   pru-*-*)
     targ_defvec=pru_elf32_vec
     ;;
+  powerpc-*-morphos*)
+    targ_cflags=-DMORPHOS_TARGET
+    targ_defvec=powerpc_elf32_morphos_vec
+    ;;
 
 #ifdef BFD64
   riscvbe-*-* | riscv32be*-*-*)
