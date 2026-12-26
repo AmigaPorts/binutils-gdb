@@ -1383,7 +1383,7 @@ PowerPC options:\n"));
   fprintf (stream, _("\
 -many                   generate code for any architecture (PWR/PWRX/PPC)\n"));
   fprintf (stream, _("\
--maltivec, -mvec              generate code for AltiVec\n"));
+-maltivec, -mvec        generate code for AltiVec\n"));
   fprintf (stream, _("\
 -mvsx                   generate code for Vector-Scalar (VSX) instructions\n"));
   fprintf (stream, _("\
@@ -2139,18 +2139,18 @@ ppc_elf_suffix (char **str_p, expressionS *exp_p)
     MAP ("got@tlsld@h",		BFD_RELOC_PPC_GOT_TLSLD16_HI),
     MAP ("got@tlsld@ha",	BFD_RELOC_PPC_GOT_TLSLD16_HA),
     MAP ("got@dtprel",		BFD_RELOC_PPC_GOT_DTPREL16),
-	   MAP ("got@dtprel@l",	BFD_RELOC_PPC_GOT_DTPREL16_LO),
-	   MAP ("got@dtprel@h",	BFD_RELOC_PPC_GOT_DTPREL16_HI),
-	  MAP ("got@dtprel@ha",	BFD_RELOC_PPC_GOT_DTPREL16_HA),
-	     MAP ("got@tprel",		BFD_RELOC_PPC_GOT_TPREL16),
-	   MAP ("got@tprel@l",		BFD_RELOC_PPC_GOT_TPREL16_LO),
-	   MAP ("got@tprel@h",		BFD_RELOC_PPC_GOT_TPREL16_HI),
-	   MAP ("got@tprel@ha",	BFD_RELOC_PPC_GOT_TPREL16_HA),
+    MAP ("got@dtprel@l",	BFD_RELOC_PPC_GOT_DTPREL16_LO),
+    MAP ("got@dtprel@h",	BFD_RELOC_PPC_GOT_DTPREL16_HI),
+    MAP ("got@dtprel@ha",	BFD_RELOC_PPC_GOT_DTPREL16_HA),
+    MAP ("got@tprel",		BFD_RELOC_PPC_GOT_TPREL16),
+    MAP ("got@tprel@l",		BFD_RELOC_PPC_GOT_TPREL16_LO),
+    MAP ("got@tprel@h",		BFD_RELOC_PPC_GOT_TPREL16_HI),
+    MAP ("got@tprel@ha",	BFD_RELOC_PPC_GOT_TPREL16_HA),
 
 #ifdef TE_MORPHOS
     /* MorphOS specific relocs */
-			 MAP ("drel",			BFD_RELOC_PPC_MORPHOS_DREL),
-			MAP ("drell",			BFD_RELOC_PPC_MORPHOS_DREL_LO),
+    MAP ("drel",			BFD_RELOC_PPC_MORPHOS_DREL),
+    MAP ("drell",			BFD_RELOC_PPC_MORPHOS_DREL_LO),
     MAP ("drelh",			BFD_RELOC_PPC_MORPHOS_DREL_HI),
     MAP ("drelha",			BFD_RELOC_PPC_MORPHOS_DREL_HA),
     MAP ("drel@l",			BFD_RELOC_PPC_MORPHOS_DREL_LO),

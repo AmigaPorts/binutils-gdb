@@ -857,10 +857,7 @@ _maybe_make_executable (bfd * abfd)
   /* If the file was open for writing and is now executable,
      make it so.  */
   if (abfd->direction == write_direction
-#ifndef MORPHOS_TARGET
-      && (abfd->flags & (EXEC_P | DYNAMIC)) != 0
-#endif
-     )
+      && (abfd->flags & (EXEC_P | DYNAMIC)) != 0)
     {
       struct stat buf;
 

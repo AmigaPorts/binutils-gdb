@@ -1601,7 +1601,7 @@ is_amigaos_elf (bfd *abfd)
 {
   return (bfd_get_flavour (abfd) == bfd_target_elf_flavour
 	  && (get_elf_backend_data (abfd)->target_os == is_amigaos
-	      || strcmp (bfd_get_target (abfd), "elf32-morphos") == 0));
+	      || get_elf_backend_data (abfd)->target_os == is_morphos));
 }
 
 /* Return true if NAME is one of the symbols that the loader needs in
@@ -4170,6 +4170,13 @@ copy_file (const char *input_filename, const char *output_filename, int ofd,
 	  : !copy_unknown_file (ibfd, obfd,
 				in_stat->st_size, in_stat->st_mode))
 	status = 1;
+
+      /* MorphOS executables use ET_REL.  Once the ELF header is set,
+	 preserve execute permissions when writing a new output file.  */
+      if (ok_object && !status && (in_stat->st_mode & 0111) != 0
+	  && obfd->output_has_begun
+	  && strcmp (bfd_get_target (obfd), "elf32-morphos") == 0)
+	obfd->flags |= EXEC_P;
 
       /* PR 17512: file: 0f15796a.
 	 If the file could not be copied it may not be in a writeable

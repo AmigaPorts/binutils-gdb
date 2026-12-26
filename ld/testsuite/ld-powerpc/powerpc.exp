@@ -23,6 +23,14 @@ if { ![istarget "powerpc*-*-*"]	} {
     return
 }
 
+# MorphOS uses its own ELF loader and linker emulations.
+if { [istarget "powerpc-*-morphos*"] } {
+    run_dump_test "morphos-loader"
+    run_dump_test "morphos-drel"
+    run_dump_test "morphos-resident"
+    return
+}
+
 if {[istarget "*-*-vxworks"]} {
     set ppcvxtests {
 	{"VxWorks shared library test 1 (default script)" "-shared" ""
