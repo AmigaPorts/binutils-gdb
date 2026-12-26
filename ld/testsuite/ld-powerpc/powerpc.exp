@@ -25,8 +25,8 @@ if { ![istarget "powerpc*-*-*"]	} {
 
 # MorphOS uses its own ELF loader and linker emulations.
 if { [istarget "powerpc-*-morphos*"] } {
-    foreach test {loader drel resident branch-local branch-global branch-same
-		  emit emit-r sdk mixed} {
+    foreach test {loader drel drel-data drel-bss drel-sbss resident
+		  branch-local branch-global branch-same emit emit-r sdk mixed} {
 	run_dump_test "morphos-$test"
     }
     run_ld_link_tests {
@@ -37,8 +37,8 @@ if { [istarget "powerpc-*-morphos*"] } {
     if { ![is_remote host] && $tcl_platform(platform) eq "unix"
 	 && [file exists tmpdir/morphos-exec] && [file exists tmpdir/morphos-rel] } {
 	set test "MorphOS sets execute permissions only on final links"
-	if { ([file attributes tmpdir/morphos-exec -permissions] & 0100)
-	     && !([file attributes tmpdir/morphos-rel -permissions] & 0111) } {
+	if { ([file attributes tmpdir/morphos-exec -permissions] & 0o100)
+	     && !([file attributes tmpdir/morphos-rel -permissions] & 0o111) } {
 	    pass $test
 	} else {
 	    fail $test
@@ -53,6 +53,7 @@ if { [istarget "powerpc-*-morphos*"] } {
 
 if { [istarget "powerpc-*-amigaos*"] } {
     run_dump_test "amigaos-brel"
+    run_dump_test "amigaos-brel-strip"
 }
 
 if {[istarget "*-*-vxworks"]} {

@@ -8742,10 +8742,10 @@ ppc_elf_relocate_section (struct bfd_link_info *info,
 		unresolved_reloc = true;
 		break;
 	      }
+	    /* Only these two output sections share the r13 base.  The
+	       baserel script folds .data and .bss into them.  */
 	    const char *name = sec->output_section->name;
-	    if (strcmp (name, ".sdata") != 0 && strcmp (name, ".sbss") != 0
-		&& strcmp (name, ".data") != 0 && strcmp (name, ".bss") != 0
-		&& !startswith (name, ".ctors") && !startswith (name, ".dtors"))
+	    if (strcmp (name, ".sdata") != 0 && strcmp (name, ".sbss") != 0)
 	      {
 		_bfd_error_handler
 		  (_("%pB: %s relocation against %s in wrong section %s"),

@@ -137,7 +137,6 @@ SECTIONS
      we can shorten the on-disk segment size.  */
 	 .sdata	${RELOCATING-0} :
   {
-    /*PROVIDE (__sdata_start = .);*/
     __sdata_start = .;
     *(.data)
     *(.data.*)
@@ -150,15 +149,13 @@ SECTIONS
     *(.sdata.*)
     *(.gnu.linkonce.s.*)
     ${CONSTRUCTING+CONSTRUCTORS}
-    PROVIDE (__r13_init = /*__small_start*/ __sdata_start + 0x8000);
+    PROVIDE (__r13_init = __sdata_start + 0x8000);
     PROVIDE (__sdata_end = .);
   }
-  /*PROVIDE (__sdata_size = SIZEOF(.sdata));*/
   ${RELOCATING+_edata  =  .;}
   ${RELOCATING+PROVIDE (edata = .);}
   .sbss    ${RELOCATING-0} :
   {
-    /*PROVIDE (__sbss_start = .);*/
     __sbss_start = .;
     *(.sbss)
     *(.sbss.*)

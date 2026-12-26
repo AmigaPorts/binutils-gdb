@@ -1,5 +1,6 @@
 #source: morphos.s
 #ld: -s --defsym __abox__=1
+#objcopy_linked_file: -S
 #readelf: -Wr -s
 #name: MorphOS preserves loader relocations and the ABox marker
 
