@@ -983,6 +983,9 @@ main (int argc, char **argv)
 
     /* Print error messages for any missing symbols, for any warning
      symbols, and possibly multiple definitions.  */
+  if (strcmp (bfd_get_target (link_info.output_bfd), "elf32-morphos") == 0)
+    link_info.output_bfd->flags &= ~EXEC_P;
+  else
 #ifdef __amigaos4__
   /* Make all files executable, even relocatable files */
     link_info.output_bfd->flags |= EXEC_P;
@@ -1588,6 +1591,14 @@ multiple_definition (struct bfd_link_info *info,
       && bfd_is_abs_section (osec)
       && bfd_is_abs_section (nsec)
       && nval == oval)
+    return;
+
+  /* fm: let's check for the GCC4/5 defsym'd __abox__ symbol here and let
+     any redefinition in an object file section pass ... */
+  if (strcmp (bfd_get_target (info->output_bfd), "elf32-morphos") == 0
+      && strcmp (h->root.string, "__abox__") == 0 &&
+      h->type == bfd_link_hash_defined
+      && bfd_is_abs_section (osec))
     return;
 
   /* If either section has the output_section field set to

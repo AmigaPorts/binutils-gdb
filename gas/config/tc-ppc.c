@@ -266,7 +266,7 @@ const pseudo_typeS md_pseudo_table[] =
 /* Structure to hold information about predefined registers.  */
 struct pd_reg
   {
-    char name[6];
+    char name[7];
     unsigned short value;
     unsigned short flags;
   };
@@ -648,6 +648,8 @@ static const struct pd_reg pre_defined_registers[] =
   { "v7", 7, PPC_OPERAND_VR },
   { "v8", 8, PPC_OPERAND_VR },
   { "v9", 9, PPC_OPERAND_VR },
+
+  { "vrsave", 256, PPC_OPERAND_SPR },
 
   /* Vector Scalar (VSX) registers (ISA 2.06).  */
   { "vs.0", 0, PPC_OPERAND_VSR },
@@ -1381,7 +1383,7 @@ PowerPC options:\n"));
   fprintf (stream, _("\
 -many                   generate code for any architecture (PWR/PWRX/PPC)\n"));
   fprintf (stream, _("\
--maltivec               generate code for AltiVec\n"));
+-maltivec, -mvec              generate code for AltiVec\n"));
   fprintf (stream, _("\
 -mvsx                   generate code for Vector-Scalar (VSX) instructions\n"));
   fprintf (stream, _("\
@@ -1522,7 +1524,9 @@ ppc_target_format (void)
 #endif
 #endif
 #ifdef OBJ_ELF
-# if TE_AMIGAOS
+# ifdef TE_MORPHOS
+  return "elf32-morphos";
+# elif defined (TE_AMIGAOS)
   return "elf32-powerpc-amigaos";
 # else
 #  ifdef TE_FreeBSD
@@ -2135,13 +2139,25 @@ ppc_elf_suffix (char **str_p, expressionS *exp_p)
     MAP ("got@tlsld@h",		BFD_RELOC_PPC_GOT_TLSLD16_HI),
     MAP ("got@tlsld@ha",	BFD_RELOC_PPC_GOT_TLSLD16_HA),
     MAP ("got@dtprel",		BFD_RELOC_PPC_GOT_DTPREL16),
-    MAP ("got@dtprel@l",	BFD_RELOC_PPC_GOT_DTPREL16_LO),
-    MAP ("got@dtprel@h",	BFD_RELOC_PPC_GOT_DTPREL16_HI),
-    MAP ("got@dtprel@ha",	BFD_RELOC_PPC_GOT_DTPREL16_HA),
-    MAP ("got@tprel",		BFD_RELOC_PPC_GOT_TPREL16),
-    MAP ("got@tprel@l",		BFD_RELOC_PPC_GOT_TPREL16_LO),
-    MAP ("got@tprel@h",		BFD_RELOC_PPC_GOT_TPREL16_HI),
-    MAP ("got@tprel@ha",	BFD_RELOC_PPC_GOT_TPREL16_HA),
+	   MAP ("got@dtprel@l",	BFD_RELOC_PPC_GOT_DTPREL16_LO),
+	   MAP ("got@dtprel@h",	BFD_RELOC_PPC_GOT_DTPREL16_HI),
+	  MAP ("got@dtprel@ha",	BFD_RELOC_PPC_GOT_DTPREL16_HA),
+	     MAP ("got@tprel",		BFD_RELOC_PPC_GOT_TPREL16),
+	   MAP ("got@tprel@l",		BFD_RELOC_PPC_GOT_TPREL16_LO),
+	   MAP ("got@tprel@h",		BFD_RELOC_PPC_GOT_TPREL16_HI),
+	   MAP ("got@tprel@ha",	BFD_RELOC_PPC_GOT_TPREL16_HA),
+
+#ifdef TE_MORPHOS
+    /* MorphOS specific relocs */
+			 MAP ("drel",			BFD_RELOC_PPC_MORPHOS_DREL),
+			MAP ("drell",			BFD_RELOC_PPC_MORPHOS_DREL_LO),
+    MAP ("drelh",			BFD_RELOC_PPC_MORPHOS_DREL_HI),
+    MAP ("drelha",			BFD_RELOC_PPC_MORPHOS_DREL_HA),
+    MAP ("drel@l",			BFD_RELOC_PPC_MORPHOS_DREL_LO),
+    MAP ("drel@h",			BFD_RELOC_PPC_MORPHOS_DREL_HI),
+    MAP ("drel@ha",			BFD_RELOC_PPC_MORPHOS_DREL_HA),
+
+#endif
     MAP32 ("fixup",		BFD_RELOC_CTOR),
     MAP32 ("plt",		BFD_RELOC_24_PLT_PCREL),
     MAP32 ("pltrel24",		BFD_RELOC_24_PLT_PCREL),
@@ -3097,6 +3113,11 @@ fixup_size (bfd_reloc_code_real_type reloc, bool *pc_relative)
     case BFD_RELOC_PPC_TPREL16_HA:
     case BFD_RELOC_PPC_TPREL16_HI:
     case BFD_RELOC_PPC_TPREL16_LO:
+#ifdef TE_MORPHOS
+    case BFD_RELOC_PPC_MORPHOS_DREL_LO:
+    case BFD_RELOC_PPC_MORPHOS_DREL_HI:
+    case BFD_RELOC_PPC_MORPHOS_DREL_HA:
+#endif
 #ifdef TE_AMIGAOS
     case BFD_RELOC_PPC_AMIGAOS_BREL_LO:
     case BFD_RELOC_PPC_AMIGAOS_BREL_HI:
@@ -3166,6 +3187,9 @@ fixup_size (bfd_reloc_code_real_type reloc, bool *pc_relative)
     case BFD_RELOC_PPC_VLE_SDAREL_LO16D:
     case BFD_RELOC_PPC64_TLS_PCREL:
     case BFD_RELOC_RVA:
+#ifdef TE_MORPHOS
+    case BFD_RELOC_PPC_MORPHOS_DREL:
+#endif
 #ifdef TE_AMIGAOS
     case BFD_RELOC_PPC_AMIGAOS_BREL:
 #endif
@@ -7690,6 +7714,12 @@ md_apply_fix (fixS *fixP, valueT *valP, segT seg)
 	case BFD_RELOC_16:
 	case BFD_RELOC_16_PCREL:
 	case BFD_RELOC_8:
+#ifdef MORPHOS_TARGET
+	case BFD_RELOC_PPC_MORPHOS_DREL:
+	case BFD_RELOC_PPC_MORPHOS_DREL_LO:
+	case BFD_RELOC_PPC_MORPHOS_DREL_HI:
+	case BFD_RELOC_PPC_MORPHOS_DREL_HA:
+#endif
 	  break;
 
 	default:

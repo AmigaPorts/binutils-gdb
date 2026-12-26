@@ -1594,16 +1594,17 @@ create_new_symbol (struct addsym_node *ptr, bfd *obfd)
   return sym;
 }
 
-/* Return true if ABFD is an AmigaOS 4 (ppc-amigaos) ELF file.  */
+/* Return true if ABFD uses the AmigaOS 4 or MorphOS ELF loader.  */
 
 static bool
 is_amigaos_elf (bfd *abfd)
 {
   return (bfd_get_flavour (abfd) == bfd_target_elf_flavour
-	  && get_elf_backend_data (abfd)->target_os == is_amigaos);
+	  && (get_elf_backend_data (abfd)->target_os == is_amigaos
+	      || strcmp (bfd_get_target (abfd), "elf32-morphos") == 0));
 }
 
-/* Return true if NAME is one of the symbols that AmigaOS 4 needs in
+/* Return true if NAME is one of the symbols that the loader needs in
    an executable even after strip --strip-all: the entry point
    _start, the __amigaos4__ and __amigappc__ markers that identify
    the file (there is no official OS/ABI value for AmigaOS), and
@@ -1615,6 +1616,7 @@ is_amigaos_keep_symbol (const char *name)
   return (strcmp (name, "_start") == 0
 	  || strcmp (name, "__amigaos4__") == 0
 	  || strcmp (name, "__amigappc__") == 0
+	  || strcmp (name, "__abox__") == 0
 	  || strcmp (name, "_SDA_BASE_") == 0);
 }
 
@@ -1630,6 +1632,7 @@ filter_symbols (bfd *abfd, bfd *obfd, asymbol **osyms,
   long src_count = 0, dst_count = 0;
   int relocatable = (abfd->flags & (EXEC_P | DYNAMIC)) == 0;
   bool aos4_elf = is_amigaos_elf (obfd);
+  bool morphos = strcmp (bfd_get_target (obfd), "elf32-morphos") == 0;
 
   for (; src_count < *symcount; src_count++)
     {
@@ -1737,7 +1740,8 @@ filter_symbols (bfd *abfd, bfd *obfd, asymbol **osyms,
       if (strip_symbols == STRIP_ALL)
 	/* Never strip everything on AmigaOS 4, the OS needs a few
 	   global symbols, see is_amigaos_keep_symbol.  */
-	keep = aos4_elf && is_amigaos_keep_symbol (name);
+	keep = (aos4_elf && is_amigaos_keep_symbol (name))
+	       || (morphos && (flags & BSF_SECTION_SYM) != 0);
       else if ((flags & BSF_KEEP) != 0		/* Used in relocation.  */
 	       || ((flags & BSF_SECTION_SYM) != 0
 		   && (bfd_asymbol_section (sym)->symbol->flags
@@ -2883,7 +2887,8 @@ copy_object (bfd *ibfd, bfd *obfd, const bfd_arch_info_type *input_arch)
       flags &= ~bfd_flags_to_clear;
       flags &= bfd_applicable_file_flags (obfd);
 
-      if (strip_symbols == STRIP_ALL)
+      if (strip_symbols == STRIP_ALL
+	  && strcmp (bfd_get_target (obfd), "elf32-morphos") != 0)
 	flags &= ~HAS_RELOC;
 
       if (!bfd_set_start_address (obfd, start)

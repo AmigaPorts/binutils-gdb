@@ -1,0 +1,8 @@
+TEMPLATE_NAME=elf
+EXTRA_EM_FILE=morphos
+DYNAMIC_LINK=false
+SCRIPT_NAME=morphos_baserel
+OUTPUT_FORMAT="elf32-morphos"
+MAXPAGESIZE=0x40000
+ARCH=powerpc
+MACHINE=

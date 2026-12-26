@@ -360,6 +360,7 @@ case ${generic_target} in
 
   pj*)					fmt=elf ;;
 
+		      ppc-*-morphos*)			fmt=elf em=morphos ;;
   ppc-*-aix5.[01])			fmt=coff em=aix5 ;;
   ppc-*-aix[5-9].*)			fmt=coff em=aix5 ;;
   ppc-*-aix*)				fmt=coff em=aix ;;
