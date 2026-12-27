@@ -87,6 +87,14 @@ if { [istarget powerpc-*-warpos*] } {
 	} else {
 	    fail $test
 	}
+
+	# The ident string and the object attributes are not written out.
+	set test "WarpOS link without a debug hunk for .comment"
+	if { [regexp {\.dwarf2} [run_host_cmd $objdump "-h tmpdir/warpos-ctors"]] } {
+	    fail $test
+	} else {
+	    pass $test
+	}
     }
     return
 }

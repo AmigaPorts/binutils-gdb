@@ -130,5 +130,10 @@ SECTIONS
   .debug_ranges 0 : { *(.debug_ranges) }
   .debug_addr 0 : { *(.debug_addr) }
   .debug_str_offsets 0 : { *(.debug_str_offsets) }
+
+  /* A hunk file has no place for the compilers' ident strings and the
+     ELF object attributes.  As orphans they would become a debug hunk
+     between two other hunks.  */
+  ${RELOCATING+/DISCARD/ : { *(.comment) *(.gnu.attributes) }}
 }
 EOF
