@@ -60,11 +60,17 @@ SECTIONS
     *(.sdata)
     *(SORT_BY_NAME(.sdata.*))
     . = ALIGN(4);
+    /* startupwos.o opens each list with a label and end.o, linked last,
+       closes it with a zero.  The startup code runs the entries from
+       first to last: constructors by ascending init_priority, then the
+       ones without, and destructors the other way round.  */
+    *startupwos.o(.ctors)
+    *(SORT_BY_INIT_PRIORITY(.ctors.*))
     *(.ctors)
-    *(SORT_BY_NAME(.ctors.*))
     . = ALIGN(4);
+    *(EXCLUDE_FILE(*end.o) .dtors)
+    *(REVERSE(SORT_BY_INIT_PRIORITY(.dtors.*)))
     *(.dtors)
-    *(SORT_BY_NAME(.dtors.*))
     ${CONSTRUCTING+CONSTRUCTORS}
     ${RELOCATING+*(SORT_BY_NAME(.dlist___EH_FRAME_OBJECT*))}
     ${RELOCATING+*(SORT_BY_NAME(.dlist_*))}
