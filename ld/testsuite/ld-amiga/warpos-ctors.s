@@ -1,3 +1,5 @@
+	.ident "warpos-ctors"
+
 	.section .ctors,"aw"
 	.long 0x000c0003
 
