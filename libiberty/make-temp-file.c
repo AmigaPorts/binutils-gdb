@@ -119,7 +119,9 @@ choose_tmpdir (void)
 {
   if (!memoized_tmpdir)
     {
-#if !defined(_WIN32) || defined(__CYGWIN__)
+#if defined (__amigaos4__) && defined (ENABLE_HAVE_AMIGA_BASED_FILE_SYSTEM)
+      memoized_tmpdir = xstrdup ("T:");
+#elif !defined(_WIN32) || defined(__CYGWIN__)
       const char *base = 0;
       char *tmpdir;
       unsigned int len;
@@ -157,8 +159,6 @@ choose_tmpdir (void)
       tmpdir[len] = DIR_SEPARATOR;
       tmpdir[len+1] = '\0';
       memoized_tmpdir = tmpdir;
-#elif __amigaos4__ && defined(ENABLE_HAVE_AMIGA_BASED_FILE_SYSTEM)
-    memoized_tmpdir = xstrdup ("T:");
 #else /* defined(_WIN32) && !defined(__CYGWIN__) */
       DWORD len;
 
