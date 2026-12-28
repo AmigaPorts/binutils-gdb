@@ -335,6 +335,9 @@ struct dwarf2_debug
 
   /* True if we opened bfd_ptr.  */
   bool close_on_cleanup;
+
+  /* A separate AmigaOS 4 debug file containing only STABS.  */
+  bool stabs_only;
 };
 
 struct arange
@@ -5390,6 +5393,15 @@ section_vma_same (const bfd *abfd, const struct dwarf2_debug *stash)
   return true;
 }
 
+/* AmigaOS 4 applications can still use STABS with DWARF startup code.  */
+static bool
+amigaos_stabs (bfd *abfd)
+{
+  return (abfd != NULL && bfd_get_flavour (abfd) == bfd_target_elf_flavour
+	  && get_elf_backend_data (abfd)->target_os == is_amigaos
+	  && bfd_get_section_by_name (abfd, ".stab") != NULL);
+}
+
 /* Read debug information from DEBUG_BFD when DEBUG_BFD is specified.
    If DEBUG_BFD is not specified, we read debug information from ABFD
    or its gnu_debuglink. The results will be stored in PINFO.
@@ -5484,8 +5496,10 @@ _bfd_dwarf2_slurp_debug_info (bfd *abfd, bfd *debug_bfd,
       /* Set BFD_DECOMPRESS to decompress debug sections.  */
       debug_bfd->flags |= BFD_DECOMPRESS;
       if (!bfd_check_format (debug_bfd, bfd_object)
-	  || (msec = find_debug_info (debug_bfd,
-				      debug_sections, NULL)) == NULL
+	  || ((msec = find_debug_info (debug_bfd,
+				       debug_sections, NULL)) == NULL
+	      && !(debug_bfd->xvec == abfd->xvec
+		   && amigaos_stabs (debug_bfd)))
 	  || !bfd_generic_link_read_symbols (debug_bfd))
 	{
 	  bfd_close (debug_bfd);
@@ -5495,8 +5509,11 @@ _bfd_dwarf2_slurp_debug_info (bfd *abfd, bfd *debug_bfd,
       symbols = bfd_get_outsymbols (debug_bfd);
       stash->f.syms = symbols;
       stash->close_on_cleanup = true;
+      stash->stabs_only = msec == NULL;
     }
   stash->f.bfd_ptr = debug_bfd;
+  if (stash->stabs_only)
+    return false;
 
   if (do_place
       && !place_sections (abfd, stash))
@@ -5817,7 +5834,13 @@ _bfd_dwarf2_find_nearest_line_with_alt
   if (! _bfd_dwarf2_slurp_debug_info (abfd, NULL, debug_sections,
 				      symbols, pinfo,
 				      (abfd->flags & (EXEC_P | DYNAMIC)) == 0))
-    return false;
+    {
+      /* A STABS-only companion has symbols but no DWARF units.  */
+      stash = (struct dwarf2_debug *) *pinfo;
+      if (stash && stash->stabs_only && !symbol && functionname_ptr)
+	goto done;
+      return false;
+    }
 
   stash = (struct dwarf2_debug *) *pinfo;
 
@@ -6054,6 +6077,34 @@ _bfd_dwarf2_find_nearest_line_with_alt
 	  /* Even if we didn't find a linkage name, say that we have
 	     to stop a repeated search of symbols.  */
 	  function->is_linkage = true;
+	}
+    }
+
+  /* A function name without a line can come from either DWARF or
+     the symbol table.  Try STABS before returning the partial result.  */
+  if (found && functionname_ptr && *functionname_ptr && !*linenumber_ptr
+      && bfd_get_flavour (abfd) == bfd_target_elf_flavour
+      && get_elf_backend_data (abfd)->target_os == is_amigaos)
+    {
+      asymbol **syms = symbols;
+      asection *sec = section;
+      const char *file, *name;
+      unsigned int line;
+      bool match;
+
+      /* Use the section and symbols of the separate debug file, if any.
+	 Do not borrow the preceding STABS function's last line for a
+	 different function with no debug information.  */
+      _bfd_dwarf2_stash_syms (stash, abfd, &sec, &syms);
+      if (amigaos_stabs (sec->owner)
+	  && _bfd_stab_section_find_nearest_line
+	     (sec->owner, syms, sec, offset, &match, &file, &name, &line,
+	      &elf_tdata (sec->owner)->line_info)
+	  && match && line && name && strcmp (name, *functionname_ptr) == 0)
+	{
+	  *filename_ptr = file;
+	  *linenumber_ptr = line;
+	  found = 1;
 	}
     }
 
