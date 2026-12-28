@@ -1604,7 +1604,7 @@ is_amigaos_elf (bfd *abfd)
 	      || get_elf_backend_data (abfd)->target_os == is_morphos));
 }
 
-/* Return true if NAME is one of the symbols that the loader needs in
+/* Return true if SYM is one of the symbols that the loader needs in
    an executable even after strip --strip-all: the entry point
    _start, the __amigaos4__ and __amigappc__ markers that identify
    the file (there is no official OS/ABI value for AmigaOS), and
@@ -2890,8 +2890,8 @@ copy_object (bfd *ibfd, bfd *obfd, const bfd_arch_info_type *input_arch)
       flags &= ~bfd_flags_to_clear;
       flags &= bfd_applicable_file_flags (obfd);
 
-      if (strip_symbols == STRIP_ALL
-	  && strcmp (bfd_get_target (obfd), "elf32-morphos") != 0)
+      /* Amiga ELF loaders still need relocations after stripping.  */
+      if (strip_symbols == STRIP_ALL && !is_amigaos_elf (obfd))
 	flags &= ~HAS_RELOC;
 
       if (!bfd_set_start_address (obfd, start)
@@ -3424,10 +3424,17 @@ copy_object (bfd *ibfd, bfd *obfd, const bfd_arch_info_type *input_arch)
   if (convert_debugging)
     dhandle = read_debugging_info (ibfd, isympp, symcount, false);
 
-  if ((obfd->flags & (EXEC_P | DYNAMIC)) != 0
-      && (obfd->flags & HAS_RELOC) == 0)
+  /* Amiga ELF targets rewrite relocations against stripped definitions
+     to refer to section symbols, even for relocatable objects that lack
+     those symbols in the input.  */
+  bool keep_reloc_sections
+    = strip_symbols == STRIP_ALL && is_amigaos_elf (obfd);
+  if (keep_reloc_sections
+      || ((obfd->flags & (EXEC_P | DYNAMIC)) != 0
+	  && (obfd->flags & HAS_RELOC) == 0))
     {
-      if (bfd_keep_unused_section_symbols (obfd) || keep_section_symbols)
+      if (keep_reloc_sections
+	  || bfd_keep_unused_section_symbols (obfd) || keep_section_symbols)
 	{
 	  /* Non-relocatable inputs may not have the unused section
 	     symbols.  Mark all section symbols as used to generate
