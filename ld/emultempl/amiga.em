@@ -43,6 +43,10 @@ Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.  */
 #include "ldctor.h"
 
 #include "libamiga.h"
+#ifdef TARGET_IS_warpos
+#include "elf-bfd.h"
+#include "elf/ppc.h"
+#endif
 
 #ifndef PARAMS
 #define PARAMS(a) a
@@ -115,6 +119,40 @@ amiga_handle_option (int optc)
 static void
 amiga_after_open (void)
 {
+#ifdef TARGET_IS_warpos
+  /* Hunk output bypasses the PowerPC ELF attribute merger.  Check the
+     low two bits of Tag_GNU_Power_ABI_FP on the selected inputs, including
+     archive members.  Zero leaves the calling convention unspecified.  */
+  if (command_line.warn_mismatch
+      && bfd_get_flavour (link_info.output_bfd) == bfd_target_amiga_flavour)
+    {
+      bfd *hard = NULL, *soft = NULL;
+
+      LANG_FOR_EACH_INPUT_STATEMENT (file)
+	{
+	  bfd *abfd = file->the_bfd;
+	  int fp;
+
+	  if (file->flags.claimed || file->flags.just_syms
+	      || bfd_get_flavour (abfd) != bfd_target_elf_flavour
+	      || bfd_get_arch (abfd) != bfd_arch_powerpc)
+	    continue;
+
+	  fp = bfd_elf_get_obj_attr_int (abfd, OBJ_ATTR_GNU,
+					Tag_GNU_Power_ABI_FP) & 3;
+	  if (fp == 2)
+	    soft = abfd;
+	  else if (fp != 0)
+	    hard = abfd;
+	  if (hard && soft)
+	    {
+	      einfo (_("%X%P: %pB uses hard float, %pB uses soft float\n"),
+		     hard, soft);
+	      break;
+	    }
+	}
+    }
+#endif
   ldctor_build_sets ();
 }
 
