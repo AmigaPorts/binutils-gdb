@@ -507,9 +507,10 @@ if {$low == "" || $origstart == ""} then {
     }
 }
 
-# AmigaOS 4 resolves imports and applies relocations at load time.
+# AmigaOS 4 and MorphOS resolve imports and apply relocations at load time.
 # Check the symbols left in testprog rather than expecting an empty table.
 proc amigaos_strip_testprog {output executable keep_main} {
+    set morphos [istarget "powerpc-*-morphos*"]
     set main 0
     set start 0
     set marker 0
@@ -517,6 +518,9 @@ proc amigaos_strip_testprog {output executable keep_main} {
     foreach line [split [string trim $output] "\n"] {
 	set line [string trim $line]
 	if {[regexp {^[Uw] [^ ]+$} $line]} {
+	    continue
+	}
+	if {!$executable && [regexp {^[0-9a-fA-F]+ C common$} $line]} {
 	    continue
 	}
 	if {!$executable && [regexp {^[0-9a-fA-F]+ [a-z] \.} $line]} {
@@ -529,14 +533,17 @@ proc amigaos_strip_testprog {output executable keep_main} {
 	    set main 1
 	} elseif {$executable && [regexp {^[0-9a-fA-F]+ T _start$} $line]} {
 	    set start 1
-	} elseif {$executable && [regexp {^0*1 A __amigaos4__$} $line]} {
+	} elseif {$executable && $morphos && [regexp {^0*1 A __abox__$} $line]} {
+	    set marker 1
+	} elseif {$executable && !$morphos && [regexp {^0*1 A __amigaos4__$} $line]} {
 	    set marker 1
 	} elseif {!$executable
 		  || ![regexp {^[0-9a-fA-F]+ [a-zA-Z] (_SDA_BASE_|__amigappc__)$} $line]} {
 	    return 0
 	}
     }
-    return [expr {$main == $keep_main && ($executable ? ($start && $marker) : $text)}]
+    return [expr {$main == $keep_main
+		  && ($executable ? (($morphos || $start) && $marker) : $text)}]
 }
 
 # Test stripping an object.
@@ -643,7 +650,7 @@ proc strip_test { } {
 
     set exec_output [binutils_run $NM "-a $NMFLAGS $objfile"]
     set exec_output [prune_warnings $exec_output]
-    if {[istarget "powerpc-*-amigaos*"]} {
+    if {[istarget "powerpc-*-amigaos*"] || [istarget "powerpc-*-morphos*"]} {
 	if {![amigaos_strip_testprog $exec_output 0 0]} {
 	    fail $test
 	    return
@@ -689,6 +696,17 @@ proc strip_test_with_saving_a_symbol { } {
 	return
     }
 
+    if {[istarget "powerpc-*-amigaos*"] || [istarget "powerpc-*-morphos*"]} {
+	set exec_output [binutils_run $NM "-a $NMFLAGS $objfile"]
+	set exec_output [prune_warnings $exec_output]
+	if {![amigaos_strip_testprog $exec_output 0 1]} {
+	    fail $test
+	    return
+	}
+	pass $test
+	return
+    }
+
     set exec_output [binutils_run $NM "$NMFLAGS $objfile"]
     set exec_output [prune_warnings $exec_output]
     if {![regexp {^([0-9a-fA-F]+)?[ ]+[TtDd] _?main} $exec_output]} {
@@ -704,6 +722,10 @@ strip_test_with_saving_a_symbol
 if {[istarget "powerpc-*-amigaos*"]} {
     run_dump_test "strip-amigaos-reloc"
     run_dump_test "strip-amigaos-headers"
+}
+
+if {[istarget "powerpc-*-amigaos*"] || [istarget "powerpc-*-morphos*"]} {
+    run_dump_test "strip-amigaos-common"
 }
 
 # An import in one file must not act like -K for the next file.
@@ -998,7 +1020,7 @@ proc strip_executable { prog flags test1 test2 } {
     }
 
     set exec_output [binutils_run $NM "$NMFLAGS ${copyfile}"]
-    if {[istarget "powerpc-*-amigaos*"]} {
+    if {[istarget "powerpc-*-amigaos*"] || [istarget "powerpc-*-morphos*"]} {
 	if {![amigaos_strip_testprog $exec_output 1 0]} {
 	    fail $test1
 	    return
@@ -1057,7 +1079,7 @@ proc strip_executable_with_saving_a_symbol { prog flags test1 test2 } {
 	regsub "^\[0-9a-fA-F\]+\[ \]+T Main\[\n\r\]+" $exec_output "" exec_output
     }
 
-    if {[istarget "powerpc-*-amigaos*"]} {
+    if {[istarget "powerpc-*-amigaos*"] || [istarget "powerpc-*-morphos*"]} {
 	if {![amigaos_strip_testprog $exec_output 1 1]} {
 	    fail $test1
 	    return

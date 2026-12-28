@@ -1617,8 +1617,12 @@ is_amigaos_keep_symbol (bfd *abfd, const asymbol *sym)
 
   /* The loader resolves imports at run time.  Keep them and their
      relocations local to this input.  The command-line keep table
-     outlives the BFD that owns the symbol names.  */
-  if (strip_symbols == STRIP_ALL && bfd_is_und_section (sym->section))
+     outlives the BFD that owns the symbol names.  Common symbols
+     have no output section until the linker allocates them, so a
+     relocation against one cannot use a section symbol either.  */
+  if (strip_symbols == STRIP_ALL
+      && (bfd_is_und_section (sym->section)
+	  || bfd_is_com_section (sym->section)))
     return true;
 
   return (strcmp (name, "_start") == 0
