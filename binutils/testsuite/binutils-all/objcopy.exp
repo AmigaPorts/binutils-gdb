@@ -664,6 +664,30 @@ proc strip_test_with_saving_a_symbol { } {
 
 strip_test_with_saving_a_symbol
 
+# An import in one file must not act like -K for the next file.
+if {([istarget "powerpc-*-amigaos*"] || [istarget "powerpc-*-morphos*"])
+    && ![is_remote host]} {
+    set test "strip keeps imports local to each input"
+    set asmfile $srcdir/$subdir/strip-import.s
+    set first tmpdir/strip-import.o
+    set second tmpdir/strip-definition.o
+    if {![binutils_assemble $asmfile $first]
+	|| ![binutils_assemble_flags $asmfile $second "--defsym provider=1"]} {
+	untested $test
+    } elseif {[binutils_run $STRIP "$STRIPFLAGS -K retained $first $second"] ne ""} {
+	fail $test
+    } else {
+	set imports [binutils_run $NM "$NMFLAGS $first"]
+	set defs [binutils_run $NM "$NMFLAGS $second"]
+	if {[regexp {U imported} $imports]
+	    && [regexp {D retained} $defs] && ![regexp {imported} $defs]} {
+	    pass $test
+	} else {
+	    fail $test
+	}
+    }
+}
+
 # Test stripping an archive.
 
 proc strip_test_archive { } {
