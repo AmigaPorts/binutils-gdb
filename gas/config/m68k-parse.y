@@ -650,11 +650,23 @@ reglistpair:
 reglistreg:
 	  DR
 		{
-		  $$ = $1 < DATA8 ? $1 - DATA0 : $1 - DATA8 + 256;
+		  if ($1 >= DATA8)
+		    {
+		      yyerror (_("b0 to b7 and e0 to e23 cannot be in a "
+				 "register list"));
+		      YYABORT;
+		    }
+		  $$ = $1 - DATA0;
 		}
 	| AR
 		{
-		  $$ = $1 < ADDR8 ? $1 - ADDR0 + 8 : $1 - ADDR8 + 128 + 8;
+		  if ($1 >= ADDR8)
+		    {
+		      yyerror (_("b0 to b7 and e0 to e23 cannot be in a "
+				 "register list"));
+		      YYABORT;
+		    }
+		  $$ = $1 - ADDR0 + 8;
 		}
 	| FPR
 		{
@@ -850,8 +862,8 @@ yylex (void)
 
       if (reg >= DATA0 && reg <= DATA7)
 	ret = DR;
-	  else if (reg >= DATA8 && reg <= DATA23)
-	ret = DR;	
+      else if (reg >= DATA8 && reg <= DATA31)
+	ret = DR;
       else if (reg >= ADDR0 && reg <= ADDR7)
 	ret = AR;
       else if (reg >= ADDR8 && reg <= ADDR15)
@@ -1123,9 +1135,9 @@ m68k_ip_op (char *s, struct m68k_op *oparg)
       oparg->bank = BANK1;
       oparg->reg = oparg->reg - ADDR8 + ADDR0;
     }
-  if (oparg->index.reg >= DATA16 && oparg->index.reg <= DATA23)
+  if (oparg->index.reg >= DATA16 && oparg->index.reg <= DATA31)
     {
-      oparg->error = "invalid index register, e8-e15 are not supported";
+      oparg->error = "invalid index register, e8-e23 are not supported";
       r = 1;
     }
   else if (oparg->index.reg >= DATA8 && oparg->index.reg <= DATA15)
