@@ -25,7 +25,38 @@ if { [istarget powerpc-*-warpos*] } {
     run_dump_test "warpos-rel32"
     run_dump_test "warpos-rel32-load"
     run_dump_test "warpos-eh"
+    run_dump_test "warpos-float"
+    run_dump_test "warpos-soft"
     run_dump_test "warpos-unsupported"
+
+    # Only selected archive members participate in the ABI check.
+    set test "WarpOS ignores an unused soft-float archive member"
+    set inputs "-e _start tmpdir/hard.o tmpdir/entry.o tmpdir/libsoft.a"
+    if { ![ld_assemble $as $srcdir/$subdir/../ld-powerpc/attr-gnu-4-1.s tmpdir/hard.o]
+	 || ![ld_assemble $as $srcdir/$subdir/warpos-eh.s tmpdir/entry.o]
+	 || ![ld_assemble $as $srcdir/$subdir/warpos-soft-member.s tmpdir/soft.o]
+	 || ![ar_simple_create $ar "" tmpdir/libsoft.a tmpdir/soft.o]
+	 || ![ld_link $ld tmpdir/unused $inputs] } {
+	fail $test
+    } else {
+	pass $test
+
+	set test "WarpOS diagnoses a selected soft-float archive member"
+	if { ![ld_link $ld tmpdir/mixed "-u soft_member $inputs"]
+	     && [string match "*uses hard float,*uses soft float*" $exec_output] } {
+	    pass $test
+	} else {
+	    fail $test
+	}
+
+	set test "WarpOS honors --no-warn-mismatch for a selected archive member"
+	if { [ld_link $ld tmpdir/allowed "--no-warn-mismatch -u soft_member $inputs"]
+	     && [regexp { T soft_member\n} [run_host_cmd $nm tmpdir/allowed]] } {
+	    pass $test
+	} else {
+	    fail $test
+	}
+    }
 
     # The WarpOS assembler writes PowerPC ELF.  Supply a 68k HUNK_UNIT
     # directly: bsr.l to another hunk must become an absolute jsr.
