@@ -92,6 +92,30 @@ if { [istarget powerpc-*-warpos*] } {
 	    fail $test
 	}
 
+	set test "WarpOS relocatable link"
+	if { [ld_relocate $ld tmpdir/warpos-ctors-r.o tmpdir/backend.o] } {
+	    pass $test
+	} else {
+	    fail $test
+	}
+
+	# A relocatable link leaves the lists for the final link.
+	foreach flag { -r -Ur } {
+	    set test "WarpOS constructor and destructor priorities after ld $flag"
+	    if { [ld_link $ld tmpdir/warpos-partial.o \
+		      "$flag --oformat=elf32-powerpc tmpdir/backend.o"]
+		 && [ld_link $ld tmpdir/warpos-final \
+			 "-e _start tmpdir/startupwos.o tmpdir/warpos-partial.o tmpdir/end.o"]
+		 && [run_host_cmd $nm "tmpdir/warpos-final"] eq $syms
+		 && [regsub {tmpdir/warpos-final} \
+			 [run_host_cmd $objdump "-s -j .data tmpdir/warpos-final"] \
+			 tmpdir/warpos-ctors] eq $data } {
+		pass $test
+	    } else {
+		fail $test
+	    }
+	}
+
 	# The ident string and the object attributes are not written out.
 	set test "WarpOS link without a debug hunk for .comment"
 	if { [regexp {\.dwarf2} [run_host_cmd $objdump "-h tmpdir/warpos-ctors"]] } {

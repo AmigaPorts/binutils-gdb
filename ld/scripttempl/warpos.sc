@@ -1,6 +1,17 @@
 cat <<EOF
 OUTPUT_FORMAT("${OUTPUT_FORMAT}")
 OUTPUT_ARCH(${ARCH})
+EOF
+
+# -r and -Ur keep the input sections apart.  Only the final link knows
+# where the startup labels, the constructor and destructor lists and the
+# exception tables go.
+if test "$LD_FLAG" = r || test "$LD_FLAG" = u; then
+  echo 'SECTIONS {}'
+  return
+fi
+
+cat <<EOF
 
 ${RELOCATING+${LIB_SEARCH_DIRS}}
 ${STACKZERO+${RELOCATING+${STACKZERO}}}
@@ -134,6 +145,6 @@ SECTIONS
   /* A hunk file has no place for the compilers' ident strings and the
      ELF object attributes.  As orphans they would become a debug hunk
      between two other hunks.  */
-  ${RELOCATING+/DISCARD/ : { *(.comment) *(.gnu.attributes) }}
+  /DISCARD/ : { *(.comment) *(.gnu.attributes) }
 }
 EOF
