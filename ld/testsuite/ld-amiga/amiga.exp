@@ -72,17 +72,21 @@ if { [istarget powerpc-*-warpos*] } {
     # The startup object opens .ctors and .dtors with a label and end.o
     # closes them with a zero.  The startup code runs what lies between,
     # from first to last, so constructors with an init_priority come
-    # first, lowest number first, and their destructors last.
+    # first, lowest number first, and their destructors last.  An object
+    # whose name only ends in end.o is not the closing one.
     set test "WarpOS constructor and destructor priorities"
     if { ![ld_assemble $as $srcdir/$subdir/warpos-ctors-start.s tmpdir/startupwos.o]
-	 || ![ld_assemble $as $srcdir/$subdir/warpos-ctors.s tmpdir/warpos-ctors.o]
+	 || ![ld_assemble $as $srcdir/$subdir/warpos-ctors.s tmpdir/backend.o]
 	 || ![ld_assemble $as $srcdir/$subdir/warpos-ctors-end.s tmpdir/end.o]
 	 || ![ld_link $ld tmpdir/warpos-ctors \
-		  "-e _start tmpdir/startupwos.o tmpdir/warpos-ctors.o tmpdir/end.o"] } {
+		  "-e _start tmpdir/startupwos.o tmpdir/backend.o tmpdir/end.o"] } {
 	fail $test
     } else {
 	set data [run_host_cmd $objdump "-s -j .data tmpdir/warpos-ctors"]
-	if { [regexp { 000c0001 000c0002 000c0003 00000000 .*\n.* 000d0001 000d0002 000d0003 00000000 } $data] } {
+	set syms [run_host_cmd $nm "tmpdir/warpos-ctors"]
+	if { [regexp {\n ([0-9a-f]+) 000c0001 000c0002 000c0003 00000000 [^\n]*\n ([0-9a-f]+) 000d0001 000d0002 000d0003 00000000 } $data -> ctors dtors]
+	     && [regexp "0*$ctors \\w __ctrslist" $syms]
+	     && [regexp "0*$dtors \\w __dtrslist" $syms] } {
 	    pass $test
 	} else {
 	    fail $test

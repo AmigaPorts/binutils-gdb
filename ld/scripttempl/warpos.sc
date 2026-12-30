@@ -68,7 +68,7 @@ SECTIONS
     *(SORT_BY_INIT_PRIORITY(.ctors.*))
     *(.ctors)
     . = ALIGN(4);
-    *(EXCLUDE_FILE(*end.o) .dtors)
+    *(EXCLUDE_FILE(end.o */end.o) .dtors)
     *(REVERSE(SORT_BY_INIT_PRIORITY(.dtors.*)))
     *(.dtors)
     ${CONSTRUCTING+CONSTRUCTORS}
