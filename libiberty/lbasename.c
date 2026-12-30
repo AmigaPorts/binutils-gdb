@@ -73,7 +73,7 @@ dos_lbasename (const char *name)
   return base;
 }
 
-#ifdef HAVE_AMIGA_BASED_FILE_SYSTEM
+#ifdef ENABLE_HAVE_AMIGA_BASED_FILE_SYSTEM
 const char *
 amiga_lbasename (const char *name)
 {

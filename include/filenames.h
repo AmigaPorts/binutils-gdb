@@ -28,7 +28,7 @@ Foundation, Inc., 51 Franklin Street - Fifth Floor, Boston, MA 02110-1301, USA. 
 
 #include "hashtab.h" /* for hashval_t */
 
-#if defined(__amigaos4__) && defined(ENABLE_HAVE_AMIGA_BASED_FILE_SYSTEM)
+#ifdef ENABLE_HAVE_AMIGA_BASED_FILE_SYSTEM
 #include <string.h>
 #endif
 
@@ -87,7 +87,7 @@ extern "C" {
 #define IS_DOS_ABSOLUTE_PATH(f) IS_ABSOLUTE_PATH_1 (1, f)
 #define HAS_DOS_DRIVE_SPEC(f) HAS_DRIVE_SPEC_1 (1, f)
 
-#if defined(__amigaos4__) && defined(ENABLE_HAVE_AMIGA_BASED_FILE_SYSTEM)
+#ifdef ENABLE_HAVE_AMIGA_BASED_FILE_SYSTEM
 #define IS_AMIGOS_DIR_SEPARATOR(c) ((c) == '/' || (c) == ':')
 #define IS_AMIGOS_ABSOLUTE_PATH(f) HAS_AMIGOS_DRIVE_SPEC(f)
 #define HAS_AMIGOS_DRIVE_SPEC(f) (strchr ((f), ':') != NULL )
