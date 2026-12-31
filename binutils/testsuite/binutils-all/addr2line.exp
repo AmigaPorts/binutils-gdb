@@ -26,6 +26,37 @@ if { [istarget powerpc64-*-*] && ![istarget powerpc64-*-musl] } {
     set dot {\.}
 }
 
+# An AmigaOS 4 executable can mix old STABS objects with DWARF startup
+# code.  Do not attribute a neighbouring function to the last STABS line.
+if {[istarget "powerpc-*-amigaos*"]} {
+    set test "addr2line AmigaOS mixed STABS and DWARF"
+    if {![binutils_assemble $srcdir/$subdir/addr2line-amigaos.s tmpdir/mixed.o]} {
+	fail "$test (assemble)"
+    } else {
+	set got [binutils_run $ADDR2LINE "-sf -e tmpdir/mixed.o -j .text 0 4 8 c"]
+	if {[regexp {^legacy\nlegacy\.c:21\nlegacy\nlegacy\.c:22\nplain\n\?\?:\?\nrecent\nrecent\.c:31$} [string trim $got]]} {
+	    pass $test
+	} else {
+	    fail $test
+	}
+
+	set test "addr2line AmigaOS STABS-only debug link"
+	set keep "--only-keep-debug -R .debug* tmpdir/mixed.o tmpdir/legacy.dbg"
+	set link "--strip-debug --add-gnu-debuglink=tmpdir/legacy.dbg"
+	if {[binutils_run $OBJCOPY $keep] != ""
+	    || [binutils_run $OBJCOPY "$link tmpdir/mixed.o tmpdir/linked.o"] != ""} {
+	    fail "$test (objcopy)"
+	} else {
+	    set got [binutils_run $ADDR2LINE "-sf -e tmpdir/linked.o -j .text 0 4 8"]
+	    if {[regexp {^legacy\nlegacy\.c:21\nlegacy\nlegacy\.c:22\nplain\n\?\?:\?$} [string trim $got]]} {
+		pass $test
+	    } else {
+		fail $test
+	    }
+	}
+    }
+}
+
 if { [target_compile $srcdir/$subdir/testprog.c tmpdir/testprog executable debug] != "" } {
     verbose "Unable to compile test file."
     untested "$testname"

@@ -507,6 +507,45 @@ if {$low == "" || $origstart == ""} then {
     }
 }
 
+# AmigaOS 4 and MorphOS resolve imports and apply relocations at load time.
+# Check the symbols left in testprog rather than expecting an empty table.
+proc amigaos_strip_testprog {output executable keep_main} {
+    set morphos [istarget "powerpc-*-morphos*"]
+    set main 0
+    set start 0
+    set marker 0
+    set text 0
+    foreach line [split [string trim $output] "\n"] {
+	set line [string trim $line]
+	if {[regexp {^[Uw] [^ ]+$} $line]} {
+	    continue
+	}
+	if {!$executable && [regexp {^[0-9a-fA-F]+ C common$} $line]} {
+	    continue
+	}
+	if {!$executable && [regexp {^[0-9a-fA-F]+ [a-z] \.} $line]} {
+	    if {[regexp { t \.text$} $line]} {
+		set text 1
+	    }
+	    continue
+	}
+	if {[regexp {^[0-9a-fA-F]+ T main$} $line]} {
+	    set main 1
+	} elseif {$executable && [regexp {^[0-9a-fA-F]+ T _start$} $line]} {
+	    set start 1
+	} elseif {$executable && $morphos && [regexp {^0*1 A __abox__$} $line]} {
+	    set marker 1
+	} elseif {$executable && !$morphos && [regexp {^0*1 A __amigaos4__$} $line]} {
+	    set marker 1
+	} elseif {!$executable
+		  || ![regexp {^[0-9a-fA-F]+ [a-zA-Z] (_SDA_BASE_|__amigappc__)$} $line]} {
+	    return 0
+	}
+    }
+    return [expr {$main == $keep_main
+		  && ($executable ? (($morphos || $start) && $marker) : $text)}]
+}
+
 # Test stripping an object.
 
 proc strip_test { } {
@@ -611,7 +650,12 @@ proc strip_test { } {
 
     set exec_output [binutils_run $NM "-a $NMFLAGS $objfile"]
     set exec_output [prune_warnings $exec_output]
-    if ![string match "*: no symbols*" $exec_output] {
+    if {[istarget "powerpc-*-amigaos*"] || [istarget "powerpc-*-morphos*"]} {
+	if {![amigaos_strip_testprog $exec_output 0 0]} {
+	    fail $test
+	    return
+	}
+    } elseif {![string match "*: no symbols*" $exec_output]} {
 	fail $test
 	return
     }
@@ -652,6 +696,17 @@ proc strip_test_with_saving_a_symbol { } {
 	return
     }
 
+    if {[istarget "powerpc-*-amigaos*"] || [istarget "powerpc-*-morphos*"]} {
+	set exec_output [binutils_run $NM "-a $NMFLAGS $objfile"]
+	set exec_output [prune_warnings $exec_output]
+	if {![amigaos_strip_testprog $exec_output 0 1]} {
+	    fail $test
+	    return
+	}
+	pass $test
+	return
+    }
+
     set exec_output [binutils_run $NM "$NMFLAGS $objfile"]
     set exec_output [prune_warnings $exec_output]
     if {![regexp {^([0-9a-fA-F]+)?[ ]+[TtDd] _?main} $exec_output]} {
@@ -663,6 +718,39 @@ proc strip_test_with_saving_a_symbol { } {
 }
 
 strip_test_with_saving_a_symbol
+
+if {[istarget "powerpc-*-amigaos*"]} {
+    run_dump_test "strip-amigaos-reloc"
+    run_dump_test "strip-amigaos-headers"
+}
+
+if {[istarget "powerpc-*-amigaos*"] || [istarget "powerpc-*-morphos*"]} {
+    run_dump_test "strip-amigaos-common"
+}
+
+# An import in one file must not act like -K for the next file.
+if {([istarget "powerpc-*-amigaos*"] || [istarget "powerpc-*-morphos*"])
+    && ![is_remote host]} {
+    set test "strip keeps imports local to each input"
+    set asmfile $srcdir/$subdir/strip-import.s
+    set first tmpdir/strip-import.o
+    set second tmpdir/strip-definition.o
+    if {![binutils_assemble $asmfile $first]
+	|| ![binutils_assemble_flags $asmfile $second "--defsym provider=1"]} {
+	untested $test
+    } elseif {[binutils_run $STRIP "$STRIPFLAGS -K retained $first $second"] ne ""} {
+	fail $test
+    } else {
+	set imports [binutils_run $NM "$NMFLAGS $first"]
+	set defs [binutils_run $NM "$NMFLAGS $second"]
+	if {[regexp {U imported} $imports]
+	    && [regexp {D retained} $defs] && ![regexp {imported} $defs]} {
+	    pass $test
+	} else {
+	    fail $test
+	}
+    }
+}
 
 # Test stripping an archive.
 
@@ -932,7 +1020,13 @@ proc strip_executable { prog flags test1 test2 } {
     }
 
     set exec_output [binutils_run $NM "$NMFLAGS ${copyfile}"]
-    if ![string match "*: no symbols*" $exec_output] {
+    if {[istarget "powerpc-*-amigaos*"] || [istarget "powerpc-*-morphos*"]} {
+	if {![amigaos_strip_testprog $exec_output 1 0]} {
+	    fail $test1
+	    return
+	}
+	pass $test1
+    } elseif {![string match "*: no symbols*" $exec_output]} {
 	fail $test1
 	return
     }
@@ -985,7 +1079,13 @@ proc strip_executable_with_saving_a_symbol { prog flags test1 test2 } {
 	regsub "^\[0-9a-fA-F\]+\[ \]+T Main\[\n\r\]+" $exec_output "" exec_output
     }
 
-    if {![regexp {^([0-9a-fA-F]+)?[ ]+[TtDd] _?main} $exec_output]} {
+    if {[istarget "powerpc-*-amigaos*"] || [istarget "powerpc-*-morphos*"]} {
+	if {![amigaos_strip_testprog $exec_output 1 1]} {
+	    fail $test1
+	    return
+	}
+	pass $test1
+    } elseif {![regexp {^([0-9a-fA-F]+)?[ ]+[TtDd] _?main} $exec_output]} {
 	fail $test1
 	return
     }

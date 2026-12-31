@@ -1604,15 +1604,27 @@ is_amigaos_elf (bfd *abfd)
 	      || get_elf_backend_data (abfd)->target_os == is_morphos));
 }
 
-/* Return true if NAME is one of the symbols that the loader needs in
+/* Return true if SYM is one of the symbols that the loader needs in
    an executable even after strip --strip-all: the entry point
    _start, the __amigaos4__ and __amigappc__ markers that identify
    the file (there is no official OS/ABI value for AmigaOS), and
    _SDA_BASE_ for the small data model.  MorphOS also needs __abox__.  */
 
 static bool
-is_amigaos_keep_symbol (bfd *abfd, const char *name)
+is_amigaos_keep_symbol (bfd *abfd, const asymbol *sym)
 {
+  const char *name = bfd_asymbol_name (sym);
+
+  /* The loader resolves imports at run time.  Keep them and their
+     relocations local to this input.  The command-line keep table
+     outlives the BFD that owns the symbol names.  Common symbols
+     have no output section until the linker allocates them, so a
+     relocation against one cannot use a section symbol either.  */
+  if (strip_symbols == STRIP_ALL
+      && (bfd_is_und_section (sym->section)
+	  || bfd_is_com_section (sym->section)))
+    return true;
+
   return (strcmp (name, "_start") == 0
 	  || strcmp (name, "__amigaos4__") == 0
 	  || strcmp (name, "__amigappc__") == 0
@@ -1647,12 +1659,6 @@ filter_symbols (bfd *abfd, bfd *obfd, asymbol **osyms,
       bool add_leading_char;
 
       undefined = bfd_is_und_section (bfd_asymbol_section (sym));
-
-      /* AmigaOS 4 executables are relocated at load time, so with
-	 --strip-all keep the undefined symbols that relocations
-	 refer to.  */
-      if (aos4_elf && strip_symbols == STRIP_ALL && undefined)
-	add_specific_symbol (name, keep_specific_htab);
 
       if (add_sym_list)
 	{
@@ -1741,7 +1747,7 @@ filter_symbols (bfd *abfd, bfd *obfd, asymbol **osyms,
       if (strip_symbols == STRIP_ALL)
 	/* Never strip everything on AmigaOS 4, the OS needs a few
 	   global symbols, see is_amigaos_keep_symbol.  */
-	keep = (aos4_elf && is_amigaos_keep_symbol (obfd, name))
+	keep = (aos4_elf && is_amigaos_keep_symbol (obfd, sym))
 	       || (morphos && (flags & BSF_SECTION_SYM) != 0);
       else if ((flags & BSF_KEEP) != 0		/* Used in relocation.  */
 	       || ((flags & BSF_SECTION_SYM) != 0
@@ -1801,7 +1807,7 @@ filter_symbols (bfd *abfd, bfd *obfd, asymbol **osyms,
       if (!keep
 	  && ((keep_file_symbols && (flags & BSF_FILE))
 	      || is_specified_symbol (name, keep_specific_htab)
-	      || (aos4_elf && is_amigaos_keep_symbol (obfd, name))))
+	      || (aos4_elf && is_amigaos_keep_symbol (obfd, sym))))
 	keep = true;
 
       if (keep && is_strip_section (abfd, bfd_asymbol_section (sym)))
@@ -1811,7 +1817,7 @@ filter_symbols (bfd *abfd, bfd *obfd, asymbol **osyms,
 	     to which the symbol refers must be adjusted as well.  */
 	  if (!(aos4_elf
 		&& (is_specified_symbol (name, keep_specific_htab)
-		    || is_amigaos_keep_symbol (obfd, name))))
+		    || is_amigaos_keep_symbol (obfd, sym))))
 	    keep = false;
 	}
 
@@ -2888,8 +2894,8 @@ copy_object (bfd *ibfd, bfd *obfd, const bfd_arch_info_type *input_arch)
       flags &= ~bfd_flags_to_clear;
       flags &= bfd_applicable_file_flags (obfd);
 
-      if (strip_symbols == STRIP_ALL
-	  && strcmp (bfd_get_target (obfd), "elf32-morphos") != 0)
+      /* Amiga ELF loaders still need relocations after stripping.  */
+      if (strip_symbols == STRIP_ALL && !is_amigaos_elf (obfd))
 	flags &= ~HAS_RELOC;
 
       if (!bfd_set_start_address (obfd, start)
@@ -3422,10 +3428,17 @@ copy_object (bfd *ibfd, bfd *obfd, const bfd_arch_info_type *input_arch)
   if (convert_debugging)
     dhandle = read_debugging_info (ibfd, isympp, symcount, false);
 
-  if ((obfd->flags & (EXEC_P | DYNAMIC)) != 0
-      && (obfd->flags & HAS_RELOC) == 0)
+  /* Amiga ELF targets rewrite relocations against stripped definitions
+     to refer to section symbols, even for relocatable objects that lack
+     those symbols in the input.  */
+  bool keep_reloc_sections
+    = strip_symbols == STRIP_ALL && is_amigaos_elf (obfd);
+  if (keep_reloc_sections
+      || ((obfd->flags & (EXEC_P | DYNAMIC)) != 0
+	  && (obfd->flags & HAS_RELOC) == 0))
     {
-      if (bfd_keep_unused_section_symbols (obfd) || keep_section_symbols)
+      if (keep_reloc_sections
+	  || bfd_keep_unused_section_symbols (obfd) || keep_section_symbols)
 	{
 	  /* Non-relocatable inputs may not have the unused section
 	     symbols.  Mark all section symbols as used to generate
@@ -4708,11 +4721,12 @@ copy_relocations_in_section (bfd *ibfd, sec_ptr isection, bfd *obfd)
 		/* PR 20096 */
 		&& *relpp[i]->sym_ptr_ptr)
 	      {
-		const char *name = bfd_asymbol_name (*relpp[i]->sym_ptr_ptr);
-		asection *sec = (*relpp[i]->sym_ptr_ptr)->section;
+		asymbol *sym = *relpp[i]->sym_ptr_ptr;
+		const char *name = bfd_asymbol_name (sym);
+		asection *sec = sym->section;
 
 		if (is_specified_symbol (name, keep_specific_htab)
-		    || (aos4_elf && is_amigaos_keep_symbol (obfd, name)))
+		    || (aos4_elf && is_amigaos_keep_symbol (obfd, sym)))
 		  *w_relpp++ = relpp[i];
 		/* Never strip the relocations of an AmigaOS 4 file, but
 		   make them refer to the section symbol instead of the

@@ -79,12 +79,7 @@ amiga_lbasename (const char *name)
 {
   const char *base = name;
 
-  /* Skip over a possible disk name.  */
-  if (HAS_AMIGOS_DRIVE_SPEC (name)) {
-    base = STRIP_DRIVE_SPEC (name);
-  };
-
-  /* Strip any directories */
+  /* The last slash or volume separator starts the basename.  */
   for (; *name; name++)
     if (IS_AMIGOS_DIR_SEPARATOR (*name))
       base = name + 1;
