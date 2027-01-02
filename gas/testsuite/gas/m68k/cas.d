@@ -1,4 +1,4 @@
-#objdump: -d --prefix-addresses
+#objdump: -d --prefix-addresses --architecture=m68k:68020
 #name: cas
 
 # Test parsing of the operands of the cas instruction

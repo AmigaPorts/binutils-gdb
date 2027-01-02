@@ -1,5 +1,5 @@
 #name: mcf-trap
-#objdump: -d
+#objdump: -d --architecture=m68k:isa-aplus:emac
 #as: -m5208
 
 .*:     file format .*

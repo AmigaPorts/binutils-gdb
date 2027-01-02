@@ -1,6 +1,7 @@
 #objdump: -rs -j .data -j "\$DATA\$"
 #name: .equ redefinitions (2)
-#notarget: *-*-darwin*
+# hunk objects group the relocs by symbol
+#notarget: *-*-darwin* m68k-*-amigaos
 
 .*: .*
 

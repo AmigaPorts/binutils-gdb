@@ -1,5 +1,5 @@
 #name: mcf-movsr
-#objdump: -d
+#objdump: -d --architecture=m68k:isa-aplus:emac
 #as: -mcpu=5329
 
 .*:     file format .*

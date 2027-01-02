@@ -2,6 +2,8 @@
 #name: nested irp/irpc/rept
 # darwin (mach-o) reverse relocs.
 #xfail: *-*-darwin*
+# hunk objects group the relocs by symbol
+#notarget: m68k-*-amigaos
 
 .*: +file format .*
 

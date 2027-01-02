@@ -1,5 +1,5 @@
 #name: pcrel
-#objdump: -drs -j .text --prefix-addresses
+#objdump: -drs -j .text --prefix-addresses --architecture=m68k:68020
 
 .*:     file format .*
 
@@ -19,8 +19,8 @@ Contents of section .text:
  00c0 4e7141fb 087f41fb 09200080 41fb0920  NqA...A.. ..A.. 
  00d0 7fff41fb 09300000 80004e71 41fa8000  ..A..0....NqA...
  00e0 41fb0170 ffff7fff 4e7141fa 7fff41fb  A..p....NqA...A.
- 00f0 01700000 80004e71 41fb0170 00000000  .p....NqA..p....
- 0100 41fb0930 00000000 4e7141f9 00000000  A..0....NqA.....
+ 00f0 01700000 80004e71 41fb0170 0000000[02]  .p....NqA..p....
+ 0100 41fb0930 0000000[02] 4e7141f9 00000000  A..0....NqA.....
  0110 4e710000 00000000                    Nq........      
 Disassembly of section \.text:
 0+0000 <.*> nop
@@ -76,13 +76,13 @@ Disassembly of section \.text:
 0+00ea <lbl_a\+(0x|)46> lea %pc@\(0+80eb <lbl_a\+0x8047>\),%a0
 0+00ee <lbl_a\+(0x|)4a> lea %pc@\(0+80f0 <lbl_a\+0x804c>\),%a0
 0+00f6 <lbl_a\+(0x|)52> nop
-0+00f8 <lbl_a\+(0x|)54> lea %pc@\(0+00fa <lbl_a\+0x56>\),%a0
-			fc: R_68K_PC32	undef\+0x2
-0+0100 <lbl_a\+(0x|)5c> lea %pc@\(0+0102 <lbl_a\+0x5e>,%d0:l\),%a0
-			104: R_68K_PC32	undef\+0x2
+0+00f8 <lbl_a\+(0x|)54> lea %pc@\((0+00fa <(lbl_a\+0x56|undef\+0xfa)>|0+00fc <undef\+0xfc>)\),%a0
+			fc: (R_68K_PC32	undef\+0x2|RELRELOC32	undef)
+0+0100 <lbl_a\+(0x|)5c> lea %pc@\((0+0102 <(lbl_a\+0x5e|undef\+0x102)>|0+0104 <undef\+0x104>),%d0:l\),%a0
+			104: (R_68K_PC32	undef\+0x2|RELRELOC32	undef)
 0+0108 <lbl_a\+(0x|)64> nop
-0+010a <lbl_a\+(0x|)66> lea 0+0000 <lbl_b\-0x2>,%a0
-			10c: R_68K_32	undef
+0+010a <lbl_a\+(0x|)66> lea 0+0000 <(lbl_b\-0x2|undef)>,%a0
+			10c: (R_68K_32|RELOC32)	undef
 0+0110 <lbl_a\+(0x|)6c> nop
 0+0112 <lbl_a\+(0x|)6e> orib #0,%d0
 	\.\.\.

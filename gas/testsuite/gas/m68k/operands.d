@@ -1,4 +1,4 @@
-#objdump: -d --prefix-addresses
+#objdump: -d --prefix-addresses --architecture=m68k:68020
 #name: operands
 
 # Test handling of MIT and Motorola syntax operands
