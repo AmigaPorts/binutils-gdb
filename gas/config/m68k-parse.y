@@ -300,6 +300,45 @@ motorola_operand:
 		  op->disp = $4;
 		  op->index = $2;
 		}
+	| '(' zapc ',' zireg ',' EXPR ')'
+		{
+		  /* Amiga assemblers also accept the base displacement
+		     after the base and index registers.  */
+#ifdef AMIGA_MOT
+		  if (!amiga_mot)
+#endif
+		    yyerror (_("syntax error"));
+		  op->mode = BASE;
+		  op->reg = $2;
+		  op->index = $4;
+		  op->disp = $6;
+		}
+	| '(' zapc ',' zpc ',' EXPR ')'
+		{
+#ifdef AMIGA_MOT
+		  if (!amiga_mot)
+#endif
+		    yyerror (_("syntax error"));
+		  if ($2 == PC || $2 == ZPC)
+		    yyerror (_("syntax error"));
+		  op->mode = BASE;
+		  op->reg = $4;
+		  op->index.reg = $2;
+		  op->index.size = SIZE_UNSPEC;
+		  op->index.scale = 1;
+		  op->disp = $6;
+		}
+	| '(' zdireg ',' zapc ',' EXPR ')'
+		{
+#ifdef AMIGA_MOT
+		  if (!amiga_mot)
+#endif
+		    yyerror (_("syntax error"));
+		  op->mode = BASE;
+		  op->reg = $4;
+		  op->index = $2;
+		  op->disp = $6;
+		}
 	| '(' zdireg ',' EXPR ')'
 		{
 		  op->mode = BASE;
@@ -426,6 +465,175 @@ motorola_operand:
 		  op->disp = $3;
 		  op->index = $4;
 		  op->odisp = $7;
+		}
+	| '(' '[' zapc ',' EXPR ']' ',' zireg optcexpr ')'
+		{
+		  /* Amiga assemblers also accept [An,bd] and (od,[...]).  */
+#ifdef AMIGA_MOT
+		  if (!amiga_mot)
+#endif
+		    yyerror (_("syntax error"));
+		  op->mode = POST;
+		  op->reg = $3;
+		  op->disp = $5;
+		  op->index = $8;
+		  op->odisp = $9;
+		}
+	| '(' '[' zapc ',' EXPR ']' optcexpr ')'
+		{
+#ifdef AMIGA_MOT
+		  if (!amiga_mot)
+#endif
+		    yyerror (_("syntax error"));
+		  op->mode = POST;
+		  op->reg = $3;
+		  op->disp = $5;
+		  op->odisp = $7;
+		}
+	| '(' '[' zapc ',' zireg ',' EXPR ']' optcexpr ')'
+		{
+#ifdef AMIGA_MOT
+		  if (!amiga_mot)
+#endif
+		    yyerror (_("syntax error"));
+		  op->mode = PRE;
+		  op->reg = $3;
+		  op->index = $5;
+		  op->disp = $7;
+		  op->odisp = $9;
+		}
+	| '(' EXPR ',' '[' EXPR optczapc ']' ',' zireg ')'
+		{
+#ifdef AMIGA_MOT
+		  if (!amiga_mot)
+#endif
+		    yyerror (_("syntax error"));
+		  op->mode = POST;
+		  op->odisp = $2;
+		  op->disp = $5;
+		  op->reg = $6;
+		  op->index = $9;
+		}
+	| '(' EXPR ',' '[' EXPR optczapc ']' ')'
+		{
+#ifdef AMIGA_MOT
+		  if (!amiga_mot)
+#endif
+		    yyerror (_("syntax error"));
+		  op->mode = POST;
+		  op->odisp = $2;
+		  op->disp = $5;
+		  op->reg = $6;
+		}
+	| '(' EXPR ',' '[' zapc ']' ',' zireg ')'
+		{
+#ifdef AMIGA_MOT
+		  if (!amiga_mot)
+#endif
+		    yyerror (_("syntax error"));
+		  op->mode = POST;
+		  op->odisp = $2;
+		  op->reg = $5;
+		  op->index = $8;
+		}
+	| '(' EXPR ',' '[' zapc ']' ')'
+		{
+#ifdef AMIGA_MOT
+		  if (!amiga_mot)
+#endif
+		    yyerror (_("syntax error"));
+		  op->mode = POST;
+		  op->odisp = $2;
+		  op->reg = $5;
+		}
+	| '(' EXPR ',' '[' zapc ',' EXPR ']' ',' zireg ')'
+		{
+#ifdef AMIGA_MOT
+		  if (!amiga_mot)
+#endif
+		    yyerror (_("syntax error"));
+		  op->mode = POST;
+		  op->odisp = $2;
+		  op->reg = $5;
+		  op->disp = $7;
+		  op->index = $10;
+		}
+	| '(' EXPR ',' '[' zapc ',' EXPR ']' ')'
+		{
+#ifdef AMIGA_MOT
+		  if (!amiga_mot)
+#endif
+		    yyerror (_("syntax error"));
+		  op->mode = POST;
+		  op->odisp = $2;
+		  op->reg = $5;
+		  op->disp = $7;
+		}
+	| '(' EXPR ',' '[' EXPR ',' zapc ',' zireg ']' ')'
+		{
+#ifdef AMIGA_MOT
+		  if (!amiga_mot)
+#endif
+		    yyerror (_("syntax error"));
+		  op->mode = PRE;
+		  op->odisp = $2;
+		  op->disp = $5;
+		  op->reg = $7;
+		  op->index = $9;
+		}
+	| '(' EXPR ',' '[' zapc ',' zireg ']' ')'
+		{
+#ifdef AMIGA_MOT
+		  if (!amiga_mot)
+#endif
+		    yyerror (_("syntax error"));
+		  op->mode = PRE;
+		  op->odisp = $2;
+		  op->reg = $5;
+		  op->index = $7;
+		}
+	| '(' EXPR ',' '[' EXPR ',' zapc ',' zpc ']' ')'
+		{
+#ifdef AMIGA_MOT
+		  if (!amiga_mot)
+#endif
+		    yyerror (_("syntax error"));
+		  if ($7 == PC || $7 == ZPC)
+		    yyerror (_("syntax error"));
+		  op->mode = PRE;
+		  op->odisp = $2;
+		  op->disp = $5;
+		  op->reg = $9;
+		  op->index.reg = $7;
+		  op->index.size = SIZE_UNSPEC;
+		  op->index.scale = 1;
+		}
+	| '(' EXPR ',' '[' zapc ',' zpc ']' ')'
+		{
+#ifdef AMIGA_MOT
+		  if (!amiga_mot)
+#endif
+		    yyerror (_("syntax error"));
+		  if ($5 == PC || $5 == ZPC)
+		    yyerror (_("syntax error"));
+		  op->mode = PRE;
+		  op->odisp = $2;
+		  op->reg = $7;
+		  op->index.reg = $5;
+		  op->index.size = SIZE_UNSPEC;
+		  op->index.scale = 1;
+		}
+	| '(' EXPR ',' '[' optexprc zdireg optczapc ']' ')'
+		{
+#ifdef AMIGA_MOT
+		  if (!amiga_mot)
+#endif
+		    yyerror (_("syntax error"));
+		  op->mode = PRE;
+		  op->odisp = $2;
+		  op->disp = $5;
+		  op->index = $6;
+		  op->reg = $7;
 		}
 	;
 
