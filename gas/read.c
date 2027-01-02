@@ -4194,11 +4194,7 @@ pseudo_set (symbolS *symbolP)
   if (!S_IS_FORWARD_REF (symbolP))
     (void) expression (&exp);
   else
-#ifdef TC_M68K
-    (void) deferred_expression (&exp);
-#else
     (void) expr (0, &exp, expr_defer_incl_dot);
-#endif
 
 #if defined(OBJ_AMIGAHUNK)
 // needed to get .stabs working
