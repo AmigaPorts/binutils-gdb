@@ -742,6 +742,7 @@ static int m68k_set_arch (const char *, int, int);
 static int m68k_set_cpu (const char *, int, int);
 static int m68k_set_extension (const char *, int, int);
 static void m68k_init_arch (void);
+static void m68k_set_pcindex_relax (void);
 
 /* This is the assembler relaxation table for m68k. m68k is a rich CISC
    architecture and we have a lot of relaxation modes.  */
@@ -4547,6 +4548,23 @@ m68k_fix_size (int wid)
     }
 }
 
+/* Settle the architecture from the options and directives so far.  */
+
+static void
+m68k_finish_arch (void)
+{
+  if (!selected_cpu && !selected_arch)
+    {
+      /* We've not selected an architecture yet.  Set the default
+	 now.  We do this lazily so that an initial .cpu or .arch directive
+	 can specify.  */
+      if (!m68k_set_cpu (TARGET_CPU, 1, 1))
+	as_bad (_("unrecognized default cpu `%s'"), TARGET_CPU);
+    }
+  if (!initialized)
+    m68k_init_arch ();
+}
+
 void
 md_assemble (char *str)
 {
@@ -4558,16 +4576,7 @@ md_assemble (char *str)
   int shorts_this_frag;
   fixS *fixP;
 
-  if (!selected_cpu && !selected_arch)
-    {
-      /* We've not selected an architecture yet.  Set the default
-	 now.  We do this lazily so that an initial .cpu or .arch directive
-	 can specify.  */
-      if (!m68k_set_cpu (TARGET_CPU, 1, 1))
-	as_bad (_("unrecognized default cpu `%s'"), TARGET_CPU);
-    }
-  if (!initialized)
-    m68k_init_arch ();
+  m68k_finish_arch ();
 
   /* In MRI mode, the instruction and operands are separated by a
      space.  Anything following the operands is a comment.  The label
@@ -5941,12 +5950,19 @@ mri_chip (void)
     }
   *input_line_pointer = c;
 
+  /* The first instruction would add the architecture of the options to
+     the one set here.  */
+  int was_initialized = initialized;
+  m68k_finish_arch ();
+
   if (*input_line_pointer == '/')
     current_architecture = 0;
   else
     current_architecture &= m68881 | m68851;
   current_architecture |= m68k_cpus[i].arch & ~(m68881 | m68851);
   control_regs = m68k_cpus[i].control_regs;
+  if (!was_initialized)
+    m68k_set_pcindex_relax ();
 
   while (*input_line_pointer == '/')
     {
@@ -6307,6 +6323,10 @@ struct save_opts
   int keep_locals;
   int short_refs;
   int architecture;
+  int not_architecture;
+  const struct m68k_cpu *arch;
+  const struct m68k_cpu *cpu;
+  int initialized;
   const enum m68k_register *control_regs;
   int quick;
   int rel32;
@@ -6332,6 +6352,10 @@ s_save (int ignore ATTRIBUTE_UNUSED)
   s->keep_locals = flag_keep_locals;
   s->short_refs = flag_short_refs;
   s->architecture = current_architecture;
+  s->not_architecture = not_current_architecture;
+  s->arch = selected_arch;
+  s->cpu = selected_cpu;
+  s->initialized = initialized;
   s->control_regs = control_regs;
   s->quick = m68k_quick;
   s->rel32 = m68k_rel32;
@@ -6366,7 +6390,17 @@ s_restore (int ignore ATTRIBUTE_UNUSED)
   flag_keep_locals = s->keep_locals;
   flag_short_refs = s->short_refs;
   current_architecture = s->architecture;
+  not_current_architecture = s->not_architecture;
+  selected_arch = s->arch;
+  selected_cpu = s->cpu;
   control_regs = s->control_regs;
+  if (initialized && !s->initialized)
+    {
+      /* .save came before the CPU was settled.  Settle it again from the
+	 options that were saved; .cpu stays invalid from here on.  */
+      initialized = 0;
+      m68k_finish_arch ();
+    }
   m68k_quick = s->quick;
   m68k_rel32 = s->rel32;
   listing = s->listing;
@@ -7868,8 +7902,6 @@ md_parse_option (int c, const char *arg)
 	;
       else
 	return 0;
-
-      m68k_init_arch();
       break;
 
     default:
@@ -7880,6 +7912,15 @@ md_parse_option (int c, const char *arg)
 }
 
 /* Setup tables from the selected arch and/or cpu */
+
+static void
+m68k_set_pcindex_relax (void)
+{
+  md_relax_table[TAB (PCINDEX, BYTE)].rlx_more
+    = (cpu_of_arch (current_architecture) < m68020
+       || arch_coldfire_p (current_architecture))
+      ? 0 : TAB (PCINDEX, SHORT);
+}
 
 static void
 m68k_init_arch (void)
@@ -7938,9 +7979,7 @@ m68k_init_arch (void)
     }
   /* What other incompatibilities could we check for?  */
 
-  if (cpu_of_arch (current_architecture) < m68020
-      || arch_coldfire_p (current_architecture))
-    md_relax_table[TAB (PCINDEX, BYTE)].rlx_more = 0;
+  m68k_set_pcindex_relax ();
 
   initialized = 1;
 }
