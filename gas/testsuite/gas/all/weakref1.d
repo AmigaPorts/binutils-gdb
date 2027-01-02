@@ -3,8 +3,9 @@
 # ecoff (OSF/alpha) lacks .weak support
 # pdp11 lacks .long
 # darwin (mach-o) reverses the order of relocs.
+# hunk objects group the relocs by symbol.
 # the following must be present in all weakref1*.d
-#notarget: alpha*-*-osf* *-*-ecoff pdp11-*-aout *-*-darwin*
+#notarget: alpha*-*-osf* *-*-ecoff pdp11-*-aout *-*-darwin* m68k-*-amigaos
 #xfail: nds32*-*-*
 
 #...

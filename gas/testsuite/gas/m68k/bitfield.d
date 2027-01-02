@@ -1,4 +1,4 @@
-#objdump: -d --prefix-addresses
+#objdump: -d --prefix-addresses --architecture=m68k:68020
 #name: bitfield
 
 # Test handling of bitfield instruction operands.

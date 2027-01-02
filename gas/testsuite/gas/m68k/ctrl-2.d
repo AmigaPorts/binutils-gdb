@@ -1,5 +1,5 @@
 #name: ctrl-2.d
-#objdump: -d
+#objdump: -d --architecture=m68k:isa-aplus:emac
 #as: -mcpu=5208
 
 .*:     file format .*
