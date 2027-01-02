@@ -4133,7 +4133,7 @@ demand_empty_rest_of_line (void)
     {
       if (ISPRINT (*input_line_pointer)) {
 #ifdef TC_M68K
-	if (*input_line_pointer != '|')
+	if (*input_line_pointer != '|' || !strchr (tc_comment_chars, '|'))
 #endif
 	as_bad (_("junk at end of line, first unrecognized character is `%c'"),
 		 *input_line_pointer);

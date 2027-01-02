@@ -32,4 +32,5 @@ empty	equ
 	addq.w	#nine,d0
 nine	equ	9
 	assert	0,"boom"
+	dc.b	"ab"|$80
 	ifne	0

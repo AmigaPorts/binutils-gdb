@@ -2179,7 +2179,11 @@ m68k_ip (char *instring)
 		  break;
 
 		case 'd':
-		  if (opP->mode != DISP
+		  if ((opP->mode != DISP
+#ifdef AMIGA_MOT
+		       && !(amiga_mot && opP->mode == AINDR)
+#endif
+		       )
 			   || (!(opP->reg >= ADDR0 && opP->reg <= ADDR7) &&
 			       !(opP->reg >= ADDR8 && opP->reg <= ADDR15)))
 		    losing++;
@@ -3739,13 +3743,13 @@ m68k_ip (char *instring)
 
 	case 'd':		/* JF this is a kludge.  */
 	  install_operand ('s', opP->reg - ADDR);
-	  tmpreg = get_num (&opP->disp, 90);
+	  tmpreg = opP->mode == AINDR ? 0 : get_num (&opP->disp, 90);
 	  if (!issword (tmpreg))
 	    {
 	      as_warn (_("Expression out of range, using 0"));
 	      tmpreg = 0;
 	    }
-	  if (isvar (&opP->disp))
+	  if (opP->mode != AINDR && isvar (&opP->disp))
 	    add_disp_fix (&opP->disp);
 	  addword (tmpreg);
 	  break;

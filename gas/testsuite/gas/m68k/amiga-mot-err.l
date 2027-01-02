@@ -17,8 +17,9 @@
 .*:29: Error: "\.else" without matching "\.if"
 .*:30: Error: "\.endif" without "\.if"
 .*:34: Error: assertion failed: boom
+.*:35: Error: junk at end of line, first unrecognized character is `\|'
 .*: Error: end of file inside conditional
-.*:35: Error: here is the start of the unterminated conditional
+.*:36: Error: here is the start of the unterminated conditional
 .*:4: Error: value 200 out of range
 .*:4: Error: value of 200 too large for field of 1 byte at 00000003
 .*:12: Error: a 64-bit value must be constant
