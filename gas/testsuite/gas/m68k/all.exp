@@ -83,6 +83,9 @@ if { [istarget m68*-*-*] || [istarget fido*-*-*] } then {
 	run_dump_test amiga-mot-err
 	run_dump_test amiga-mot-undef
 	run_dump_test amiga-mot-asmpro
+	run_dump_test amiga-mot-inciff
+	run_dump_test amiga-mot-getdate
+	run_dump_test amiga-mot-asmpro-err
 	gas_test_error "amiga-mot-expr.s" "--amiga-compat=other" \
 	    "--amiga-compat with an unknown name"
     } else {
