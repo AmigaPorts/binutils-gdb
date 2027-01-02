@@ -401,16 +401,51 @@ atof_generic (/* return pointer to just AFTER number we read.  */
       LITTLENUM_TYPE *low = address_of_generic_floating_point_number->low;
       unsigned int precision
 	= address_of_generic_floating_point_number->high - low + 1;
-      long exponent = decimal_exponent - number_of_digits_after_decimal;
-      long magnitude = exponent + number_of_digits_available;
+      long dec_exp = (long) decimal_exponent;
+      bool out_of_range = return_value != 0;
+      long magnitude = 0;
+      long exponent;
       unsigned long scale;
       unsigned int size, shift, count, n, i;
       limb *number, digits;
       bool inexact = false;
 
-      if (return_value != 0
-	  || magnitude > MAX_DECIMAL_EXPONENT
-	  || magnitude < -MAX_DECIMAL_EXPONENT)
+      if (!out_of_range)
+	{
+	  if (dec_exp >= 0)
+	    {
+	      if (dec_exp > MAX_DECIMAL_EXPONENT
+		  || number_of_digits_before_decimal
+		       > (unsigned long) (MAX_DECIMAL_EXPONENT - dec_exp))
+		out_of_range = true;
+	      else
+		magnitude = dec_exp + (long) number_of_digits_before_decimal;
+	    }
+	  else
+	    {
+	      unsigned long neg_exp = -(unsigned long) dec_exp;
+	      if (number_of_digits_before_decimal >= neg_exp)
+		{
+		  unsigned long diff
+		    = number_of_digits_before_decimal - neg_exp;
+		  if (diff > MAX_DECIMAL_EXPONENT)
+		    out_of_range = true;
+		  else
+		    magnitude = (long) diff;
+		}
+	      else
+		{
+		  unsigned long diff
+		    = neg_exp - number_of_digits_before_decimal;
+		  if (diff > MAX_DECIMAL_EXPONENT)
+		    out_of_range = true;
+		  else
+		    magnitude = -(long) diff;
+		}
+	    }
+	}
+
+      if (out_of_range)
 	{
 	  address_of_generic_floating_point_number->exponent = 0;
 	  address_of_generic_floating_point_number->leader
@@ -421,10 +456,8 @@ atof_generic (/* return pointer to just AFTER number we read.  */
 
       count = number_of_digits_available;
       if (number_of_digits_available > MAX_DIGITS)
-	{
-	  exponent += number_of_digits_available - MAX_DIGITS;
-	  number_of_digits_available = MAX_DIGITS;
-	}
+	number_of_digits_available = MAX_DIGITS;
+      exponent = magnitude - (long) number_of_digits_available;
 
       /* For a negative exponent, start with as many limbs below the digits
 	 as the division takes away, and enough for PRECISION more.  */
