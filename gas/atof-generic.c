@@ -22,10 +22,6 @@
 #include "safe-ctype.h"
 #include <limits.h>
 
-#ifdef TRACE
-static void flonum_print (const FLONUM_TYPE *);
-#endif
-
 #define ASSUME_DECIMAL_MARK_IS_DOT
 
 /***********************************************************************\
@@ -64,6 +60,66 @@ static void flonum_print (const FLONUM_TYPE *);
   <radix-character> ::= {one character from "string_of_decimal_marks"}
 
   */
+
+/* The position of the leading digit is limited to this.  Extended and
+   quadruple precision reach 10**4932.  */
+#define MAX_DECIMAL_EXPONENT 8191
+
+/* Digits that can make a difference.  The middle of two quadruple
+   precision numbers has at most 11564 digits, that of the other formats
+   fewer.  */
+#define MAX_DIGITS 11600
+
+/* Exact numbers are arrays of these, lowest first.  */
+typedef uint32_t limb;
+#define LIMB_BITS 32
+#define LITTLENUMS_PER_LIMB (LIMB_BITS / LITTLENUM_NUMBER_OF_BITS)
+
+/* A step multiplies or divides by up to this many powers of ten.  */
+#define STEP_DIGITS 9
+#define STEP 1000000000
+
+static const limb power[STEP_DIGITS] =
+  { 1, 10, 100, 1000, 10000, 100000, 1000000, 10000000, 100000000 };
+
+/* Enough limbs for a number of N decimal digits.  */
+#define LIMBS_FOR_DIGITS(N) ((N) * 3322ul / (1000 * LIMB_BITS) + 1)
+
+/* Multiply the SIZE limbs at NUMBER by FACTOR and add CARRY.  Return the
+   new size.  */
+
+static inline unsigned int
+multiply_add (limb *number, unsigned int size, limb factor, limb carry)
+{
+  unsigned int i;
+
+  for (i = 0; i < size; i++)
+    {
+      uint64_t product = (uint64_t) number[i] * factor + carry;
+
+      number[i] = product;
+      carry = product >> LIMB_BITS;
+    }
+  if (carry != 0)
+    number[size++] = carry;
+  return size;
+}
+
+/* Divide the SIZE limbs at NUMBER by DIVISOR and return the remainder.  */
+
+static inline limb
+divide (limb *number, unsigned int size, limb divisor)
+{
+  uint64_t remainder = 0;
+
+  while (size-- != 0)
+    {
+      remainder = remainder << LIMB_BITS | number[size];
+      number[size] = remainder / divisor;
+      remainder %= divisor;
+    }
+  return remainder;
+}
 
 int
 atof_generic (/* return pointer to just AFTER number we read.  */
@@ -340,306 +396,147 @@ atof_generic (/* return pointer to just AFTER number we read.  */
     }
   else
     {
-      int count;		/* Number of useful digits left to scan.  */
+      /* The number is DIGITS * 10**EXPONENT.  Compute it exactly in limbs,
+	 then keep the highest littlenums that fit.  */
+      LITTLENUM_TYPE *low = address_of_generic_floating_point_number->low;
+      unsigned int precision
+	= address_of_generic_floating_point_number->high - low + 1;
+      long dec_exp = (long) decimal_exponent;
+      bool out_of_range = return_value != 0;
+      long magnitude = 0;
+      long exponent;
+      unsigned long scale;
+      unsigned int size, shift, count, n, i;
+      limb *number, digits;
+      bool inexact = false;
 
-      LITTLENUM_TYPE *temporary_binary_low = NULL;
-      LITTLENUM_TYPE *power_binary_low = NULL;
-      LITTLENUM_TYPE *digits_binary_low;
-      unsigned int precision;
-      unsigned int maximum_useful_digits;
-      unsigned int number_of_digits_to_use;
-      unsigned int more_than_enough_bits_for_digits;
-      unsigned int more_than_enough_littlenums_for_digits;
-      unsigned int size_of_digits_in_littlenums;
-      FLONUM_TYPE power_of_10_flonum;
-      FLONUM_TYPE digits_flonum;
-
-      precision = (address_of_generic_floating_point_number->high
-		   - address_of_generic_floating_point_number->low
-		   + 1);	/* Number of destination littlenums.  */
-
-      /* precision includes two littlenums worth of guard bits,
-	 so this gives us 10 decimal guard digits here.  */
-      maximum_useful_digits = (precision
-			       * LITTLENUM_NUMBER_OF_BITS
-			       * 1000000 / 3321928
-			       + 1);	/* round up.  */
-
-      if (number_of_digits_available > maximum_useful_digits)
+      if (!out_of_range)
 	{
-	  number_of_digits_to_use = maximum_useful_digits;
-	}
-      else
-	{
-	  number_of_digits_to_use = number_of_digits_available;
-	}
-
-      decimal_exponent += number_of_digits_before_decimal;
-      decimal_exponent -= number_of_digits_to_use;
-
-      more_than_enough_bits_for_digits
-	= (number_of_digits_to_use * 3321928 / 1000000 + 1);
-
-      more_than_enough_littlenums_for_digits
-	= (more_than_enough_bits_for_digits
-	   / LITTLENUM_NUMBER_OF_BITS)
-	+ 2;
-
-      /* Compute (digits) part. In "12.34E56" this is the "1234" part.
-	 Arithmetic is exact here. If no digits are supplied then this
-	 part is a 0 valued binary integer.  Allocate room to build up
-	 the binary number as littlenums.  We want this memory to
-	 disappear when we leave this function.  Assume no alignment
-	 problems => (room for n objects) == n * (room for 1
-	 object).  */
-
-      size_of_digits_in_littlenums = more_than_enough_littlenums_for_digits;
-
-      digits_binary_low = xcalloc (size_of_digits_in_littlenums,
-				   sizeof (LITTLENUM_TYPE));
-
-      /* Digits_binary_low[] is allocated and zeroed.  */
-
-      /*
-       * Parse the decimal digits as if * digits_low was in the units position.
-       * Emit a binary number into digits_binary_low[].
-       *
-       * Use a large-precision version of:
-       * (((1st-digit) * 10 + 2nd-digit) * 10 + 3rd-digit ...) * 10 + last-digit
-       */
-
-      for (p = first_digit, count = number_of_digits_to_use; count; p++, --count)
-	{
-	  c = *p;
-	  if (ISDIGIT (c))
+	  if (dec_exp >= 0)
 	    {
-	      /*
-	       * Multiply by 10. Assume can never overflow.
-	       * Add this digit to digits_binary_low[].
-	       */
-
-	      long carry;
-	      LITTLENUM_TYPE *littlenum_pointer;
-	      LITTLENUM_TYPE *littlenum_limit;
-
-	      littlenum_limit = digits_binary_low
-		+ more_than_enough_littlenums_for_digits
-		- 1;
-
-	      carry = c - '0';	/* char -> binary */
-
-	      for (littlenum_pointer = digits_binary_low;
-		   littlenum_pointer <= littlenum_limit;
-		   littlenum_pointer++)
-		{
-		  long work;
-
-		  work = carry + 10 * (long) (*littlenum_pointer);
-		  *littlenum_pointer = work & LITTLENUM_MASK;
-		  carry = work >> LITTLENUM_NUMBER_OF_BITS;
-		}
-
-	      if (carry != 0)
-		{
-		  /*
-		   * We have a GROSS internal error.
-		   * This should never happen.
-		   */
-		  as_fatal (_("failed sanity check"));
-		}
+	      if (dec_exp > MAX_DECIMAL_EXPONENT
+		  || number_of_digits_before_decimal
+		       > (unsigned long) (MAX_DECIMAL_EXPONENT - dec_exp))
+		out_of_range = true;
+	      else
+		magnitude = dec_exp + (long) number_of_digits_before_decimal;
 	    }
 	  else
 	    {
-	      ++count;		/* '.' doesn't alter digits used count.  */
+	      unsigned long neg_exp = -(unsigned long) dec_exp;
+	      if (number_of_digits_before_decimal >= neg_exp)
+		{
+		  unsigned long diff
+		    = number_of_digits_before_decimal - neg_exp;
+		  if (diff > MAX_DECIMAL_EXPONENT)
+		    out_of_range = true;
+		  else
+		    magnitude = (long) diff;
+		}
+	      else
+		{
+		  unsigned long diff
+		    = neg_exp - number_of_digits_before_decimal;
+		  if (diff > MAX_DECIMAL_EXPONENT)
+		    out_of_range = true;
+		  else
+		    magnitude = -(long) diff;
+		}
 	    }
 	}
 
-      /*
-       * Digits_binary_low[] properly encodes the value of the digits.
-       * Forget about any high-order littlenums that are 0.
-       */
-      while (digits_binary_low[size_of_digits_in_littlenums - 1] == 0
-	     && size_of_digits_in_littlenums >= 2)
-	size_of_digits_in_littlenums--;
-
-      digits_flonum.low = digits_binary_low;
-      digits_flonum.high = digits_binary_low + size_of_digits_in_littlenums - 1;
-      digits_flonum.leader = digits_flonum.high;
-      digits_flonum.exponent = 0;
-      /*
-       * The value of digits_flonum . sign should not be important.
-       * We have already decided the output's sign.
-       * We trust that the sign won't influence the other parts of the number!
-       * So we give it a value for these reasons:
-       * (1) courtesy to humans reading/debugging
-       *     these numbers so they don't get excited about strange values
-       * (2) in future there may be more meaning attached to sign,
-       *     and what was
-       *     harmless noise may become disruptive, ill-conditioned (or worse)
-       *     input.
-       */
-      digits_flonum.sign = '+';
-
-      {
-	/*
-	 * Compute the mantissa (& exponent) of the power of 10.
-	 * If successful, then multiply the power of 10 by the digits
-	 * giving return_binary_mantissa and return_binary_exponent.
-	 */
-
-	int decimal_exponent_is_negative;
-	/* This refers to the "-56" in "12.34E-56".  */
-	/* FALSE: decimal_exponent is positive (or 0) */
-	/* TRUE:  decimal_exponent is negative */
-	FLONUM_TYPE temporary_flonum;
-	unsigned int size_of_power_in_littlenums;
-	unsigned int size_of_power_in_chars;
-
-	size_of_power_in_littlenums = precision;
-	/* Precision has a built-in fudge factor so we get a few guard bits.  */
-
-	decimal_exponent_is_negative = (long) decimal_exponent < 0;
-	if (decimal_exponent_is_negative)
-	  {
-	    decimal_exponent = -decimal_exponent;
-	  }
-
-	/* From now on: the decimal exponent is > 0. Its sign is separate.  */
-
-	size_of_power_in_chars = (size_of_power_in_littlenums
-				  * sizeof (LITTLENUM_TYPE)) + 2;
-
-	power_binary_low = xmalloc (size_of_power_in_chars);
-	temporary_binary_low = xmalloc (size_of_power_in_chars);
-
-	memset (power_binary_low, '\0', size_of_power_in_chars);
-	*power_binary_low = 1;
-	power_of_10_flonum.exponent = 0;
-	power_of_10_flonum.low = power_binary_low;
-	power_of_10_flonum.leader = power_binary_low;
-	power_of_10_flonum.high = power_binary_low + size_of_power_in_littlenums - 1;
-	power_of_10_flonum.sign = '+';
-	temporary_flonum.low = temporary_binary_low;
-	temporary_flonum.high = temporary_binary_low + size_of_power_in_littlenums - 1;
-	/*
-	 * (power) == 1.
-	 * Space for temporary_flonum allocated.
-	 */
-
-	/*
-	 * ...
-	 *
-	 * WHILE	more bits
-	 * DO	find next bit (with place value)
-	 *	multiply into power mantissa
-	 * OD
-	 */
+      if (out_of_range)
 	{
-	  int place_number_limit;
-	  /* Any 10^(2^n) whose "n" exceeds this */
-	  /* value will fall off the end of */
-	  /* flonum_XXXX_powers_of_ten[].  */
-	  int place_number;
-	  const FLONUM_TYPE *multiplicand;	/* -> 10^(2^n) */
-
-	  place_number_limit = table_size_of_flonum_powers_of_ten;
-
-	  multiplicand = (decimal_exponent_is_negative
-			  ? flonum_negative_powers_of_ten
-			  : flonum_positive_powers_of_ten);
-
-	  for (place_number = 1;/* Place value of this bit of exponent.  */
-	       decimal_exponent;/* Quit when no more 1 bits in exponent.  */
-	       decimal_exponent >>= 1, place_number++)
-	    {
-	      if (decimal_exponent & 1)
-		{
-		  if (place_number > place_number_limit)
-		    {
-		      /* The decimal exponent has a magnitude so great
-			 that our tables can't help us fragment it.
-			 Although this routine is in error because it
-			 can't imagine a number that big, signal an
-			 error as if it is the user's fault for
-			 presenting such a big number.  */
-		      return_value = ERROR_EXPONENT_OVERFLOW;
-		      /* quit out of loop gracefully */
-		      decimal_exponent = 0;
-		    }
-		  else
-		    {
-#ifdef TRACE
-		      printf ("before multiply, place_number = %d., power_of_10_flonum:\n",
-			      place_number);
-
-		      flonum_print (&power_of_10_flonum);
-		      (void) putchar ('\n');
-#endif
-#ifdef TRACE
-		      printf ("multiplier:\n");
-		      flonum_print (multiplicand + place_number);
-		      (void) putchar ('\n');
-#endif
-		      flonum_multip (multiplicand + place_number,
-				     &power_of_10_flonum, &temporary_flonum);
-#ifdef TRACE
-		      printf ("after multiply:\n");
-		      flonum_print (&temporary_flonum);
-		      (void) putchar ('\n');
-#endif
-		      flonum_copy (&temporary_flonum, &power_of_10_flonum);
-#ifdef TRACE
-		      printf ("after copy:\n");
-		      flonum_print (&power_of_10_flonum);
-		      (void) putchar ('\n');
-#endif
-		    } /* If this bit of decimal_exponent was computable.*/
-		} /* If this bit of decimal_exponent was set.  */
-	    } /* For each bit of binary representation of exponent */
-#ifdef TRACE
-	  printf ("after computing power_of_10_flonum:\n");
-	  flonum_print (&power_of_10_flonum);
-	  (void) putchar ('\n');
-#endif
+	  address_of_generic_floating_point_number->exponent = 0;
+	  address_of_generic_floating_point_number->leader
+	    = -1 + address_of_generic_floating_point_number->low;
+	  address_of_generic_floating_point_number->sign = digits_sign_char;
+	  return ERROR_EXPONENT_OVERFLOW;
 	}
-      }
 
-      /*
-       * power_of_10_flonum is power of ten in binary (mantissa) , (exponent).
-       * It may be the number 1, in which case we don't NEED to multiply.
-       *
-       * Multiply (decimal digits) by power_of_10_flonum.
-       */
+      count = number_of_digits_available;
+      if (number_of_digits_available > MAX_DIGITS)
+	number_of_digits_available = MAX_DIGITS;
+      exponent = magnitude - (long) number_of_digits_available;
 
-      flonum_multip (&power_of_10_flonum, &digits_flonum, address_of_generic_floating_point_number);
-      /* Assert sign of the number we made is '+'.  */
+      /* For a negative exponent, start with as many limbs below the digits
+	 as the division takes away, and enough for PRECISION more.  */
+      scale = exponent < 0 ? -exponent : exponent;
+      shift = 0;
+      if (exponent < 0)
+	shift = LIMBS_FOR_DIGITS (scale) + precision / LITTLENUMS_PER_LIMB + 1;
+      number = xcalloc (shift + LIMBS_FOR_DIGITS (number_of_digits_available)
+			+ (exponent < 0 ? 0 : LIMBS_FOR_DIGITS (scale)) + 1,
+			sizeof (*number));
+
+      size = 0;
+      digits = 0;
+      n = 0;
+      for (p = first_digit; count != 0; p++)
+	if (ISDIGIT (*p))
+	  {
+	    count--;
+	    if (number_of_digits_available != 0)
+	      {
+		digits = digits * 10 + (*p - '0');
+		number_of_digits_available--;
+		if (++n == STEP_DIGITS)
+		  {
+		    size = multiply_add (number + shift, size, STEP, digits);
+		    digits = 0;
+		    n = 0;
+		  }
+	      }
+	    else if (*p != '0')
+	      inexact = true;
+	  }
+      size = shift + multiply_add (number + shift, size, power[n], digits);
+
+      /* Dividing in steps gives the same quotient as dividing once, and
+	 the number is exact if no step leaves a remainder.  */
+      for (; scale >= STEP_DIGITS; scale -= STEP_DIGITS)
+	if (exponent > 0)
+	  size = multiply_add (number, size, STEP, 0);
+	else
+	  {
+	    if (divide (number, size, STEP) != 0)
+	      inexact = true;
+	    if (number[size - 1] == 0)
+	      size--;
+	  }
+      if (exponent > 0)
+	size = multiply_add (number, size, power[scale], 0);
+      else if (divide (number, size, power[scale]) != 0)
+	inexact = true;
+
+      /* From here on SIZE and SHIFT count littlenums.  */
+#define LITTLENUM(I) \
+  ((LITTLENUM_TYPE) (number[(I) / LITTLENUMS_PER_LIMB] \
+		     >> ((I) % LITTLENUMS_PER_LIMB \
+			 * LITTLENUM_NUMBER_OF_BITS)))
+      size *= LITTLENUMS_PER_LIMB;
+      shift *= LITTLENUMS_PER_LIMB;
+      while (LITTLENUM (size - 1) == 0)
+	size--;
+
+      count = size < precision ? size : precision;
+      for (i = 0; i < count; i++)
+	low[i] = LITTLENUM (size - count + i);
+      address_of_generic_floating_point_number->leader = low + count - 1;
+      address_of_generic_floating_point_number->exponent
+	= (long) (size - count) - (long) shift;
       address_of_generic_floating_point_number->sign = digits_sign_char;
 
-      free (temporary_binary_low);
-      free (power_binary_low);
-      free (digits_binary_low);
+      /* Set the lowest bit if anything below it was cut off, to tell a
+	 number just above the middle of two others from the middle.  */
+      for (size -= count; size != 0 && !inexact; size--)
+	inexact = LITTLENUM (size - 1) != 0;
+      if (inexact)
+	*address_of_generic_floating_point_number->low |= 1;
+
+      free (number);
     }
   return return_value;
 }
-
-#ifdef TRACE
-static void
-flonum_print (const FLONUM_TYPE *f)
-{
-  LITTLENUM_TYPE *lp;
-  char littlenum_format[10];
-  sprintf (littlenum_format, " %%0%dx", sizeof (LITTLENUM_TYPE) * 2);
-#define print_littlenum(LP)	(printf (littlenum_format, LP))
-  printf ("flonum @%p %c e%ld", f, f->sign, f->exponent);
-  if (f->low < f->high)
-    for (lp = f->high; lp >= f->low; lp--)
-      print_littlenum (*lp);
-  else
-    for (lp = f->low; lp <= f->high; lp++)
-      print_littlenum (*lp);
-  printf ("\n");
-  fflush (stdout);
-}
-#endif
 
 /* end of atof_generic.c */
