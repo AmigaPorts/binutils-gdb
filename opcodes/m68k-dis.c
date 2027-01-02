@@ -227,6 +227,30 @@ dummy_print_address (bfd_vma vma ATTRIBUTE_UNUSED,
 {
 }
 
+static void
+dummy_memory_error (int status ATTRIBUTE_UNUSED,
+		    bfd_vma memaddr ATTRIBUTE_UNUSED,
+		    struct disassemble_info *info ATTRIBUTE_UNUSED)
+{
+}
+
+/* Fetch the second word of the instruction in BUFFER.  Return 0 if there is
+   none.  That isn't an error, as the first word may be data at the end of a
+   section.  */
+
+static int
+fetch_second_word (struct disassemble_info *info, bfd_byte *buffer)
+{
+  void (*save_memory_error) (int, bfd_vma, struct disassemble_info *)
+    = info->memory_error_func;
+  int ok;
+
+  info->memory_error_func = dummy_memory_error;
+  ok = FETCH_DATA (info, buffer + 4);
+  info->memory_error_func = save_memory_error;
+  return ok;
+}
+
 /* Fetch BITS bits from a position in the instruction specified by CODE.
    CODE is a "place to put an argument", or 'x' for a destination
    that is a general address (mode and register).
@@ -1633,6 +1657,7 @@ m68k_scan_mask (bfd_vma memaddr, disassemble_info *info,
   static int numopcodes[16];
   int val;
   int major_opcode;
+  int second_word = -1;
 
   struct private *priv = (struct private *) info->private_data;
   bfd_byte *buffer = priv->the_buffer;
@@ -1679,14 +1704,16 @@ m68k_scan_mask (bfd_vma memaddr, disassemble_info *info,
 
       if (((0xff & buffer[0] & (match >> 24)) == (0xff & (opcode >> 24)))
 	  && ((0xff & buffer[1] & (match >> 16)) == (0xff & (opcode >> 16)))
+	  && (opc->arch & arch_mask) != 0
 	  /* Only fetch the next two bytes if we need to.  */
 	  && (((0xffff & match) == 0)
 	      ||
-	      (FETCH_DATA (info, buffer + 4)
+	      ((second_word >= 0
+		? second_word
+		: (second_word = fetch_second_word (info, buffer)))
 	       && ((0xff & buffer[2] & (match >> 8)) == (0xff & (opcode >> 8)))
 	       && ((0xff & buffer[3] & match) == (0xff & opcode)))
-	      )
-	  && (opc->arch & arch_mask) != 0)
+	      ))
 	{
 	  /* Don't use for printout the variants of divul and divsl
 	     that have the same register number in two places.
