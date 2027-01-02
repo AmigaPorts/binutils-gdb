@@ -1,5 +1,6 @@
 #name: arch-cpu-1
 #objdump: -dp
+#notarget: m68k-*-amigaos
 
 
 .*:     file format elf32-m68k

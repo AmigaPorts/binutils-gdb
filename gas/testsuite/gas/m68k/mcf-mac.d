@@ -1,7 +1,6 @@
 #name: mcf-mac
 #objdump: -d --architecture=m68k:5407
 #as: -m5407
-#notarget: m68k-*-amigaos*
 
 .*:     file format .*
 
@@ -120,14 +119,14 @@ Disassembly of section .text:
      1a0:	a6da a0a9      	macw %a1l,%a2u,%a2@\+&,%a3
      1a4:	a49a a0a9      	macw %a1l,%a2u,%a2@\+&,%d2
      1a8:	aeda a0a9      	macw %a1l,%a2u,%a2@\+&,%sp
-     1ac:	a2ae a089 000a 	macw %a1l,%a2u,%fp@\(10\),%d1
-     1b2:	a6ee a089 000a 	macw %a1l,%a2u,%fp@\(10\),%a3
-     1b8:	a4ae a089 000a 	macw %a1l,%a2u,%fp@\(10\),%d2
-     1be:	aeee a089 000a 	macw %a1l,%a2u,%fp@\(10\),%sp
-     1c4:	a2ae a0a9 000a 	macw %a1l,%a2u,%fp@\(10\)&,%d1
-     1ca:	a6ee a0a9 000a 	macw %a1l,%a2u,%fp@\(10\)&,%a3
-     1d0:	a4ae a0a9 000a 	macw %a1l,%a2u,%fp@\(10\)&,%d2
-     1d6:	aeee a0a9 000a 	macw %a1l,%a2u,%fp@\(10\)&,%sp
+     1ac:	a2ae a089 000a 	macw %a1l,%a2u,%(fp|a6)@\(10\),%d1
+     1b2:	a6ee a089 000a 	macw %a1l,%a2u,%(fp|a6)@\(10\),%a3
+     1b8:	a4ae a089 000a 	macw %a1l,%a2u,%(fp|a6)@\(10\),%d2
+     1be:	aeee a089 000a 	macw %a1l,%a2u,%(fp|a6)@\(10\),%sp
+     1c4:	a2ae a0a9 000a 	macw %a1l,%a2u,%(fp|a6)@\(10\)&,%d1
+     1ca:	a6ee a0a9 000a 	macw %a1l,%a2u,%(fp|a6)@\(10\)&,%a3
+     1d0:	a4ae a0a9 000a 	macw %a1l,%a2u,%(fp|a6)@\(10\)&,%d2
+     1d6:	aeee a0a9 000a 	macw %a1l,%a2u,%(fp|a6)@\(10\)&,%sp
      1dc:	a2a1 a089      	macw %a1l,%a2u,%a1@-,%d1
      1e0:	a6e1 a089      	macw %a1l,%a2u,%a1@-,%a3
      1e4:	a4a1 a089      	macw %a1l,%a2u,%a1@-,%d2
@@ -152,14 +151,14 @@ Disassembly of section .text:
      230:	a6da a2a9      	macw %a1l,%a2u,<<,%a2@\+&,%a3
      234:	a49a a2a9      	macw %a1l,%a2u,<<,%a2@\+&,%d2
      238:	aeda a2a9      	macw %a1l,%a2u,<<,%a2@\+&,%sp
-     23c:	a2ae a289 000a 	macw %a1l,%a2u,<<,%fp@\(10\),%d1
-     242:	a6ee a289 000a 	macw %a1l,%a2u,<<,%fp@\(10\),%a3
-     248:	a4ae a289 000a 	macw %a1l,%a2u,<<,%fp@\(10\),%d2
-     24e:	aeee a289 000a 	macw %a1l,%a2u,<<,%fp@\(10\),%sp
-     254:	a2ae a2a9 000a 	macw %a1l,%a2u,<<,%fp@\(10\)&,%d1
-     25a:	a6ee a2a9 000a 	macw %a1l,%a2u,<<,%fp@\(10\)&,%a3
-     260:	a4ae a2a9 000a 	macw %a1l,%a2u,<<,%fp@\(10\)&,%d2
-     266:	aeee a2a9 000a 	macw %a1l,%a2u,<<,%fp@\(10\)&,%sp
+     23c:	a2ae a289 000a 	macw %a1l,%a2u,<<,%(fp|a6)@\(10\),%d1
+     242:	a6ee a289 000a 	macw %a1l,%a2u,<<,%(fp|a6)@\(10\),%a3
+     248:	a4ae a289 000a 	macw %a1l,%a2u,<<,%(fp|a6)@\(10\),%d2
+     24e:	aeee a289 000a 	macw %a1l,%a2u,<<,%(fp|a6)@\(10\),%sp
+     254:	a2ae a2a9 000a 	macw %a1l,%a2u,<<,%(fp|a6)@\(10\)&,%d1
+     25a:	a6ee a2a9 000a 	macw %a1l,%a2u,<<,%(fp|a6)@\(10\)&,%a3
+     260:	a4ae a2a9 000a 	macw %a1l,%a2u,<<,%(fp|a6)@\(10\)&,%d2
+     266:	aeee a2a9 000a 	macw %a1l,%a2u,<<,%(fp|a6)@\(10\)&,%sp
      26c:	a2a1 a289      	macw %a1l,%a2u,<<,%a1@-,%d1
      270:	a6e1 a289      	macw %a1l,%a2u,<<,%a1@-,%a3
      274:	a4a1 a289      	macw %a1l,%a2u,<<,%a1@-,%d2
@@ -184,14 +183,14 @@ Disassembly of section .text:
      2c0:	a6da a6a9      	macw %a1l,%a2u,>>,%a2@\+&,%a3
      2c4:	a49a a6a9      	macw %a1l,%a2u,>>,%a2@\+&,%d2
      2c8:	aeda a6a9      	macw %a1l,%a2u,>>,%a2@\+&,%sp
-     2cc:	a2ae a689 000a 	macw %a1l,%a2u,>>,%fp@\(10\),%d1
-     2d2:	a6ee a689 000a 	macw %a1l,%a2u,>>,%fp@\(10\),%a3
-     2d8:	a4ae a689 000a 	macw %a1l,%a2u,>>,%fp@\(10\),%d2
-     2de:	aeee a689 000a 	macw %a1l,%a2u,>>,%fp@\(10\),%sp
-     2e4:	a2ae a6a9 000a 	macw %a1l,%a2u,>>,%fp@\(10\)&,%d1
-     2ea:	a6ee a6a9 000a 	macw %a1l,%a2u,>>,%fp@\(10\)&,%a3
-     2f0:	a4ae a6a9 000a 	macw %a1l,%a2u,>>,%fp@\(10\)&,%d2
-     2f6:	aeee a6a9 000a 	macw %a1l,%a2u,>>,%fp@\(10\)&,%sp
+     2cc:	a2ae a689 000a 	macw %a1l,%a2u,>>,%(fp|a6)@\(10\),%d1
+     2d2:	a6ee a689 000a 	macw %a1l,%a2u,>>,%(fp|a6)@\(10\),%a3
+     2d8:	a4ae a689 000a 	macw %a1l,%a2u,>>,%(fp|a6)@\(10\),%d2
+     2de:	aeee a689 000a 	macw %a1l,%a2u,>>,%(fp|a6)@\(10\),%sp
+     2e4:	a2ae a6a9 000a 	macw %a1l,%a2u,>>,%(fp|a6)@\(10\)&,%d1
+     2ea:	a6ee a6a9 000a 	macw %a1l,%a2u,>>,%(fp|a6)@\(10\)&,%a3
+     2f0:	a4ae a6a9 000a 	macw %a1l,%a2u,>>,%(fp|a6)@\(10\)&,%d2
+     2f6:	aeee a6a9 000a 	macw %a1l,%a2u,>>,%(fp|a6)@\(10\)&,%sp
      2fc:	a2a1 a689      	macw %a1l,%a2u,>>,%a1@-,%d1
      300:	a6e1 a689      	macw %a1l,%a2u,>>,%a1@-,%a3
      304:	a4a1 a689      	macw %a1l,%a2u,>>,%a1@-,%d2
@@ -216,14 +215,14 @@ Disassembly of section .text:
      350:	a6da a2a9      	macw %a1l,%a2u,<<,%a2@\+&,%a3
      354:	a49a a2a9      	macw %a1l,%a2u,<<,%a2@\+&,%d2
      358:	aeda a2a9      	macw %a1l,%a2u,<<,%a2@\+&,%sp
-     35c:	a2ae a289 000a 	macw %a1l,%a2u,<<,%fp@\(10\),%d1
-     362:	a6ee a289 000a 	macw %a1l,%a2u,<<,%fp@\(10\),%a3
-     368:	a4ae a289 000a 	macw %a1l,%a2u,<<,%fp@\(10\),%d2
-     36e:	aeee a289 000a 	macw %a1l,%a2u,<<,%fp@\(10\),%sp
-     374:	a2ae a2a9 000a 	macw %a1l,%a2u,<<,%fp@\(10\)&,%d1
-     37a:	a6ee a2a9 000a 	macw %a1l,%a2u,<<,%fp@\(10\)&,%a3
-     380:	a4ae a2a9 000a 	macw %a1l,%a2u,<<,%fp@\(10\)&,%d2
-     386:	aeee a2a9 000a 	macw %a1l,%a2u,<<,%fp@\(10\)&,%sp
+     35c:	a2ae a289 000a 	macw %a1l,%a2u,<<,%(fp|a6)@\(10\),%d1
+     362:	a6ee a289 000a 	macw %a1l,%a2u,<<,%(fp|a6)@\(10\),%a3
+     368:	a4ae a289 000a 	macw %a1l,%a2u,<<,%(fp|a6)@\(10\),%d2
+     36e:	aeee a289 000a 	macw %a1l,%a2u,<<,%(fp|a6)@\(10\),%sp
+     374:	a2ae a2a9 000a 	macw %a1l,%a2u,<<,%(fp|a6)@\(10\)&,%d1
+     37a:	a6ee a2a9 000a 	macw %a1l,%a2u,<<,%(fp|a6)@\(10\)&,%a3
+     380:	a4ae a2a9 000a 	macw %a1l,%a2u,<<,%(fp|a6)@\(10\)&,%d2
+     386:	aeee a2a9 000a 	macw %a1l,%a2u,<<,%(fp|a6)@\(10\)&,%sp
      38c:	a2a1 a289      	macw %a1l,%a2u,<<,%a1@-,%d1
      390:	a6e1 a289      	macw %a1l,%a2u,<<,%a1@-,%a3
      394:	a4a1 a289      	macw %a1l,%a2u,<<,%a1@-,%d2
@@ -248,14 +247,14 @@ Disassembly of section .text:
      3e0:	a6da a6a9      	macw %a1l,%a2u,>>,%a2@\+&,%a3
      3e4:	a49a a6a9      	macw %a1l,%a2u,>>,%a2@\+&,%d2
      3e8:	aeda a6a9      	macw %a1l,%a2u,>>,%a2@\+&,%sp
-     3ec:	a2ae a689 000a 	macw %a1l,%a2u,>>,%fp@\(10\),%d1
-     3f2:	a6ee a689 000a 	macw %a1l,%a2u,>>,%fp@\(10\),%a3
-     3f8:	a4ae a689 000a 	macw %a1l,%a2u,>>,%fp@\(10\),%d2
-     3fe:	aeee a689 000a 	macw %a1l,%a2u,>>,%fp@\(10\),%sp
-     404:	a2ae a6a9 000a 	macw %a1l,%a2u,>>,%fp@\(10\)&,%d1
-     40a:	a6ee a6a9 000a 	macw %a1l,%a2u,>>,%fp@\(10\)&,%a3
-     410:	a4ae a6a9 000a 	macw %a1l,%a2u,>>,%fp@\(10\)&,%d2
-     416:	aeee a6a9 000a 	macw %a1l,%a2u,>>,%fp@\(10\)&,%sp
+     3ec:	a2ae a689 000a 	macw %a1l,%a2u,>>,%(fp|a6)@\(10\),%d1
+     3f2:	a6ee a689 000a 	macw %a1l,%a2u,>>,%(fp|a6)@\(10\),%a3
+     3f8:	a4ae a689 000a 	macw %a1l,%a2u,>>,%(fp|a6)@\(10\),%d2
+     3fe:	aeee a689 000a 	macw %a1l,%a2u,>>,%(fp|a6)@\(10\),%sp
+     404:	a2ae a6a9 000a 	macw %a1l,%a2u,>>,%(fp|a6)@\(10\)&,%d1
+     40a:	a6ee a6a9 000a 	macw %a1l,%a2u,>>,%(fp|a6)@\(10\)&,%a3
+     410:	a4ae a6a9 000a 	macw %a1l,%a2u,>>,%(fp|a6)@\(10\)&,%d2
+     416:	aeee a6a9 000a 	macw %a1l,%a2u,>>,%(fp|a6)@\(10\)&,%sp
      41c:	a2a1 a689      	macw %a1l,%a2u,>>,%a1@-,%d1
      420:	a6e1 a689      	macw %a1l,%a2u,>>,%a1@-,%a3
      424:	a4a1 a689      	macw %a1l,%a2u,>>,%a1@-,%d2
@@ -280,14 +279,14 @@ Disassembly of section .text:
      470:	a6da 3029      	macw %a1l,%d3l,%a2@\+&,%a3
      474:	a49a 3029      	macw %a1l,%d3l,%a2@\+&,%d2
      478:	aeda 3029      	macw %a1l,%d3l,%a2@\+&,%sp
-     47c:	a2ae 3009 000a 	macw %a1l,%d3l,%fp@\(10\),%d1
-     482:	a6ee 3009 000a 	macw %a1l,%d3l,%fp@\(10\),%a3
-     488:	a4ae 3009 000a 	macw %a1l,%d3l,%fp@\(10\),%d2
-     48e:	aeee 3009 000a 	macw %a1l,%d3l,%fp@\(10\),%sp
-     494:	a2ae 3029 000a 	macw %a1l,%d3l,%fp@\(10\)&,%d1
-     49a:	a6ee 3029 000a 	macw %a1l,%d3l,%fp@\(10\)&,%a3
-     4a0:	a4ae 3029 000a 	macw %a1l,%d3l,%fp@\(10\)&,%d2
-     4a6:	aeee 3029 000a 	macw %a1l,%d3l,%fp@\(10\)&,%sp
+     47c:	a2ae 3009 000a 	macw %a1l,%d3l,%(fp|a6)@\(10\),%d1
+     482:	a6ee 3009 000a 	macw %a1l,%d3l,%(fp|a6)@\(10\),%a3
+     488:	a4ae 3009 000a 	macw %a1l,%d3l,%(fp|a6)@\(10\),%d2
+     48e:	aeee 3009 000a 	macw %a1l,%d3l,%(fp|a6)@\(10\),%sp
+     494:	a2ae 3029 000a 	macw %a1l,%d3l,%(fp|a6)@\(10\)&,%d1
+     49a:	a6ee 3029 000a 	macw %a1l,%d3l,%(fp|a6)@\(10\)&,%a3
+     4a0:	a4ae 3029 000a 	macw %a1l,%d3l,%(fp|a6)@\(10\)&,%d2
+     4a6:	aeee 3029 000a 	macw %a1l,%d3l,%(fp|a6)@\(10\)&,%sp
      4ac:	a2a1 3009      	macw %a1l,%d3l,%a1@-,%d1
      4b0:	a6e1 3009      	macw %a1l,%d3l,%a1@-,%a3
      4b4:	a4a1 3009      	macw %a1l,%d3l,%a1@-,%d2
@@ -312,14 +311,14 @@ Disassembly of section .text:
      500:	a6da 3229      	macw %a1l,%d3l,<<,%a2@\+&,%a3
      504:	a49a 3229      	macw %a1l,%d3l,<<,%a2@\+&,%d2
      508:	aeda 3229      	macw %a1l,%d3l,<<,%a2@\+&,%sp
-     50c:	a2ae 3209 000a 	macw %a1l,%d3l,<<,%fp@\(10\),%d1
-     512:	a6ee 3209 000a 	macw %a1l,%d3l,<<,%fp@\(10\),%a3
-     518:	a4ae 3209 000a 	macw %a1l,%d3l,<<,%fp@\(10\),%d2
-     51e:	aeee 3209 000a 	macw %a1l,%d3l,<<,%fp@\(10\),%sp
-     524:	a2ae 3229 000a 	macw %a1l,%d3l,<<,%fp@\(10\)&,%d1
-     52a:	a6ee 3229 000a 	macw %a1l,%d3l,<<,%fp@\(10\)&,%a3
-     530:	a4ae 3229 000a 	macw %a1l,%d3l,<<,%fp@\(10\)&,%d2
-     536:	aeee 3229 000a 	macw %a1l,%d3l,<<,%fp@\(10\)&,%sp
+     50c:	a2ae 3209 000a 	macw %a1l,%d3l,<<,%(fp|a6)@\(10\),%d1
+     512:	a6ee 3209 000a 	macw %a1l,%d3l,<<,%(fp|a6)@\(10\),%a3
+     518:	a4ae 3209 000a 	macw %a1l,%d3l,<<,%(fp|a6)@\(10\),%d2
+     51e:	aeee 3209 000a 	macw %a1l,%d3l,<<,%(fp|a6)@\(10\),%sp
+     524:	a2ae 3229 000a 	macw %a1l,%d3l,<<,%(fp|a6)@\(10\)&,%d1
+     52a:	a6ee 3229 000a 	macw %a1l,%d3l,<<,%(fp|a6)@\(10\)&,%a3
+     530:	a4ae 3229 000a 	macw %a1l,%d3l,<<,%(fp|a6)@\(10\)&,%d2
+     536:	aeee 3229 000a 	macw %a1l,%d3l,<<,%(fp|a6)@\(10\)&,%sp
      53c:	a2a1 3209      	macw %a1l,%d3l,<<,%a1@-,%d1
      540:	a6e1 3209      	macw %a1l,%d3l,<<,%a1@-,%a3
      544:	a4a1 3209      	macw %a1l,%d3l,<<,%a1@-,%d2
@@ -344,14 +343,14 @@ Disassembly of section .text:
      590:	a6da 3629      	macw %a1l,%d3l,>>,%a2@\+&,%a3
      594:	a49a 3629      	macw %a1l,%d3l,>>,%a2@\+&,%d2
      598:	aeda 3629      	macw %a1l,%d3l,>>,%a2@\+&,%sp
-     59c:	a2ae 3609 000a 	macw %a1l,%d3l,>>,%fp@\(10\),%d1
-     5a2:	a6ee 3609 000a 	macw %a1l,%d3l,>>,%fp@\(10\),%a3
-     5a8:	a4ae 3609 000a 	macw %a1l,%d3l,>>,%fp@\(10\),%d2
-     5ae:	aeee 3609 000a 	macw %a1l,%d3l,>>,%fp@\(10\),%sp
-     5b4:	a2ae 3629 000a 	macw %a1l,%d3l,>>,%fp@\(10\)&,%d1
-     5ba:	a6ee 3629 000a 	macw %a1l,%d3l,>>,%fp@\(10\)&,%a3
-     5c0:	a4ae 3629 000a 	macw %a1l,%d3l,>>,%fp@\(10\)&,%d2
-     5c6:	aeee 3629 000a 	macw %a1l,%d3l,>>,%fp@\(10\)&,%sp
+     59c:	a2ae 3609 000a 	macw %a1l,%d3l,>>,%(fp|a6)@\(10\),%d1
+     5a2:	a6ee 3609 000a 	macw %a1l,%d3l,>>,%(fp|a6)@\(10\),%a3
+     5a8:	a4ae 3609 000a 	macw %a1l,%d3l,>>,%(fp|a6)@\(10\),%d2
+     5ae:	aeee 3609 000a 	macw %a1l,%d3l,>>,%(fp|a6)@\(10\),%sp
+     5b4:	a2ae 3629 000a 	macw %a1l,%d3l,>>,%(fp|a6)@\(10\)&,%d1
+     5ba:	a6ee 3629 000a 	macw %a1l,%d3l,>>,%(fp|a6)@\(10\)&,%a3
+     5c0:	a4ae 3629 000a 	macw %a1l,%d3l,>>,%(fp|a6)@\(10\)&,%d2
+     5c6:	aeee 3629 000a 	macw %a1l,%d3l,>>,%(fp|a6)@\(10\)&,%sp
      5cc:	a2a1 3609      	macw %a1l,%d3l,>>,%a1@-,%d1
      5d0:	a6e1 3609      	macw %a1l,%d3l,>>,%a1@-,%a3
      5d4:	a4a1 3609      	macw %a1l,%d3l,>>,%a1@-,%d2
@@ -376,14 +375,14 @@ Disassembly of section .text:
      620:	a6da 3229      	macw %a1l,%d3l,<<,%a2@\+&,%a3
      624:	a49a 3229      	macw %a1l,%d3l,<<,%a2@\+&,%d2
      628:	aeda 3229      	macw %a1l,%d3l,<<,%a2@\+&,%sp
-     62c:	a2ae 3209 000a 	macw %a1l,%d3l,<<,%fp@\(10\),%d1
-     632:	a6ee 3209 000a 	macw %a1l,%d3l,<<,%fp@\(10\),%a3
-     638:	a4ae 3209 000a 	macw %a1l,%d3l,<<,%fp@\(10\),%d2
-     63e:	aeee 3209 000a 	macw %a1l,%d3l,<<,%fp@\(10\),%sp
-     644:	a2ae 3229 000a 	macw %a1l,%d3l,<<,%fp@\(10\)&,%d1
-     64a:	a6ee 3229 000a 	macw %a1l,%d3l,<<,%fp@\(10\)&,%a3
-     650:	a4ae 3229 000a 	macw %a1l,%d3l,<<,%fp@\(10\)&,%d2
-     656:	aeee 3229 000a 	macw %a1l,%d3l,<<,%fp@\(10\)&,%sp
+     62c:	a2ae 3209 000a 	macw %a1l,%d3l,<<,%(fp|a6)@\(10\),%d1
+     632:	a6ee 3209 000a 	macw %a1l,%d3l,<<,%(fp|a6)@\(10\),%a3
+     638:	a4ae 3209 000a 	macw %a1l,%d3l,<<,%(fp|a6)@\(10\),%d2
+     63e:	aeee 3209 000a 	macw %a1l,%d3l,<<,%(fp|a6)@\(10\),%sp
+     644:	a2ae 3229 000a 	macw %a1l,%d3l,<<,%(fp|a6)@\(10\)&,%d1
+     64a:	a6ee 3229 000a 	macw %a1l,%d3l,<<,%(fp|a6)@\(10\)&,%a3
+     650:	a4ae 3229 000a 	macw %a1l,%d3l,<<,%(fp|a6)@\(10\)&,%d2
+     656:	aeee 3229 000a 	macw %a1l,%d3l,<<,%(fp|a6)@\(10\)&,%sp
      65c:	a2a1 3209      	macw %a1l,%d3l,<<,%a1@-,%d1
      660:	a6e1 3209      	macw %a1l,%d3l,<<,%a1@-,%a3
      664:	a4a1 3209      	macw %a1l,%d3l,<<,%a1@-,%d2
@@ -408,14 +407,14 @@ Disassembly of section .text:
      6b0:	a6da 3629      	macw %a1l,%d3l,>>,%a2@\+&,%a3
      6b4:	a49a 3629      	macw %a1l,%d3l,>>,%a2@\+&,%d2
      6b8:	aeda 3629      	macw %a1l,%d3l,>>,%a2@\+&,%sp
-     6bc:	a2ae 3609 000a 	macw %a1l,%d3l,>>,%fp@\(10\),%d1
-     6c2:	a6ee 3609 000a 	macw %a1l,%d3l,>>,%fp@\(10\),%a3
-     6c8:	a4ae 3609 000a 	macw %a1l,%d3l,>>,%fp@\(10\),%d2
-     6ce:	aeee 3609 000a 	macw %a1l,%d3l,>>,%fp@\(10\),%sp
-     6d4:	a2ae 3629 000a 	macw %a1l,%d3l,>>,%fp@\(10\)&,%d1
-     6da:	a6ee 3629 000a 	macw %a1l,%d3l,>>,%fp@\(10\)&,%a3
-     6e0:	a4ae 3629 000a 	macw %a1l,%d3l,>>,%fp@\(10\)&,%d2
-     6e6:	aeee 3629 000a 	macw %a1l,%d3l,>>,%fp@\(10\)&,%sp
+     6bc:	a2ae 3609 000a 	macw %a1l,%d3l,>>,%(fp|a6)@\(10\),%d1
+     6c2:	a6ee 3609 000a 	macw %a1l,%d3l,>>,%(fp|a6)@\(10\),%a3
+     6c8:	a4ae 3609 000a 	macw %a1l,%d3l,>>,%(fp|a6)@\(10\),%d2
+     6ce:	aeee 3609 000a 	macw %a1l,%d3l,>>,%(fp|a6)@\(10\),%sp
+     6d4:	a2ae 3629 000a 	macw %a1l,%d3l,>>,%(fp|a6)@\(10\)&,%d1
+     6da:	a6ee 3629 000a 	macw %a1l,%d3l,>>,%(fp|a6)@\(10\)&,%a3
+     6e0:	a4ae 3629 000a 	macw %a1l,%d3l,>>,%(fp|a6)@\(10\)&,%d2
+     6e6:	aeee 3629 000a 	macw %a1l,%d3l,>>,%(fp|a6)@\(10\)&,%sp
      6ec:	a2a1 3609      	macw %a1l,%d3l,>>,%a1@-,%d1
      6f0:	a6e1 3609      	macw %a1l,%d3l,>>,%a1@-,%a3
      6f4:	a4a1 3609      	macw %a1l,%d3l,>>,%a1@-,%d2
@@ -440,14 +439,14 @@ Disassembly of section .text:
      740:	a6da f0a9      	macw %a1l,%a7u,%a2@\+&,%a3
      744:	a49a f0a9      	macw %a1l,%a7u,%a2@\+&,%d2
      748:	aeda f0a9      	macw %a1l,%a7u,%a2@\+&,%sp
-     74c:	a2ae f089 000a 	macw %a1l,%a7u,%fp@\(10\),%d1
-     752:	a6ee f089 000a 	macw %a1l,%a7u,%fp@\(10\),%a3
-     758:	a4ae f089 000a 	macw %a1l,%a7u,%fp@\(10\),%d2
-     75e:	aeee f089 000a 	macw %a1l,%a7u,%fp@\(10\),%sp
-     764:	a2ae f0a9 000a 	macw %a1l,%a7u,%fp@\(10\)&,%d1
-     76a:	a6ee f0a9 000a 	macw %a1l,%a7u,%fp@\(10\)&,%a3
-     770:	a4ae f0a9 000a 	macw %a1l,%a7u,%fp@\(10\)&,%d2
-     776:	aeee f0a9 000a 	macw %a1l,%a7u,%fp@\(10\)&,%sp
+     74c:	a2ae f089 000a 	macw %a1l,%a7u,%(fp|a6)@\(10\),%d1
+     752:	a6ee f089 000a 	macw %a1l,%a7u,%(fp|a6)@\(10\),%a3
+     758:	a4ae f089 000a 	macw %a1l,%a7u,%(fp|a6)@\(10\),%d2
+     75e:	aeee f089 000a 	macw %a1l,%a7u,%(fp|a6)@\(10\),%sp
+     764:	a2ae f0a9 000a 	macw %a1l,%a7u,%(fp|a6)@\(10\)&,%d1
+     76a:	a6ee f0a9 000a 	macw %a1l,%a7u,%(fp|a6)@\(10\)&,%a3
+     770:	a4ae f0a9 000a 	macw %a1l,%a7u,%(fp|a6)@\(10\)&,%d2
+     776:	aeee f0a9 000a 	macw %a1l,%a7u,%(fp|a6)@\(10\)&,%sp
      77c:	a2a1 f089      	macw %a1l,%a7u,%a1@-,%d1
      780:	a6e1 f089      	macw %a1l,%a7u,%a1@-,%a3
      784:	a4a1 f089      	macw %a1l,%a7u,%a1@-,%d2
@@ -472,14 +471,14 @@ Disassembly of section .text:
      7d0:	a6da f2a9      	macw %a1l,%a7u,<<,%a2@\+&,%a3
      7d4:	a49a f2a9      	macw %a1l,%a7u,<<,%a2@\+&,%d2
      7d8:	aeda f2a9      	macw %a1l,%a7u,<<,%a2@\+&,%sp
-     7dc:	a2ae f289 000a 	macw %a1l,%a7u,<<,%fp@\(10\),%d1
-     7e2:	a6ee f289 000a 	macw %a1l,%a7u,<<,%fp@\(10\),%a3
-     7e8:	a4ae f289 000a 	macw %a1l,%a7u,<<,%fp@\(10\),%d2
-     7ee:	aeee f289 000a 	macw %a1l,%a7u,<<,%fp@\(10\),%sp
-     7f4:	a2ae f2a9 000a 	macw %a1l,%a7u,<<,%fp@\(10\)&,%d1
-     7fa:	a6ee f2a9 000a 	macw %a1l,%a7u,<<,%fp@\(10\)&,%a3
-     800:	a4ae f2a9 000a 	macw %a1l,%a7u,<<,%fp@\(10\)&,%d2
-     806:	aeee f2a9 000a 	macw %a1l,%a7u,<<,%fp@\(10\)&,%sp
+     7dc:	a2ae f289 000a 	macw %a1l,%a7u,<<,%(fp|a6)@\(10\),%d1
+     7e2:	a6ee f289 000a 	macw %a1l,%a7u,<<,%(fp|a6)@\(10\),%a3
+     7e8:	a4ae f289 000a 	macw %a1l,%a7u,<<,%(fp|a6)@\(10\),%d2
+     7ee:	aeee f289 000a 	macw %a1l,%a7u,<<,%(fp|a6)@\(10\),%sp
+     7f4:	a2ae f2a9 000a 	macw %a1l,%a7u,<<,%(fp|a6)@\(10\)&,%d1
+     7fa:	a6ee f2a9 000a 	macw %a1l,%a7u,<<,%(fp|a6)@\(10\)&,%a3
+     800:	a4ae f2a9 000a 	macw %a1l,%a7u,<<,%(fp|a6)@\(10\)&,%d2
+     806:	aeee f2a9 000a 	macw %a1l,%a7u,<<,%(fp|a6)@\(10\)&,%sp
      80c:	a2a1 f289      	macw %a1l,%a7u,<<,%a1@-,%d1
      810:	a6e1 f289      	macw %a1l,%a7u,<<,%a1@-,%a3
      814:	a4a1 f289      	macw %a1l,%a7u,<<,%a1@-,%d2
@@ -504,14 +503,14 @@ Disassembly of section .text:
      860:	a6da f6a9      	macw %a1l,%a7u,>>,%a2@\+&,%a3
      864:	a49a f6a9      	macw %a1l,%a7u,>>,%a2@\+&,%d2
      868:	aeda f6a9      	macw %a1l,%a7u,>>,%a2@\+&,%sp
-     86c:	a2ae f689 000a 	macw %a1l,%a7u,>>,%fp@\(10\),%d1
-     872:	a6ee f689 000a 	macw %a1l,%a7u,>>,%fp@\(10\),%a3
-     878:	a4ae f689 000a 	macw %a1l,%a7u,>>,%fp@\(10\),%d2
-     87e:	aeee f689 000a 	macw %a1l,%a7u,>>,%fp@\(10\),%sp
-     884:	a2ae f6a9 000a 	macw %a1l,%a7u,>>,%fp@\(10\)&,%d1
-     88a:	a6ee f6a9 000a 	macw %a1l,%a7u,>>,%fp@\(10\)&,%a3
-     890:	a4ae f6a9 000a 	macw %a1l,%a7u,>>,%fp@\(10\)&,%d2
-     896:	aeee f6a9 000a 	macw %a1l,%a7u,>>,%fp@\(10\)&,%sp
+     86c:	a2ae f689 000a 	macw %a1l,%a7u,>>,%(fp|a6)@\(10\),%d1
+     872:	a6ee f689 000a 	macw %a1l,%a7u,>>,%(fp|a6)@\(10\),%a3
+     878:	a4ae f689 000a 	macw %a1l,%a7u,>>,%(fp|a6)@\(10\),%d2
+     87e:	aeee f689 000a 	macw %a1l,%a7u,>>,%(fp|a6)@\(10\),%sp
+     884:	a2ae f6a9 000a 	macw %a1l,%a7u,>>,%(fp|a6)@\(10\)&,%d1
+     88a:	a6ee f6a9 000a 	macw %a1l,%a7u,>>,%(fp|a6)@\(10\)&,%a3
+     890:	a4ae f6a9 000a 	macw %a1l,%a7u,>>,%(fp|a6)@\(10\)&,%d2
+     896:	aeee f6a9 000a 	macw %a1l,%a7u,>>,%(fp|a6)@\(10\)&,%sp
      89c:	a2a1 f689      	macw %a1l,%a7u,>>,%a1@-,%d1
      8a0:	a6e1 f689      	macw %a1l,%a7u,>>,%a1@-,%a3
      8a4:	a4a1 f689      	macw %a1l,%a7u,>>,%a1@-,%d2
@@ -536,14 +535,14 @@ Disassembly of section .text:
      8f0:	a6da f2a9      	macw %a1l,%a7u,<<,%a2@\+&,%a3
      8f4:	a49a f2a9      	macw %a1l,%a7u,<<,%a2@\+&,%d2
      8f8:	aeda f2a9      	macw %a1l,%a7u,<<,%a2@\+&,%sp
-     8fc:	a2ae f289 000a 	macw %a1l,%a7u,<<,%fp@\(10\),%d1
-     902:	a6ee f289 000a 	macw %a1l,%a7u,<<,%fp@\(10\),%a3
-     908:	a4ae f289 000a 	macw %a1l,%a7u,<<,%fp@\(10\),%d2
-     90e:	aeee f289 000a 	macw %a1l,%a7u,<<,%fp@\(10\),%sp
-     914:	a2ae f2a9 000a 	macw %a1l,%a7u,<<,%fp@\(10\)&,%d1
-     91a:	a6ee f2a9 000a 	macw %a1l,%a7u,<<,%fp@\(10\)&,%a3
-     920:	a4ae f2a9 000a 	macw %a1l,%a7u,<<,%fp@\(10\)&,%d2
-     926:	aeee f2a9 000a 	macw %a1l,%a7u,<<,%fp@\(10\)&,%sp
+     8fc:	a2ae f289 000a 	macw %a1l,%a7u,<<,%(fp|a6)@\(10\),%d1
+     902:	a6ee f289 000a 	macw %a1l,%a7u,<<,%(fp|a6)@\(10\),%a3
+     908:	a4ae f289 000a 	macw %a1l,%a7u,<<,%(fp|a6)@\(10\),%d2
+     90e:	aeee f289 000a 	macw %a1l,%a7u,<<,%(fp|a6)@\(10\),%sp
+     914:	a2ae f2a9 000a 	macw %a1l,%a7u,<<,%(fp|a6)@\(10\)&,%d1
+     91a:	a6ee f2a9 000a 	macw %a1l,%a7u,<<,%(fp|a6)@\(10\)&,%a3
+     920:	a4ae f2a9 000a 	macw %a1l,%a7u,<<,%(fp|a6)@\(10\)&,%d2
+     926:	aeee f2a9 000a 	macw %a1l,%a7u,<<,%(fp|a6)@\(10\)&,%sp
      92c:	a2a1 f289      	macw %a1l,%a7u,<<,%a1@-,%d1
      930:	a6e1 f289      	macw %a1l,%a7u,<<,%a1@-,%a3
      934:	a4a1 f289      	macw %a1l,%a7u,<<,%a1@-,%d2
@@ -568,14 +567,14 @@ Disassembly of section .text:
      980:	a6da f6a9      	macw %a1l,%a7u,>>,%a2@\+&,%a3
      984:	a49a f6a9      	macw %a1l,%a7u,>>,%a2@\+&,%d2
      988:	aeda f6a9      	macw %a1l,%a7u,>>,%a2@\+&,%sp
-     98c:	a2ae f689 000a 	macw %a1l,%a7u,>>,%fp@\(10\),%d1
-     992:	a6ee f689 000a 	macw %a1l,%a7u,>>,%fp@\(10\),%a3
-     998:	a4ae f689 000a 	macw %a1l,%a7u,>>,%fp@\(10\),%d2
-     99e:	aeee f689 000a 	macw %a1l,%a7u,>>,%fp@\(10\),%sp
-     9a4:	a2ae f6a9 000a 	macw %a1l,%a7u,>>,%fp@\(10\)&,%d1
-     9aa:	a6ee f6a9 000a 	macw %a1l,%a7u,>>,%fp@\(10\)&,%a3
-     9b0:	a4ae f6a9 000a 	macw %a1l,%a7u,>>,%fp@\(10\)&,%d2
-     9b6:	aeee f6a9 000a 	macw %a1l,%a7u,>>,%fp@\(10\)&,%sp
+     98c:	a2ae f689 000a 	macw %a1l,%a7u,>>,%(fp|a6)@\(10\),%d1
+     992:	a6ee f689 000a 	macw %a1l,%a7u,>>,%(fp|a6)@\(10\),%a3
+     998:	a4ae f689 000a 	macw %a1l,%a7u,>>,%(fp|a6)@\(10\),%d2
+     99e:	aeee f689 000a 	macw %a1l,%a7u,>>,%(fp|a6)@\(10\),%sp
+     9a4:	a2ae f6a9 000a 	macw %a1l,%a7u,>>,%(fp|a6)@\(10\)&,%d1
+     9aa:	a6ee f6a9 000a 	macw %a1l,%a7u,>>,%(fp|a6)@\(10\)&,%a3
+     9b0:	a4ae f6a9 000a 	macw %a1l,%a7u,>>,%(fp|a6)@\(10\)&,%d2
+     9b6:	aeee f6a9 000a 	macw %a1l,%a7u,>>,%(fp|a6)@\(10\)&,%sp
      9bc:	a2a1 f689      	macw %a1l,%a7u,>>,%a1@-,%d1
      9c0:	a6e1 f689      	macw %a1l,%a7u,>>,%a1@-,%a3
      9c4:	a4a1 f689      	macw %a1l,%a7u,>>,%a1@-,%d2
@@ -600,14 +599,14 @@ Disassembly of section .text:
      a10:	a6da 1029      	macw %a1l,%d1l,%a2@\+&,%a3
      a14:	a49a 1029      	macw %a1l,%d1l,%a2@\+&,%d2
      a18:	aeda 1029      	macw %a1l,%d1l,%a2@\+&,%sp
-     a1c:	a2ae 1009 000a 	macw %a1l,%d1l,%fp@\(10\),%d1
-     a22:	a6ee 1009 000a 	macw %a1l,%d1l,%fp@\(10\),%a3
-     a28:	a4ae 1009 000a 	macw %a1l,%d1l,%fp@\(10\),%d2
-     a2e:	aeee 1009 000a 	macw %a1l,%d1l,%fp@\(10\),%sp
-     a34:	a2ae 1029 000a 	macw %a1l,%d1l,%fp@\(10\)&,%d1
-     a3a:	a6ee 1029 000a 	macw %a1l,%d1l,%fp@\(10\)&,%a3
-     a40:	a4ae 1029 000a 	macw %a1l,%d1l,%fp@\(10\)&,%d2
-     a46:	aeee 1029 000a 	macw %a1l,%d1l,%fp@\(10\)&,%sp
+     a1c:	a2ae 1009 000a 	macw %a1l,%d1l,%(fp|a6)@\(10\),%d1
+     a22:	a6ee 1009 000a 	macw %a1l,%d1l,%(fp|a6)@\(10\),%a3
+     a28:	a4ae 1009 000a 	macw %a1l,%d1l,%(fp|a6)@\(10\),%d2
+     a2e:	aeee 1009 000a 	macw %a1l,%d1l,%(fp|a6)@\(10\),%sp
+     a34:	a2ae 1029 000a 	macw %a1l,%d1l,%(fp|a6)@\(10\)&,%d1
+     a3a:	a6ee 1029 000a 	macw %a1l,%d1l,%(fp|a6)@\(10\)&,%a3
+     a40:	a4ae 1029 000a 	macw %a1l,%d1l,%(fp|a6)@\(10\)&,%d2
+     a46:	aeee 1029 000a 	macw %a1l,%d1l,%(fp|a6)@\(10\)&,%sp
      a4c:	a2a1 1009      	macw %a1l,%d1l,%a1@-,%d1
      a50:	a6e1 1009      	macw %a1l,%d1l,%a1@-,%a3
      a54:	a4a1 1009      	macw %a1l,%d1l,%a1@-,%d2
@@ -632,14 +631,14 @@ Disassembly of section .text:
      aa0:	a6da 1229      	macw %a1l,%d1l,<<,%a2@\+&,%a3
      aa4:	a49a 1229      	macw %a1l,%d1l,<<,%a2@\+&,%d2
      aa8:	aeda 1229      	macw %a1l,%d1l,<<,%a2@\+&,%sp
-     aac:	a2ae 1209 000a 	macw %a1l,%d1l,<<,%fp@\(10\),%d1
-     ab2:	a6ee 1209 000a 	macw %a1l,%d1l,<<,%fp@\(10\),%a3
-     ab8:	a4ae 1209 000a 	macw %a1l,%d1l,<<,%fp@\(10\),%d2
-     abe:	aeee 1209 000a 	macw %a1l,%d1l,<<,%fp@\(10\),%sp
-     ac4:	a2ae 1229 000a 	macw %a1l,%d1l,<<,%fp@\(10\)&,%d1
-     aca:	a6ee 1229 000a 	macw %a1l,%d1l,<<,%fp@\(10\)&,%a3
-     ad0:	a4ae 1229 000a 	macw %a1l,%d1l,<<,%fp@\(10\)&,%d2
-     ad6:	aeee 1229 000a 	macw %a1l,%d1l,<<,%fp@\(10\)&,%sp
+     aac:	a2ae 1209 000a 	macw %a1l,%d1l,<<,%(fp|a6)@\(10\),%d1
+     ab2:	a6ee 1209 000a 	macw %a1l,%d1l,<<,%(fp|a6)@\(10\),%a3
+     ab8:	a4ae 1209 000a 	macw %a1l,%d1l,<<,%(fp|a6)@\(10\),%d2
+     abe:	aeee 1209 000a 	macw %a1l,%d1l,<<,%(fp|a6)@\(10\),%sp
+     ac4:	a2ae 1229 000a 	macw %a1l,%d1l,<<,%(fp|a6)@\(10\)&,%d1
+     aca:	a6ee 1229 000a 	macw %a1l,%d1l,<<,%(fp|a6)@\(10\)&,%a3
+     ad0:	a4ae 1229 000a 	macw %a1l,%d1l,<<,%(fp|a6)@\(10\)&,%d2
+     ad6:	aeee 1229 000a 	macw %a1l,%d1l,<<,%(fp|a6)@\(10\)&,%sp
      adc:	a2a1 1209      	macw %a1l,%d1l,<<,%a1@-,%d1
      ae0:	a6e1 1209      	macw %a1l,%d1l,<<,%a1@-,%a3
      ae4:	a4a1 1209      	macw %a1l,%d1l,<<,%a1@-,%d2
@@ -664,14 +663,14 @@ Disassembly of section .text:
      b30:	a6da 1629      	macw %a1l,%d1l,>>,%a2@\+&,%a3
      b34:	a49a 1629      	macw %a1l,%d1l,>>,%a2@\+&,%d2
      b38:	aeda 1629      	macw %a1l,%d1l,>>,%a2@\+&,%sp
-     b3c:	a2ae 1609 000a 	macw %a1l,%d1l,>>,%fp@\(10\),%d1
-     b42:	a6ee 1609 000a 	macw %a1l,%d1l,>>,%fp@\(10\),%a3
-     b48:	a4ae 1609 000a 	macw %a1l,%d1l,>>,%fp@\(10\),%d2
-     b4e:	aeee 1609 000a 	macw %a1l,%d1l,>>,%fp@\(10\),%sp
-     b54:	a2ae 1629 000a 	macw %a1l,%d1l,>>,%fp@\(10\)&,%d1
-     b5a:	a6ee 1629 000a 	macw %a1l,%d1l,>>,%fp@\(10\)&,%a3
-     b60:	a4ae 1629 000a 	macw %a1l,%d1l,>>,%fp@\(10\)&,%d2
-     b66:	aeee 1629 000a 	macw %a1l,%d1l,>>,%fp@\(10\)&,%sp
+     b3c:	a2ae 1609 000a 	macw %a1l,%d1l,>>,%(fp|a6)@\(10\),%d1
+     b42:	a6ee 1609 000a 	macw %a1l,%d1l,>>,%(fp|a6)@\(10\),%a3
+     b48:	a4ae 1609 000a 	macw %a1l,%d1l,>>,%(fp|a6)@\(10\),%d2
+     b4e:	aeee 1609 000a 	macw %a1l,%d1l,>>,%(fp|a6)@\(10\),%sp
+     b54:	a2ae 1629 000a 	macw %a1l,%d1l,>>,%(fp|a6)@\(10\)&,%d1
+     b5a:	a6ee 1629 000a 	macw %a1l,%d1l,>>,%(fp|a6)@\(10\)&,%a3
+     b60:	a4ae 1629 000a 	macw %a1l,%d1l,>>,%(fp|a6)@\(10\)&,%d2
+     b66:	aeee 1629 000a 	macw %a1l,%d1l,>>,%(fp|a6)@\(10\)&,%sp
      b6c:	a2a1 1609      	macw %a1l,%d1l,>>,%a1@-,%d1
      b70:	a6e1 1609      	macw %a1l,%d1l,>>,%a1@-,%a3
      b74:	a4a1 1609      	macw %a1l,%d1l,>>,%a1@-,%d2
@@ -696,14 +695,14 @@ Disassembly of section .text:
      bc0:	a6da 1229      	macw %a1l,%d1l,<<,%a2@\+&,%a3
      bc4:	a49a 1229      	macw %a1l,%d1l,<<,%a2@\+&,%d2
      bc8:	aeda 1229      	macw %a1l,%d1l,<<,%a2@\+&,%sp
-     bcc:	a2ae 1209 000a 	macw %a1l,%d1l,<<,%fp@\(10\),%d1
-     bd2:	a6ee 1209 000a 	macw %a1l,%d1l,<<,%fp@\(10\),%a3
-     bd8:	a4ae 1209 000a 	macw %a1l,%d1l,<<,%fp@\(10\),%d2
-     bde:	aeee 1209 000a 	macw %a1l,%d1l,<<,%fp@\(10\),%sp
-     be4:	a2ae 1229 000a 	macw %a1l,%d1l,<<,%fp@\(10\)&,%d1
-     bea:	a6ee 1229 000a 	macw %a1l,%d1l,<<,%fp@\(10\)&,%a3
-     bf0:	a4ae 1229 000a 	macw %a1l,%d1l,<<,%fp@\(10\)&,%d2
-     bf6:	aeee 1229 000a 	macw %a1l,%d1l,<<,%fp@\(10\)&,%sp
+     bcc:	a2ae 1209 000a 	macw %a1l,%d1l,<<,%(fp|a6)@\(10\),%d1
+     bd2:	a6ee 1209 000a 	macw %a1l,%d1l,<<,%(fp|a6)@\(10\),%a3
+     bd8:	a4ae 1209 000a 	macw %a1l,%d1l,<<,%(fp|a6)@\(10\),%d2
+     bde:	aeee 1209 000a 	macw %a1l,%d1l,<<,%(fp|a6)@\(10\),%sp
+     be4:	a2ae 1229 000a 	macw %a1l,%d1l,<<,%(fp|a6)@\(10\)&,%d1
+     bea:	a6ee 1229 000a 	macw %a1l,%d1l,<<,%(fp|a6)@\(10\)&,%a3
+     bf0:	a4ae 1229 000a 	macw %a1l,%d1l,<<,%(fp|a6)@\(10\)&,%d2
+     bf6:	aeee 1229 000a 	macw %a1l,%d1l,<<,%(fp|a6)@\(10\)&,%sp
      bfc:	a2a1 1209      	macw %a1l,%d1l,<<,%a1@-,%d1
      c00:	a6e1 1209      	macw %a1l,%d1l,<<,%a1@-,%a3
      c04:	a4a1 1209      	macw %a1l,%d1l,<<,%a1@-,%d2
@@ -728,14 +727,14 @@ Disassembly of section .text:
      c50:	a6da 1629      	macw %a1l,%d1l,>>,%a2@\+&,%a3
      c54:	a49a 1629      	macw %a1l,%d1l,>>,%a2@\+&,%d2
      c58:	aeda 1629      	macw %a1l,%d1l,>>,%a2@\+&,%sp
-     c5c:	a2ae 1609 000a 	macw %a1l,%d1l,>>,%fp@\(10\),%d1
-     c62:	a6ee 1609 000a 	macw %a1l,%d1l,>>,%fp@\(10\),%a3
-     c68:	a4ae 1609 000a 	macw %a1l,%d1l,>>,%fp@\(10\),%d2
-     c6e:	aeee 1609 000a 	macw %a1l,%d1l,>>,%fp@\(10\),%sp
-     c74:	a2ae 1629 000a 	macw %a1l,%d1l,>>,%fp@\(10\)&,%d1
-     c7a:	a6ee 1629 000a 	macw %a1l,%d1l,>>,%fp@\(10\)&,%a3
-     c80:	a4ae 1629 000a 	macw %a1l,%d1l,>>,%fp@\(10\)&,%d2
-     c86:	aeee 1629 000a 	macw %a1l,%d1l,>>,%fp@\(10\)&,%sp
+     c5c:	a2ae 1609 000a 	macw %a1l,%d1l,>>,%(fp|a6)@\(10\),%d1
+     c62:	a6ee 1609 000a 	macw %a1l,%d1l,>>,%(fp|a6)@\(10\),%a3
+     c68:	a4ae 1609 000a 	macw %a1l,%d1l,>>,%(fp|a6)@\(10\),%d2
+     c6e:	aeee 1609 000a 	macw %a1l,%d1l,>>,%(fp|a6)@\(10\),%sp
+     c74:	a2ae 1629 000a 	macw %a1l,%d1l,>>,%(fp|a6)@\(10\)&,%d1
+     c7a:	a6ee 1629 000a 	macw %a1l,%d1l,>>,%(fp|a6)@\(10\)&,%a3
+     c80:	a4ae 1629 000a 	macw %a1l,%d1l,>>,%(fp|a6)@\(10\)&,%d2
+     c86:	aeee 1629 000a 	macw %a1l,%d1l,>>,%(fp|a6)@\(10\)&,%sp
      c8c:	a2a1 1609      	macw %a1l,%d1l,>>,%a1@-,%d1
      c90:	a6e1 1609      	macw %a1l,%d1l,>>,%a1@-,%a3
      c94:	a4a1 1609      	macw %a1l,%d1l,>>,%a1@-,%d2
@@ -760,14 +759,14 @@ Disassembly of section .text:
      ce0:	a6da a0e2      	macw %d2u,%a2u,%a2@\+&,%a3
      ce4:	a49a a0e2      	macw %d2u,%a2u,%a2@\+&,%d2
      ce8:	aeda a0e2      	macw %d2u,%a2u,%a2@\+&,%sp
-     cec:	a2ae a0c2 000a 	macw %d2u,%a2u,%fp@\(10\),%d1
-     cf2:	a6ee a0c2 000a 	macw %d2u,%a2u,%fp@\(10\),%a3
-     cf8:	a4ae a0c2 000a 	macw %d2u,%a2u,%fp@\(10\),%d2
-     cfe:	aeee a0c2 000a 	macw %d2u,%a2u,%fp@\(10\),%sp
-     d04:	a2ae a0e2 000a 	macw %d2u,%a2u,%fp@\(10\)&,%d1
-     d0a:	a6ee a0e2 000a 	macw %d2u,%a2u,%fp@\(10\)&,%a3
-     d10:	a4ae a0e2 000a 	macw %d2u,%a2u,%fp@\(10\)&,%d2
-     d16:	aeee a0e2 000a 	macw %d2u,%a2u,%fp@\(10\)&,%sp
+     cec:	a2ae a0c2 000a 	macw %d2u,%a2u,%(fp|a6)@\(10\),%d1
+     cf2:	a6ee a0c2 000a 	macw %d2u,%a2u,%(fp|a6)@\(10\),%a3
+     cf8:	a4ae a0c2 000a 	macw %d2u,%a2u,%(fp|a6)@\(10\),%d2
+     cfe:	aeee a0c2 000a 	macw %d2u,%a2u,%(fp|a6)@\(10\),%sp
+     d04:	a2ae a0e2 000a 	macw %d2u,%a2u,%(fp|a6)@\(10\)&,%d1
+     d0a:	a6ee a0e2 000a 	macw %d2u,%a2u,%(fp|a6)@\(10\)&,%a3
+     d10:	a4ae a0e2 000a 	macw %d2u,%a2u,%(fp|a6)@\(10\)&,%d2
+     d16:	aeee a0e2 000a 	macw %d2u,%a2u,%(fp|a6)@\(10\)&,%sp
      d1c:	a2a1 a0c2      	macw %d2u,%a2u,%a1@-,%d1
      d20:	a6e1 a0c2      	macw %d2u,%a2u,%a1@-,%a3
      d24:	a4a1 a0c2      	macw %d2u,%a2u,%a1@-,%d2
@@ -792,14 +791,14 @@ Disassembly of section .text:
      d70:	a6da a2e2      	macw %d2u,%a2u,<<,%a2@\+&,%a3
      d74:	a49a a2e2      	macw %d2u,%a2u,<<,%a2@\+&,%d2
      d78:	aeda a2e2      	macw %d2u,%a2u,<<,%a2@\+&,%sp
-     d7c:	a2ae a2c2 000a 	macw %d2u,%a2u,<<,%fp@\(10\),%d1
-     d82:	a6ee a2c2 000a 	macw %d2u,%a2u,<<,%fp@\(10\),%a3
-     d88:	a4ae a2c2 000a 	macw %d2u,%a2u,<<,%fp@\(10\),%d2
-     d8e:	aeee a2c2 000a 	macw %d2u,%a2u,<<,%fp@\(10\),%sp
-     d94:	a2ae a2e2 000a 	macw %d2u,%a2u,<<,%fp@\(10\)&,%d1
-     d9a:	a6ee a2e2 000a 	macw %d2u,%a2u,<<,%fp@\(10\)&,%a3
-     da0:	a4ae a2e2 000a 	macw %d2u,%a2u,<<,%fp@\(10\)&,%d2
-     da6:	aeee a2e2 000a 	macw %d2u,%a2u,<<,%fp@\(10\)&,%sp
+     d7c:	a2ae a2c2 000a 	macw %d2u,%a2u,<<,%(fp|a6)@\(10\),%d1
+     d82:	a6ee a2c2 000a 	macw %d2u,%a2u,<<,%(fp|a6)@\(10\),%a3
+     d88:	a4ae a2c2 000a 	macw %d2u,%a2u,<<,%(fp|a6)@\(10\),%d2
+     d8e:	aeee a2c2 000a 	macw %d2u,%a2u,<<,%(fp|a6)@\(10\),%sp
+     d94:	a2ae a2e2 000a 	macw %d2u,%a2u,<<,%(fp|a6)@\(10\)&,%d1
+     d9a:	a6ee a2e2 000a 	macw %d2u,%a2u,<<,%(fp|a6)@\(10\)&,%a3
+     da0:	a4ae a2e2 000a 	macw %d2u,%a2u,<<,%(fp|a6)@\(10\)&,%d2
+     da6:	aeee a2e2 000a 	macw %d2u,%a2u,<<,%(fp|a6)@\(10\)&,%sp
      dac:	a2a1 a2c2      	macw %d2u,%a2u,<<,%a1@-,%d1
      db0:	a6e1 a2c2      	macw %d2u,%a2u,<<,%a1@-,%a3
      db4:	a4a1 a2c2      	macw %d2u,%a2u,<<,%a1@-,%d2
@@ -824,14 +823,14 @@ Disassembly of section .text:
      e00:	a6da a6e2      	macw %d2u,%a2u,>>,%a2@\+&,%a3
      e04:	a49a a6e2      	macw %d2u,%a2u,>>,%a2@\+&,%d2
      e08:	aeda a6e2      	macw %d2u,%a2u,>>,%a2@\+&,%sp
-     e0c:	a2ae a6c2 000a 	macw %d2u,%a2u,>>,%fp@\(10\),%d1
-     e12:	a6ee a6c2 000a 	macw %d2u,%a2u,>>,%fp@\(10\),%a3
-     e18:	a4ae a6c2 000a 	macw %d2u,%a2u,>>,%fp@\(10\),%d2
-     e1e:	aeee a6c2 000a 	macw %d2u,%a2u,>>,%fp@\(10\),%sp
-     e24:	a2ae a6e2 000a 	macw %d2u,%a2u,>>,%fp@\(10\)&,%d1
-     e2a:	a6ee a6e2 000a 	macw %d2u,%a2u,>>,%fp@\(10\)&,%a3
-     e30:	a4ae a6e2 000a 	macw %d2u,%a2u,>>,%fp@\(10\)&,%d2
-     e36:	aeee a6e2 000a 	macw %d2u,%a2u,>>,%fp@\(10\)&,%sp
+     e0c:	a2ae a6c2 000a 	macw %d2u,%a2u,>>,%(fp|a6)@\(10\),%d1
+     e12:	a6ee a6c2 000a 	macw %d2u,%a2u,>>,%(fp|a6)@\(10\),%a3
+     e18:	a4ae a6c2 000a 	macw %d2u,%a2u,>>,%(fp|a6)@\(10\),%d2
+     e1e:	aeee a6c2 000a 	macw %d2u,%a2u,>>,%(fp|a6)@\(10\),%sp
+     e24:	a2ae a6e2 000a 	macw %d2u,%a2u,>>,%(fp|a6)@\(10\)&,%d1
+     e2a:	a6ee a6e2 000a 	macw %d2u,%a2u,>>,%(fp|a6)@\(10\)&,%a3
+     e30:	a4ae a6e2 000a 	macw %d2u,%a2u,>>,%(fp|a6)@\(10\)&,%d2
+     e36:	aeee a6e2 000a 	macw %d2u,%a2u,>>,%(fp|a6)@\(10\)&,%sp
      e3c:	a2a1 a6c2      	macw %d2u,%a2u,>>,%a1@-,%d1
      e40:	a6e1 a6c2      	macw %d2u,%a2u,>>,%a1@-,%a3
      e44:	a4a1 a6c2      	macw %d2u,%a2u,>>,%a1@-,%d2
@@ -856,14 +855,14 @@ Disassembly of section .text:
      e90:	a6da a2e2      	macw %d2u,%a2u,<<,%a2@\+&,%a3
      e94:	a49a a2e2      	macw %d2u,%a2u,<<,%a2@\+&,%d2
      e98:	aeda a2e2      	macw %d2u,%a2u,<<,%a2@\+&,%sp
-     e9c:	a2ae a2c2 000a 	macw %d2u,%a2u,<<,%fp@\(10\),%d1
-     ea2:	a6ee a2c2 000a 	macw %d2u,%a2u,<<,%fp@\(10\),%a3
-     ea8:	a4ae a2c2 000a 	macw %d2u,%a2u,<<,%fp@\(10\),%d2
-     eae:	aeee a2c2 000a 	macw %d2u,%a2u,<<,%fp@\(10\),%sp
-     eb4:	a2ae a2e2 000a 	macw %d2u,%a2u,<<,%fp@\(10\)&,%d1
-     eba:	a6ee a2e2 000a 	macw %d2u,%a2u,<<,%fp@\(10\)&,%a3
-     ec0:	a4ae a2e2 000a 	macw %d2u,%a2u,<<,%fp@\(10\)&,%d2
-     ec6:	aeee a2e2 000a 	macw %d2u,%a2u,<<,%fp@\(10\)&,%sp
+     e9c:	a2ae a2c2 000a 	macw %d2u,%a2u,<<,%(fp|a6)@\(10\),%d1
+     ea2:	a6ee a2c2 000a 	macw %d2u,%a2u,<<,%(fp|a6)@\(10\),%a3
+     ea8:	a4ae a2c2 000a 	macw %d2u,%a2u,<<,%(fp|a6)@\(10\),%d2
+     eae:	aeee a2c2 000a 	macw %d2u,%a2u,<<,%(fp|a6)@\(10\),%sp
+     eb4:	a2ae a2e2 000a 	macw %d2u,%a2u,<<,%(fp|a6)@\(10\)&,%d1
+     eba:	a6ee a2e2 000a 	macw %d2u,%a2u,<<,%(fp|a6)@\(10\)&,%a3
+     ec0:	a4ae a2e2 000a 	macw %d2u,%a2u,<<,%(fp|a6)@\(10\)&,%d2
+     ec6:	aeee a2e2 000a 	macw %d2u,%a2u,<<,%(fp|a6)@\(10\)&,%sp
      ecc:	a2a1 a2c2      	macw %d2u,%a2u,<<,%a1@-,%d1
      ed0:	a6e1 a2c2      	macw %d2u,%a2u,<<,%a1@-,%a3
      ed4:	a4a1 a2c2      	macw %d2u,%a2u,<<,%a1@-,%d2
@@ -888,14 +887,14 @@ Disassembly of section .text:
      f20:	a6da a6e2      	macw %d2u,%a2u,>>,%a2@\+&,%a3
      f24:	a49a a6e2      	macw %d2u,%a2u,>>,%a2@\+&,%d2
      f28:	aeda a6e2      	macw %d2u,%a2u,>>,%a2@\+&,%sp
-     f2c:	a2ae a6c2 000a 	macw %d2u,%a2u,>>,%fp@\(10\),%d1
-     f32:	a6ee a6c2 000a 	macw %d2u,%a2u,>>,%fp@\(10\),%a3
-     f38:	a4ae a6c2 000a 	macw %d2u,%a2u,>>,%fp@\(10\),%d2
-     f3e:	aeee a6c2 000a 	macw %d2u,%a2u,>>,%fp@\(10\),%sp
-     f44:	a2ae a6e2 000a 	macw %d2u,%a2u,>>,%fp@\(10\)&,%d1
-     f4a:	a6ee a6e2 000a 	macw %d2u,%a2u,>>,%fp@\(10\)&,%a3
-     f50:	a4ae a6e2 000a 	macw %d2u,%a2u,>>,%fp@\(10\)&,%d2
-     f56:	aeee a6e2 000a 	macw %d2u,%a2u,>>,%fp@\(10\)&,%sp
+     f2c:	a2ae a6c2 000a 	macw %d2u,%a2u,>>,%(fp|a6)@\(10\),%d1
+     f32:	a6ee a6c2 000a 	macw %d2u,%a2u,>>,%(fp|a6)@\(10\),%a3
+     f38:	a4ae a6c2 000a 	macw %d2u,%a2u,>>,%(fp|a6)@\(10\),%d2
+     f3e:	aeee a6c2 000a 	macw %d2u,%a2u,>>,%(fp|a6)@\(10\),%sp
+     f44:	a2ae a6e2 000a 	macw %d2u,%a2u,>>,%(fp|a6)@\(10\)&,%d1
+     f4a:	a6ee a6e2 000a 	macw %d2u,%a2u,>>,%(fp|a6)@\(10\)&,%a3
+     f50:	a4ae a6e2 000a 	macw %d2u,%a2u,>>,%(fp|a6)@\(10\)&,%d2
+     f56:	aeee a6e2 000a 	macw %d2u,%a2u,>>,%(fp|a6)@\(10\)&,%sp
      f5c:	a2a1 a6c2      	macw %d2u,%a2u,>>,%a1@-,%d1
      f60:	a6e1 a6c2      	macw %d2u,%a2u,>>,%a1@-,%a3
      f64:	a4a1 a6c2      	macw %d2u,%a2u,>>,%a1@-,%d2
@@ -920,14 +919,14 @@ Disassembly of section .text:
      fb0:	a6da 3062      	macw %d2u,%d3l,%a2@\+&,%a3
      fb4:	a49a 3062      	macw %d2u,%d3l,%a2@\+&,%d2
      fb8:	aeda 3062      	macw %d2u,%d3l,%a2@\+&,%sp
-     fbc:	a2ae 3042 000a 	macw %d2u,%d3l,%fp@\(10\),%d1
-     fc2:	a6ee 3042 000a 	macw %d2u,%d3l,%fp@\(10\),%a3
-     fc8:	a4ae 3042 000a 	macw %d2u,%d3l,%fp@\(10\),%d2
-     fce:	aeee 3042 000a 	macw %d2u,%d3l,%fp@\(10\),%sp
-     fd4:	a2ae 3062 000a 	macw %d2u,%d3l,%fp@\(10\)&,%d1
-     fda:	a6ee 3062 000a 	macw %d2u,%d3l,%fp@\(10\)&,%a3
-     fe0:	a4ae 3062 000a 	macw %d2u,%d3l,%fp@\(10\)&,%d2
-     fe6:	aeee 3062 000a 	macw %d2u,%d3l,%fp@\(10\)&,%sp
+     fbc:	a2ae 3042 000a 	macw %d2u,%d3l,%(fp|a6)@\(10\),%d1
+     fc2:	a6ee 3042 000a 	macw %d2u,%d3l,%(fp|a6)@\(10\),%a3
+     fc8:	a4ae 3042 000a 	macw %d2u,%d3l,%(fp|a6)@\(10\),%d2
+     fce:	aeee 3042 000a 	macw %d2u,%d3l,%(fp|a6)@\(10\),%sp
+     fd4:	a2ae 3062 000a 	macw %d2u,%d3l,%(fp|a6)@\(10\)&,%d1
+     fda:	a6ee 3062 000a 	macw %d2u,%d3l,%(fp|a6)@\(10\)&,%a3
+     fe0:	a4ae 3062 000a 	macw %d2u,%d3l,%(fp|a6)@\(10\)&,%d2
+     fe6:	aeee 3062 000a 	macw %d2u,%d3l,%(fp|a6)@\(10\)&,%sp
      fec:	a2a1 3042      	macw %d2u,%d3l,%a1@-,%d1
      ff0:	a6e1 3042      	macw %d2u,%d3l,%a1@-,%a3
      ff4:	a4a1 3042      	macw %d2u,%d3l,%a1@-,%d2
@@ -952,14 +951,14 @@ Disassembly of section .text:
     1040:	a6da 3262      	macw %d2u,%d3l,<<,%a2@\+&,%a3
     1044:	a49a 3262      	macw %d2u,%d3l,<<,%a2@\+&,%d2
     1048:	aeda 3262      	macw %d2u,%d3l,<<,%a2@\+&,%sp
-    104c:	a2ae 3242 000a 	macw %d2u,%d3l,<<,%fp@\(10\),%d1
-    1052:	a6ee 3242 000a 	macw %d2u,%d3l,<<,%fp@\(10\),%a3
-    1058:	a4ae 3242 000a 	macw %d2u,%d3l,<<,%fp@\(10\),%d2
-    105e:	aeee 3242 000a 	macw %d2u,%d3l,<<,%fp@\(10\),%sp
-    1064:	a2ae 3262 000a 	macw %d2u,%d3l,<<,%fp@\(10\)&,%d1
-    106a:	a6ee 3262 000a 	macw %d2u,%d3l,<<,%fp@\(10\)&,%a3
-    1070:	a4ae 3262 000a 	macw %d2u,%d3l,<<,%fp@\(10\)&,%d2
-    1076:	aeee 3262 000a 	macw %d2u,%d3l,<<,%fp@\(10\)&,%sp
+    104c:	a2ae 3242 000a 	macw %d2u,%d3l,<<,%(fp|a6)@\(10\),%d1
+    1052:	a6ee 3242 000a 	macw %d2u,%d3l,<<,%(fp|a6)@\(10\),%a3
+    1058:	a4ae 3242 000a 	macw %d2u,%d3l,<<,%(fp|a6)@\(10\),%d2
+    105e:	aeee 3242 000a 	macw %d2u,%d3l,<<,%(fp|a6)@\(10\),%sp
+    1064:	a2ae 3262 000a 	macw %d2u,%d3l,<<,%(fp|a6)@\(10\)&,%d1
+    106a:	a6ee 3262 000a 	macw %d2u,%d3l,<<,%(fp|a6)@\(10\)&,%a3
+    1070:	a4ae 3262 000a 	macw %d2u,%d3l,<<,%(fp|a6)@\(10\)&,%d2
+    1076:	aeee 3262 000a 	macw %d2u,%d3l,<<,%(fp|a6)@\(10\)&,%sp
     107c:	a2a1 3242      	macw %d2u,%d3l,<<,%a1@-,%d1
     1080:	a6e1 3242      	macw %d2u,%d3l,<<,%a1@-,%a3
     1084:	a4a1 3242      	macw %d2u,%d3l,<<,%a1@-,%d2
@@ -984,14 +983,14 @@ Disassembly of section .text:
     10d0:	a6da 3662      	macw %d2u,%d3l,>>,%a2@\+&,%a3
     10d4:	a49a 3662      	macw %d2u,%d3l,>>,%a2@\+&,%d2
     10d8:	aeda 3662      	macw %d2u,%d3l,>>,%a2@\+&,%sp
-    10dc:	a2ae 3642 000a 	macw %d2u,%d3l,>>,%fp@\(10\),%d1
-    10e2:	a6ee 3642 000a 	macw %d2u,%d3l,>>,%fp@\(10\),%a3
-    10e8:	a4ae 3642 000a 	macw %d2u,%d3l,>>,%fp@\(10\),%d2
-    10ee:	aeee 3642 000a 	macw %d2u,%d3l,>>,%fp@\(10\),%sp
-    10f4:	a2ae 3662 000a 	macw %d2u,%d3l,>>,%fp@\(10\)&,%d1
-    10fa:	a6ee 3662 000a 	macw %d2u,%d3l,>>,%fp@\(10\)&,%a3
-    1100:	a4ae 3662 000a 	macw %d2u,%d3l,>>,%fp@\(10\)&,%d2
-    1106:	aeee 3662 000a 	macw %d2u,%d3l,>>,%fp@\(10\)&,%sp
+    10dc:	a2ae 3642 000a 	macw %d2u,%d3l,>>,%(fp|a6)@\(10\),%d1
+    10e2:	a6ee 3642 000a 	macw %d2u,%d3l,>>,%(fp|a6)@\(10\),%a3
+    10e8:	a4ae 3642 000a 	macw %d2u,%d3l,>>,%(fp|a6)@\(10\),%d2
+    10ee:	aeee 3642 000a 	macw %d2u,%d3l,>>,%(fp|a6)@\(10\),%sp
+    10f4:	a2ae 3662 000a 	macw %d2u,%d3l,>>,%(fp|a6)@\(10\)&,%d1
+    10fa:	a6ee 3662 000a 	macw %d2u,%d3l,>>,%(fp|a6)@\(10\)&,%a3
+    1100:	a4ae 3662 000a 	macw %d2u,%d3l,>>,%(fp|a6)@\(10\)&,%d2
+    1106:	aeee 3662 000a 	macw %d2u,%d3l,>>,%(fp|a6)@\(10\)&,%sp
     110c:	a2a1 3642      	macw %d2u,%d3l,>>,%a1@-,%d1
     1110:	a6e1 3642      	macw %d2u,%d3l,>>,%a1@-,%a3
     1114:	a4a1 3642      	macw %d2u,%d3l,>>,%a1@-,%d2
@@ -1016,14 +1015,14 @@ Disassembly of section .text:
     1160:	a6da 3262      	macw %d2u,%d3l,<<,%a2@\+&,%a3
     1164:	a49a 3262      	macw %d2u,%d3l,<<,%a2@\+&,%d2
     1168:	aeda 3262      	macw %d2u,%d3l,<<,%a2@\+&,%sp
-    116c:	a2ae 3242 000a 	macw %d2u,%d3l,<<,%fp@\(10\),%d1
-    1172:	a6ee 3242 000a 	macw %d2u,%d3l,<<,%fp@\(10\),%a3
-    1178:	a4ae 3242 000a 	macw %d2u,%d3l,<<,%fp@\(10\),%d2
-    117e:	aeee 3242 000a 	macw %d2u,%d3l,<<,%fp@\(10\),%sp
-    1184:	a2ae 3262 000a 	macw %d2u,%d3l,<<,%fp@\(10\)&,%d1
-    118a:	a6ee 3262 000a 	macw %d2u,%d3l,<<,%fp@\(10\)&,%a3
-    1190:	a4ae 3262 000a 	macw %d2u,%d3l,<<,%fp@\(10\)&,%d2
-    1196:	aeee 3262 000a 	macw %d2u,%d3l,<<,%fp@\(10\)&,%sp
+    116c:	a2ae 3242 000a 	macw %d2u,%d3l,<<,%(fp|a6)@\(10\),%d1
+    1172:	a6ee 3242 000a 	macw %d2u,%d3l,<<,%(fp|a6)@\(10\),%a3
+    1178:	a4ae 3242 000a 	macw %d2u,%d3l,<<,%(fp|a6)@\(10\),%d2
+    117e:	aeee 3242 000a 	macw %d2u,%d3l,<<,%(fp|a6)@\(10\),%sp
+    1184:	a2ae 3262 000a 	macw %d2u,%d3l,<<,%(fp|a6)@\(10\)&,%d1
+    118a:	a6ee 3262 000a 	macw %d2u,%d3l,<<,%(fp|a6)@\(10\)&,%a3
+    1190:	a4ae 3262 000a 	macw %d2u,%d3l,<<,%(fp|a6)@\(10\)&,%d2
+    1196:	aeee 3262 000a 	macw %d2u,%d3l,<<,%(fp|a6)@\(10\)&,%sp
     119c:	a2a1 3242      	macw %d2u,%d3l,<<,%a1@-,%d1
     11a0:	a6e1 3242      	macw %d2u,%d3l,<<,%a1@-,%a3
     11a4:	a4a1 3242      	macw %d2u,%d3l,<<,%a1@-,%d2
@@ -1048,14 +1047,14 @@ Disassembly of section .text:
     11f0:	a6da 3662      	macw %d2u,%d3l,>>,%a2@\+&,%a3
     11f4:	a49a 3662      	macw %d2u,%d3l,>>,%a2@\+&,%d2
     11f8:	aeda 3662      	macw %d2u,%d3l,>>,%a2@\+&,%sp
-    11fc:	a2ae 3642 000a 	macw %d2u,%d3l,>>,%fp@\(10\),%d1
-    1202:	a6ee 3642 000a 	macw %d2u,%d3l,>>,%fp@\(10\),%a3
-    1208:	a4ae 3642 000a 	macw %d2u,%d3l,>>,%fp@\(10\),%d2
-    120e:	aeee 3642 000a 	macw %d2u,%d3l,>>,%fp@\(10\),%sp
-    1214:	a2ae 3662 000a 	macw %d2u,%d3l,>>,%fp@\(10\)&,%d1
-    121a:	a6ee 3662 000a 	macw %d2u,%d3l,>>,%fp@\(10\)&,%a3
-    1220:	a4ae 3662 000a 	macw %d2u,%d3l,>>,%fp@\(10\)&,%d2
-    1226:	aeee 3662 000a 	macw %d2u,%d3l,>>,%fp@\(10\)&,%sp
+    11fc:	a2ae 3642 000a 	macw %d2u,%d3l,>>,%(fp|a6)@\(10\),%d1
+    1202:	a6ee 3642 000a 	macw %d2u,%d3l,>>,%(fp|a6)@\(10\),%a3
+    1208:	a4ae 3642 000a 	macw %d2u,%d3l,>>,%(fp|a6)@\(10\),%d2
+    120e:	aeee 3642 000a 	macw %d2u,%d3l,>>,%(fp|a6)@\(10\),%sp
+    1214:	a2ae 3662 000a 	macw %d2u,%d3l,>>,%(fp|a6)@\(10\)&,%d1
+    121a:	a6ee 3662 000a 	macw %d2u,%d3l,>>,%(fp|a6)@\(10\)&,%a3
+    1220:	a4ae 3662 000a 	macw %d2u,%d3l,>>,%(fp|a6)@\(10\)&,%d2
+    1226:	aeee 3662 000a 	macw %d2u,%d3l,>>,%(fp|a6)@\(10\)&,%sp
     122c:	a2a1 3642      	macw %d2u,%d3l,>>,%a1@-,%d1
     1230:	a6e1 3642      	macw %d2u,%d3l,>>,%a1@-,%a3
     1234:	a4a1 3642      	macw %d2u,%d3l,>>,%a1@-,%d2
@@ -1080,14 +1079,14 @@ Disassembly of section .text:
     1280:	a6da f0e2      	macw %d2u,%a7u,%a2@\+&,%a3
     1284:	a49a f0e2      	macw %d2u,%a7u,%a2@\+&,%d2
     1288:	aeda f0e2      	macw %d2u,%a7u,%a2@\+&,%sp
-    128c:	a2ae f0c2 000a 	macw %d2u,%a7u,%fp@\(10\),%d1
-    1292:	a6ee f0c2 000a 	macw %d2u,%a7u,%fp@\(10\),%a3
-    1298:	a4ae f0c2 000a 	macw %d2u,%a7u,%fp@\(10\),%d2
-    129e:	aeee f0c2 000a 	macw %d2u,%a7u,%fp@\(10\),%sp
-    12a4:	a2ae f0e2 000a 	macw %d2u,%a7u,%fp@\(10\)&,%d1
-    12aa:	a6ee f0e2 000a 	macw %d2u,%a7u,%fp@\(10\)&,%a3
-    12b0:	a4ae f0e2 000a 	macw %d2u,%a7u,%fp@\(10\)&,%d2
-    12b6:	aeee f0e2 000a 	macw %d2u,%a7u,%fp@\(10\)&,%sp
+    128c:	a2ae f0c2 000a 	macw %d2u,%a7u,%(fp|a6)@\(10\),%d1
+    1292:	a6ee f0c2 000a 	macw %d2u,%a7u,%(fp|a6)@\(10\),%a3
+    1298:	a4ae f0c2 000a 	macw %d2u,%a7u,%(fp|a6)@\(10\),%d2
+    129e:	aeee f0c2 000a 	macw %d2u,%a7u,%(fp|a6)@\(10\),%sp
+    12a4:	a2ae f0e2 000a 	macw %d2u,%a7u,%(fp|a6)@\(10\)&,%d1
+    12aa:	a6ee f0e2 000a 	macw %d2u,%a7u,%(fp|a6)@\(10\)&,%a3
+    12b0:	a4ae f0e2 000a 	macw %d2u,%a7u,%(fp|a6)@\(10\)&,%d2
+    12b6:	aeee f0e2 000a 	macw %d2u,%a7u,%(fp|a6)@\(10\)&,%sp
     12bc:	a2a1 f0c2      	macw %d2u,%a7u,%a1@-,%d1
     12c0:	a6e1 f0c2      	macw %d2u,%a7u,%a1@-,%a3
     12c4:	a4a1 f0c2      	macw %d2u,%a7u,%a1@-,%d2
@@ -1112,14 +1111,14 @@ Disassembly of section .text:
     1310:	a6da f2e2      	macw %d2u,%a7u,<<,%a2@\+&,%a3
     1314:	a49a f2e2      	macw %d2u,%a7u,<<,%a2@\+&,%d2
     1318:	aeda f2e2      	macw %d2u,%a7u,<<,%a2@\+&,%sp
-    131c:	a2ae f2c2 000a 	macw %d2u,%a7u,<<,%fp@\(10\),%d1
-    1322:	a6ee f2c2 000a 	macw %d2u,%a7u,<<,%fp@\(10\),%a3
-    1328:	a4ae f2c2 000a 	macw %d2u,%a7u,<<,%fp@\(10\),%d2
-    132e:	aeee f2c2 000a 	macw %d2u,%a7u,<<,%fp@\(10\),%sp
-    1334:	a2ae f2e2 000a 	macw %d2u,%a7u,<<,%fp@\(10\)&,%d1
-    133a:	a6ee f2e2 000a 	macw %d2u,%a7u,<<,%fp@\(10\)&,%a3
-    1340:	a4ae f2e2 000a 	macw %d2u,%a7u,<<,%fp@\(10\)&,%d2
-    1346:	aeee f2e2 000a 	macw %d2u,%a7u,<<,%fp@\(10\)&,%sp
+    131c:	a2ae f2c2 000a 	macw %d2u,%a7u,<<,%(fp|a6)@\(10\),%d1
+    1322:	a6ee f2c2 000a 	macw %d2u,%a7u,<<,%(fp|a6)@\(10\),%a3
+    1328:	a4ae f2c2 000a 	macw %d2u,%a7u,<<,%(fp|a6)@\(10\),%d2
+    132e:	aeee f2c2 000a 	macw %d2u,%a7u,<<,%(fp|a6)@\(10\),%sp
+    1334:	a2ae f2e2 000a 	macw %d2u,%a7u,<<,%(fp|a6)@\(10\)&,%d1
+    133a:	a6ee f2e2 000a 	macw %d2u,%a7u,<<,%(fp|a6)@\(10\)&,%a3
+    1340:	a4ae f2e2 000a 	macw %d2u,%a7u,<<,%(fp|a6)@\(10\)&,%d2
+    1346:	aeee f2e2 000a 	macw %d2u,%a7u,<<,%(fp|a6)@\(10\)&,%sp
     134c:	a2a1 f2c2      	macw %d2u,%a7u,<<,%a1@-,%d1
     1350:	a6e1 f2c2      	macw %d2u,%a7u,<<,%a1@-,%a3
     1354:	a4a1 f2c2      	macw %d2u,%a7u,<<,%a1@-,%d2
@@ -1144,14 +1143,14 @@ Disassembly of section .text:
     13a0:	a6da f6e2      	macw %d2u,%a7u,>>,%a2@\+&,%a3
     13a4:	a49a f6e2      	macw %d2u,%a7u,>>,%a2@\+&,%d2
     13a8:	aeda f6e2      	macw %d2u,%a7u,>>,%a2@\+&,%sp
-    13ac:	a2ae f6c2 000a 	macw %d2u,%a7u,>>,%fp@\(10\),%d1
-    13b2:	a6ee f6c2 000a 	macw %d2u,%a7u,>>,%fp@\(10\),%a3
-    13b8:	a4ae f6c2 000a 	macw %d2u,%a7u,>>,%fp@\(10\),%d2
-    13be:	aeee f6c2 000a 	macw %d2u,%a7u,>>,%fp@\(10\),%sp
-    13c4:	a2ae f6e2 000a 	macw %d2u,%a7u,>>,%fp@\(10\)&,%d1
-    13ca:	a6ee f6e2 000a 	macw %d2u,%a7u,>>,%fp@\(10\)&,%a3
-    13d0:	a4ae f6e2 000a 	macw %d2u,%a7u,>>,%fp@\(10\)&,%d2
-    13d6:	aeee f6e2 000a 	macw %d2u,%a7u,>>,%fp@\(10\)&,%sp
+    13ac:	a2ae f6c2 000a 	macw %d2u,%a7u,>>,%(fp|a6)@\(10\),%d1
+    13b2:	a6ee f6c2 000a 	macw %d2u,%a7u,>>,%(fp|a6)@\(10\),%a3
+    13b8:	a4ae f6c2 000a 	macw %d2u,%a7u,>>,%(fp|a6)@\(10\),%d2
+    13be:	aeee f6c2 000a 	macw %d2u,%a7u,>>,%(fp|a6)@\(10\),%sp
+    13c4:	a2ae f6e2 000a 	macw %d2u,%a7u,>>,%(fp|a6)@\(10\)&,%d1
+    13ca:	a6ee f6e2 000a 	macw %d2u,%a7u,>>,%(fp|a6)@\(10\)&,%a3
+    13d0:	a4ae f6e2 000a 	macw %d2u,%a7u,>>,%(fp|a6)@\(10\)&,%d2
+    13d6:	aeee f6e2 000a 	macw %d2u,%a7u,>>,%(fp|a6)@\(10\)&,%sp
     13dc:	a2a1 f6c2      	macw %d2u,%a7u,>>,%a1@-,%d1
     13e0:	a6e1 f6c2      	macw %d2u,%a7u,>>,%a1@-,%a3
     13e4:	a4a1 f6c2      	macw %d2u,%a7u,>>,%a1@-,%d2
@@ -1176,14 +1175,14 @@ Disassembly of section .text:
     1430:	a6da f2e2      	macw %d2u,%a7u,<<,%a2@\+&,%a3
     1434:	a49a f2e2      	macw %d2u,%a7u,<<,%a2@\+&,%d2
     1438:	aeda f2e2      	macw %d2u,%a7u,<<,%a2@\+&,%sp
-    143c:	a2ae f2c2 000a 	macw %d2u,%a7u,<<,%fp@\(10\),%d1
-    1442:	a6ee f2c2 000a 	macw %d2u,%a7u,<<,%fp@\(10\),%a3
-    1448:	a4ae f2c2 000a 	macw %d2u,%a7u,<<,%fp@\(10\),%d2
-    144e:	aeee f2c2 000a 	macw %d2u,%a7u,<<,%fp@\(10\),%sp
-    1454:	a2ae f2e2 000a 	macw %d2u,%a7u,<<,%fp@\(10\)&,%d1
-    145a:	a6ee f2e2 000a 	macw %d2u,%a7u,<<,%fp@\(10\)&,%a3
-    1460:	a4ae f2e2 000a 	macw %d2u,%a7u,<<,%fp@\(10\)&,%d2
-    1466:	aeee f2e2 000a 	macw %d2u,%a7u,<<,%fp@\(10\)&,%sp
+    143c:	a2ae f2c2 000a 	macw %d2u,%a7u,<<,%(fp|a6)@\(10\),%d1
+    1442:	a6ee f2c2 000a 	macw %d2u,%a7u,<<,%(fp|a6)@\(10\),%a3
+    1448:	a4ae f2c2 000a 	macw %d2u,%a7u,<<,%(fp|a6)@\(10\),%d2
+    144e:	aeee f2c2 000a 	macw %d2u,%a7u,<<,%(fp|a6)@\(10\),%sp
+    1454:	a2ae f2e2 000a 	macw %d2u,%a7u,<<,%(fp|a6)@\(10\)&,%d1
+    145a:	a6ee f2e2 000a 	macw %d2u,%a7u,<<,%(fp|a6)@\(10\)&,%a3
+    1460:	a4ae f2e2 000a 	macw %d2u,%a7u,<<,%(fp|a6)@\(10\)&,%d2
+    1466:	aeee f2e2 000a 	macw %d2u,%a7u,<<,%(fp|a6)@\(10\)&,%sp
     146c:	a2a1 f2c2      	macw %d2u,%a7u,<<,%a1@-,%d1
     1470:	a6e1 f2c2      	macw %d2u,%a7u,<<,%a1@-,%a3
     1474:	a4a1 f2c2      	macw %d2u,%a7u,<<,%a1@-,%d2
@@ -1208,14 +1207,14 @@ Disassembly of section .text:
     14c0:	a6da f6e2      	macw %d2u,%a7u,>>,%a2@\+&,%a3
     14c4:	a49a f6e2      	macw %d2u,%a7u,>>,%a2@\+&,%d2
     14c8:	aeda f6e2      	macw %d2u,%a7u,>>,%a2@\+&,%sp
-    14cc:	a2ae f6c2 000a 	macw %d2u,%a7u,>>,%fp@\(10\),%d1
-    14d2:	a6ee f6c2 000a 	macw %d2u,%a7u,>>,%fp@\(10\),%a3
-    14d8:	a4ae f6c2 000a 	macw %d2u,%a7u,>>,%fp@\(10\),%d2
-    14de:	aeee f6c2 000a 	macw %d2u,%a7u,>>,%fp@\(10\),%sp
-    14e4:	a2ae f6e2 000a 	macw %d2u,%a7u,>>,%fp@\(10\)&,%d1
-    14ea:	a6ee f6e2 000a 	macw %d2u,%a7u,>>,%fp@\(10\)&,%a3
-    14f0:	a4ae f6e2 000a 	macw %d2u,%a7u,>>,%fp@\(10\)&,%d2
-    14f6:	aeee f6e2 000a 	macw %d2u,%a7u,>>,%fp@\(10\)&,%sp
+    14cc:	a2ae f6c2 000a 	macw %d2u,%a7u,>>,%(fp|a6)@\(10\),%d1
+    14d2:	a6ee f6c2 000a 	macw %d2u,%a7u,>>,%(fp|a6)@\(10\),%a3
+    14d8:	a4ae f6c2 000a 	macw %d2u,%a7u,>>,%(fp|a6)@\(10\),%d2
+    14de:	aeee f6c2 000a 	macw %d2u,%a7u,>>,%(fp|a6)@\(10\),%sp
+    14e4:	a2ae f6e2 000a 	macw %d2u,%a7u,>>,%(fp|a6)@\(10\)&,%d1
+    14ea:	a6ee f6e2 000a 	macw %d2u,%a7u,>>,%(fp|a6)@\(10\)&,%a3
+    14f0:	a4ae f6e2 000a 	macw %d2u,%a7u,>>,%(fp|a6)@\(10\)&,%d2
+    14f6:	aeee f6e2 000a 	macw %d2u,%a7u,>>,%(fp|a6)@\(10\)&,%sp
     14fc:	a2a1 f6c2      	macw %d2u,%a7u,>>,%a1@-,%d1
     1500:	a6e1 f6c2      	macw %d2u,%a7u,>>,%a1@-,%a3
     1504:	a4a1 f6c2      	macw %d2u,%a7u,>>,%a1@-,%d2
@@ -1240,14 +1239,14 @@ Disassembly of section .text:
     1550:	a6da 1062      	macw %d2u,%d1l,%a2@\+&,%a3
     1554:	a49a 1062      	macw %d2u,%d1l,%a2@\+&,%d2
     1558:	aeda 1062      	macw %d2u,%d1l,%a2@\+&,%sp
-    155c:	a2ae 1042 000a 	macw %d2u,%d1l,%fp@\(10\),%d1
-    1562:	a6ee 1042 000a 	macw %d2u,%d1l,%fp@\(10\),%a3
-    1568:	a4ae 1042 000a 	macw %d2u,%d1l,%fp@\(10\),%d2
-    156e:	aeee 1042 000a 	macw %d2u,%d1l,%fp@\(10\),%sp
-    1574:	a2ae 1062 000a 	macw %d2u,%d1l,%fp@\(10\)&,%d1
-    157a:	a6ee 1062 000a 	macw %d2u,%d1l,%fp@\(10\)&,%a3
-    1580:	a4ae 1062 000a 	macw %d2u,%d1l,%fp@\(10\)&,%d2
-    1586:	aeee 1062 000a 	macw %d2u,%d1l,%fp@\(10\)&,%sp
+    155c:	a2ae 1042 000a 	macw %d2u,%d1l,%(fp|a6)@\(10\),%d1
+    1562:	a6ee 1042 000a 	macw %d2u,%d1l,%(fp|a6)@\(10\),%a3
+    1568:	a4ae 1042 000a 	macw %d2u,%d1l,%(fp|a6)@\(10\),%d2
+    156e:	aeee 1042 000a 	macw %d2u,%d1l,%(fp|a6)@\(10\),%sp
+    1574:	a2ae 1062 000a 	macw %d2u,%d1l,%(fp|a6)@\(10\)&,%d1
+    157a:	a6ee 1062 000a 	macw %d2u,%d1l,%(fp|a6)@\(10\)&,%a3
+    1580:	a4ae 1062 000a 	macw %d2u,%d1l,%(fp|a6)@\(10\)&,%d2
+    1586:	aeee 1062 000a 	macw %d2u,%d1l,%(fp|a6)@\(10\)&,%sp
     158c:	a2a1 1042      	macw %d2u,%d1l,%a1@-,%d1
     1590:	a6e1 1042      	macw %d2u,%d1l,%a1@-,%a3
     1594:	a4a1 1042      	macw %d2u,%d1l,%a1@-,%d2
@@ -1272,14 +1271,14 @@ Disassembly of section .text:
     15e0:	a6da 1262      	macw %d2u,%d1l,<<,%a2@\+&,%a3
     15e4:	a49a 1262      	macw %d2u,%d1l,<<,%a2@\+&,%d2
     15e8:	aeda 1262      	macw %d2u,%d1l,<<,%a2@\+&,%sp
-    15ec:	a2ae 1242 000a 	macw %d2u,%d1l,<<,%fp@\(10\),%d1
-    15f2:	a6ee 1242 000a 	macw %d2u,%d1l,<<,%fp@\(10\),%a3
-    15f8:	a4ae 1242 000a 	macw %d2u,%d1l,<<,%fp@\(10\),%d2
-    15fe:	aeee 1242 000a 	macw %d2u,%d1l,<<,%fp@\(10\),%sp
-    1604:	a2ae 1262 000a 	macw %d2u,%d1l,<<,%fp@\(10\)&,%d1
-    160a:	a6ee 1262 000a 	macw %d2u,%d1l,<<,%fp@\(10\)&,%a3
-    1610:	a4ae 1262 000a 	macw %d2u,%d1l,<<,%fp@\(10\)&,%d2
-    1616:	aeee 1262 000a 	macw %d2u,%d1l,<<,%fp@\(10\)&,%sp
+    15ec:	a2ae 1242 000a 	macw %d2u,%d1l,<<,%(fp|a6)@\(10\),%d1
+    15f2:	a6ee 1242 000a 	macw %d2u,%d1l,<<,%(fp|a6)@\(10\),%a3
+    15f8:	a4ae 1242 000a 	macw %d2u,%d1l,<<,%(fp|a6)@\(10\),%d2
+    15fe:	aeee 1242 000a 	macw %d2u,%d1l,<<,%(fp|a6)@\(10\),%sp
+    1604:	a2ae 1262 000a 	macw %d2u,%d1l,<<,%(fp|a6)@\(10\)&,%d1
+    160a:	a6ee 1262 000a 	macw %d2u,%d1l,<<,%(fp|a6)@\(10\)&,%a3
+    1610:	a4ae 1262 000a 	macw %d2u,%d1l,<<,%(fp|a6)@\(10\)&,%d2
+    1616:	aeee 1262 000a 	macw %d2u,%d1l,<<,%(fp|a6)@\(10\)&,%sp
     161c:	a2a1 1242      	macw %d2u,%d1l,<<,%a1@-,%d1
     1620:	a6e1 1242      	macw %d2u,%d1l,<<,%a1@-,%a3
     1624:	a4a1 1242      	macw %d2u,%d1l,<<,%a1@-,%d2
@@ -1304,14 +1303,14 @@ Disassembly of section .text:
     1670:	a6da 1662      	macw %d2u,%d1l,>>,%a2@\+&,%a3
     1674:	a49a 1662      	macw %d2u,%d1l,>>,%a2@\+&,%d2
     1678:	aeda 1662      	macw %d2u,%d1l,>>,%a2@\+&,%sp
-    167c:	a2ae 1642 000a 	macw %d2u,%d1l,>>,%fp@\(10\),%d1
-    1682:	a6ee 1642 000a 	macw %d2u,%d1l,>>,%fp@\(10\),%a3
-    1688:	a4ae 1642 000a 	macw %d2u,%d1l,>>,%fp@\(10\),%d2
-    168e:	aeee 1642 000a 	macw %d2u,%d1l,>>,%fp@\(10\),%sp
-    1694:	a2ae 1662 000a 	macw %d2u,%d1l,>>,%fp@\(10\)&,%d1
-    169a:	a6ee 1662 000a 	macw %d2u,%d1l,>>,%fp@\(10\)&,%a3
-    16a0:	a4ae 1662 000a 	macw %d2u,%d1l,>>,%fp@\(10\)&,%d2
-    16a6:	aeee 1662 000a 	macw %d2u,%d1l,>>,%fp@\(10\)&,%sp
+    167c:	a2ae 1642 000a 	macw %d2u,%d1l,>>,%(fp|a6)@\(10\),%d1
+    1682:	a6ee 1642 000a 	macw %d2u,%d1l,>>,%(fp|a6)@\(10\),%a3
+    1688:	a4ae 1642 000a 	macw %d2u,%d1l,>>,%(fp|a6)@\(10\),%d2
+    168e:	aeee 1642 000a 	macw %d2u,%d1l,>>,%(fp|a6)@\(10\),%sp
+    1694:	a2ae 1662 000a 	macw %d2u,%d1l,>>,%(fp|a6)@\(10\)&,%d1
+    169a:	a6ee 1662 000a 	macw %d2u,%d1l,>>,%(fp|a6)@\(10\)&,%a3
+    16a0:	a4ae 1662 000a 	macw %d2u,%d1l,>>,%(fp|a6)@\(10\)&,%d2
+    16a6:	aeee 1662 000a 	macw %d2u,%d1l,>>,%(fp|a6)@\(10\)&,%sp
     16ac:	a2a1 1642      	macw %d2u,%d1l,>>,%a1@-,%d1
     16b0:	a6e1 1642      	macw %d2u,%d1l,>>,%a1@-,%a3
     16b4:	a4a1 1642      	macw %d2u,%d1l,>>,%a1@-,%d2
@@ -1336,14 +1335,14 @@ Disassembly of section .text:
     1700:	a6da 1262      	macw %d2u,%d1l,<<,%a2@\+&,%a3
     1704:	a49a 1262      	macw %d2u,%d1l,<<,%a2@\+&,%d2
     1708:	aeda 1262      	macw %d2u,%d1l,<<,%a2@\+&,%sp
-    170c:	a2ae 1242 000a 	macw %d2u,%d1l,<<,%fp@\(10\),%d1
-    1712:	a6ee 1242 000a 	macw %d2u,%d1l,<<,%fp@\(10\),%a3
-    1718:	a4ae 1242 000a 	macw %d2u,%d1l,<<,%fp@\(10\),%d2
-    171e:	aeee 1242 000a 	macw %d2u,%d1l,<<,%fp@\(10\),%sp
-    1724:	a2ae 1262 000a 	macw %d2u,%d1l,<<,%fp@\(10\)&,%d1
-    172a:	a6ee 1262 000a 	macw %d2u,%d1l,<<,%fp@\(10\)&,%a3
-    1730:	a4ae 1262 000a 	macw %d2u,%d1l,<<,%fp@\(10\)&,%d2
-    1736:	aeee 1262 000a 	macw %d2u,%d1l,<<,%fp@\(10\)&,%sp
+    170c:	a2ae 1242 000a 	macw %d2u,%d1l,<<,%(fp|a6)@\(10\),%d1
+    1712:	a6ee 1242 000a 	macw %d2u,%d1l,<<,%(fp|a6)@\(10\),%a3
+    1718:	a4ae 1242 000a 	macw %d2u,%d1l,<<,%(fp|a6)@\(10\),%d2
+    171e:	aeee 1242 000a 	macw %d2u,%d1l,<<,%(fp|a6)@\(10\),%sp
+    1724:	a2ae 1262 000a 	macw %d2u,%d1l,<<,%(fp|a6)@\(10\)&,%d1
+    172a:	a6ee 1262 000a 	macw %d2u,%d1l,<<,%(fp|a6)@\(10\)&,%a3
+    1730:	a4ae 1262 000a 	macw %d2u,%d1l,<<,%(fp|a6)@\(10\)&,%d2
+    1736:	aeee 1262 000a 	macw %d2u,%d1l,<<,%(fp|a6)@\(10\)&,%sp
     173c:	a2a1 1242      	macw %d2u,%d1l,<<,%a1@-,%d1
     1740:	a6e1 1242      	macw %d2u,%d1l,<<,%a1@-,%a3
     1744:	a4a1 1242      	macw %d2u,%d1l,<<,%a1@-,%d2
@@ -1368,14 +1367,14 @@ Disassembly of section .text:
     1790:	a6da 1662      	macw %d2u,%d1l,>>,%a2@\+&,%a3
     1794:	a49a 1662      	macw %d2u,%d1l,>>,%a2@\+&,%d2
     1798:	aeda 1662      	macw %d2u,%d1l,>>,%a2@\+&,%sp
-    179c:	a2ae 1642 000a 	macw %d2u,%d1l,>>,%fp@\(10\),%d1
-    17a2:	a6ee 1642 000a 	macw %d2u,%d1l,>>,%fp@\(10\),%a3
-    17a8:	a4ae 1642 000a 	macw %d2u,%d1l,>>,%fp@\(10\),%d2
-    17ae:	aeee 1642 000a 	macw %d2u,%d1l,>>,%fp@\(10\),%sp
-    17b4:	a2ae 1662 000a 	macw %d2u,%d1l,>>,%fp@\(10\)&,%d1
-    17ba:	a6ee 1662 000a 	macw %d2u,%d1l,>>,%fp@\(10\)&,%a3
-    17c0:	a4ae 1662 000a 	macw %d2u,%d1l,>>,%fp@\(10\)&,%d2
-    17c6:	aeee 1662 000a 	macw %d2u,%d1l,>>,%fp@\(10\)&,%sp
+    179c:	a2ae 1642 000a 	macw %d2u,%d1l,>>,%(fp|a6)@\(10\),%d1
+    17a2:	a6ee 1642 000a 	macw %d2u,%d1l,>>,%(fp|a6)@\(10\),%a3
+    17a8:	a4ae 1642 000a 	macw %d2u,%d1l,>>,%(fp|a6)@\(10\),%d2
+    17ae:	aeee 1642 000a 	macw %d2u,%d1l,>>,%(fp|a6)@\(10\),%sp
+    17b4:	a2ae 1662 000a 	macw %d2u,%d1l,>>,%(fp|a6)@\(10\)&,%d1
+    17ba:	a6ee 1662 000a 	macw %d2u,%d1l,>>,%(fp|a6)@\(10\)&,%a3
+    17c0:	a4ae 1662 000a 	macw %d2u,%d1l,>>,%(fp|a6)@\(10\)&,%d2
+    17c6:	aeee 1662 000a 	macw %d2u,%d1l,>>,%(fp|a6)@\(10\)&,%sp
     17cc:	a2a1 1642      	macw %d2u,%d1l,>>,%a1@-,%d1
     17d0:	a6e1 1642      	macw %d2u,%d1l,>>,%a1@-,%a3
     17d4:	a4a1 1642      	macw %d2u,%d1l,>>,%a1@-,%d2
@@ -1400,14 +1399,14 @@ Disassembly of section .text:
     1820:	a6da a0ad      	macw %a5l,%a2u,%a2@\+&,%a3
     1824:	a49a a0ad      	macw %a5l,%a2u,%a2@\+&,%d2
     1828:	aeda a0ad      	macw %a5l,%a2u,%a2@\+&,%sp
-    182c:	a2ae a08d 000a 	macw %a5l,%a2u,%fp@\(10\),%d1
-    1832:	a6ee a08d 000a 	macw %a5l,%a2u,%fp@\(10\),%a3
-    1838:	a4ae a08d 000a 	macw %a5l,%a2u,%fp@\(10\),%d2
-    183e:	aeee a08d 000a 	macw %a5l,%a2u,%fp@\(10\),%sp
-    1844:	a2ae a0ad 000a 	macw %a5l,%a2u,%fp@\(10\)&,%d1
-    184a:	a6ee a0ad 000a 	macw %a5l,%a2u,%fp@\(10\)&,%a3
-    1850:	a4ae a0ad 000a 	macw %a5l,%a2u,%fp@\(10\)&,%d2
-    1856:	aeee a0ad 000a 	macw %a5l,%a2u,%fp@\(10\)&,%sp
+    182c:	a2ae a08d 000a 	macw %a5l,%a2u,%(fp|a6)@\(10\),%d1
+    1832:	a6ee a08d 000a 	macw %a5l,%a2u,%(fp|a6)@\(10\),%a3
+    1838:	a4ae a08d 000a 	macw %a5l,%a2u,%(fp|a6)@\(10\),%d2
+    183e:	aeee a08d 000a 	macw %a5l,%a2u,%(fp|a6)@\(10\),%sp
+    1844:	a2ae a0ad 000a 	macw %a5l,%a2u,%(fp|a6)@\(10\)&,%d1
+    184a:	a6ee a0ad 000a 	macw %a5l,%a2u,%(fp|a6)@\(10\)&,%a3
+    1850:	a4ae a0ad 000a 	macw %a5l,%a2u,%(fp|a6)@\(10\)&,%d2
+    1856:	aeee a0ad 000a 	macw %a5l,%a2u,%(fp|a6)@\(10\)&,%sp
     185c:	a2a1 a08d      	macw %a5l,%a2u,%a1@-,%d1
     1860:	a6e1 a08d      	macw %a5l,%a2u,%a1@-,%a3
     1864:	a4a1 a08d      	macw %a5l,%a2u,%a1@-,%d2
@@ -1432,14 +1431,14 @@ Disassembly of section .text:
     18b0:	a6da a2ad      	macw %a5l,%a2u,<<,%a2@\+&,%a3
     18b4:	a49a a2ad      	macw %a5l,%a2u,<<,%a2@\+&,%d2
     18b8:	aeda a2ad      	macw %a5l,%a2u,<<,%a2@\+&,%sp
-    18bc:	a2ae a28d 000a 	macw %a5l,%a2u,<<,%fp@\(10\),%d1
-    18c2:	a6ee a28d 000a 	macw %a5l,%a2u,<<,%fp@\(10\),%a3
-    18c8:	a4ae a28d 000a 	macw %a5l,%a2u,<<,%fp@\(10\),%d2
-    18ce:	aeee a28d 000a 	macw %a5l,%a2u,<<,%fp@\(10\),%sp
-    18d4:	a2ae a2ad 000a 	macw %a5l,%a2u,<<,%fp@\(10\)&,%d1
-    18da:	a6ee a2ad 000a 	macw %a5l,%a2u,<<,%fp@\(10\)&,%a3
-    18e0:	a4ae a2ad 000a 	macw %a5l,%a2u,<<,%fp@\(10\)&,%d2
-    18e6:	aeee a2ad 000a 	macw %a5l,%a2u,<<,%fp@\(10\)&,%sp
+    18bc:	a2ae a28d 000a 	macw %a5l,%a2u,<<,%(fp|a6)@\(10\),%d1
+    18c2:	a6ee a28d 000a 	macw %a5l,%a2u,<<,%(fp|a6)@\(10\),%a3
+    18c8:	a4ae a28d 000a 	macw %a5l,%a2u,<<,%(fp|a6)@\(10\),%d2
+    18ce:	aeee a28d 000a 	macw %a5l,%a2u,<<,%(fp|a6)@\(10\),%sp
+    18d4:	a2ae a2ad 000a 	macw %a5l,%a2u,<<,%(fp|a6)@\(10\)&,%d1
+    18da:	a6ee a2ad 000a 	macw %a5l,%a2u,<<,%(fp|a6)@\(10\)&,%a3
+    18e0:	a4ae a2ad 000a 	macw %a5l,%a2u,<<,%(fp|a6)@\(10\)&,%d2
+    18e6:	aeee a2ad 000a 	macw %a5l,%a2u,<<,%(fp|a6)@\(10\)&,%sp
     18ec:	a2a1 a28d      	macw %a5l,%a2u,<<,%a1@-,%d1
     18f0:	a6e1 a28d      	macw %a5l,%a2u,<<,%a1@-,%a3
     18f4:	a4a1 a28d      	macw %a5l,%a2u,<<,%a1@-,%d2
@@ -1464,14 +1463,14 @@ Disassembly of section .text:
     1940:	a6da a6ad      	macw %a5l,%a2u,>>,%a2@\+&,%a3
     1944:	a49a a6ad      	macw %a5l,%a2u,>>,%a2@\+&,%d2
     1948:	aeda a6ad      	macw %a5l,%a2u,>>,%a2@\+&,%sp
-    194c:	a2ae a68d 000a 	macw %a5l,%a2u,>>,%fp@\(10\),%d1
-    1952:	a6ee a68d 000a 	macw %a5l,%a2u,>>,%fp@\(10\),%a3
-    1958:	a4ae a68d 000a 	macw %a5l,%a2u,>>,%fp@\(10\),%d2
-    195e:	aeee a68d 000a 	macw %a5l,%a2u,>>,%fp@\(10\),%sp
-    1964:	a2ae a6ad 000a 	macw %a5l,%a2u,>>,%fp@\(10\)&,%d1
-    196a:	a6ee a6ad 000a 	macw %a5l,%a2u,>>,%fp@\(10\)&,%a3
-    1970:	a4ae a6ad 000a 	macw %a5l,%a2u,>>,%fp@\(10\)&,%d2
-    1976:	aeee a6ad 000a 	macw %a5l,%a2u,>>,%fp@\(10\)&,%sp
+    194c:	a2ae a68d 000a 	macw %a5l,%a2u,>>,%(fp|a6)@\(10\),%d1
+    1952:	a6ee a68d 000a 	macw %a5l,%a2u,>>,%(fp|a6)@\(10\),%a3
+    1958:	a4ae a68d 000a 	macw %a5l,%a2u,>>,%(fp|a6)@\(10\),%d2
+    195e:	aeee a68d 000a 	macw %a5l,%a2u,>>,%(fp|a6)@\(10\),%sp
+    1964:	a2ae a6ad 000a 	macw %a5l,%a2u,>>,%(fp|a6)@\(10\)&,%d1
+    196a:	a6ee a6ad 000a 	macw %a5l,%a2u,>>,%(fp|a6)@\(10\)&,%a3
+    1970:	a4ae a6ad 000a 	macw %a5l,%a2u,>>,%(fp|a6)@\(10\)&,%d2
+    1976:	aeee a6ad 000a 	macw %a5l,%a2u,>>,%(fp|a6)@\(10\)&,%sp
     197c:	a2a1 a68d      	macw %a5l,%a2u,>>,%a1@-,%d1
     1980:	a6e1 a68d      	macw %a5l,%a2u,>>,%a1@-,%a3
     1984:	a4a1 a68d      	macw %a5l,%a2u,>>,%a1@-,%d2
@@ -1496,14 +1495,14 @@ Disassembly of section .text:
     19d0:	a6da a2ad      	macw %a5l,%a2u,<<,%a2@\+&,%a3
     19d4:	a49a a2ad      	macw %a5l,%a2u,<<,%a2@\+&,%d2
     19d8:	aeda a2ad      	macw %a5l,%a2u,<<,%a2@\+&,%sp
-    19dc:	a2ae a28d 000a 	macw %a5l,%a2u,<<,%fp@\(10\),%d1
-    19e2:	a6ee a28d 000a 	macw %a5l,%a2u,<<,%fp@\(10\),%a3
-    19e8:	a4ae a28d 000a 	macw %a5l,%a2u,<<,%fp@\(10\),%d2
-    19ee:	aeee a28d 000a 	macw %a5l,%a2u,<<,%fp@\(10\),%sp
-    19f4:	a2ae a2ad 000a 	macw %a5l,%a2u,<<,%fp@\(10\)&,%d1
-    19fa:	a6ee a2ad 000a 	macw %a5l,%a2u,<<,%fp@\(10\)&,%a3
-    1a00:	a4ae a2ad 000a 	macw %a5l,%a2u,<<,%fp@\(10\)&,%d2
-    1a06:	aeee a2ad 000a 	macw %a5l,%a2u,<<,%fp@\(10\)&,%sp
+    19dc:	a2ae a28d 000a 	macw %a5l,%a2u,<<,%(fp|a6)@\(10\),%d1
+    19e2:	a6ee a28d 000a 	macw %a5l,%a2u,<<,%(fp|a6)@\(10\),%a3
+    19e8:	a4ae a28d 000a 	macw %a5l,%a2u,<<,%(fp|a6)@\(10\),%d2
+    19ee:	aeee a28d 000a 	macw %a5l,%a2u,<<,%(fp|a6)@\(10\),%sp
+    19f4:	a2ae a2ad 000a 	macw %a5l,%a2u,<<,%(fp|a6)@\(10\)&,%d1
+    19fa:	a6ee a2ad 000a 	macw %a5l,%a2u,<<,%(fp|a6)@\(10\)&,%a3
+    1a00:	a4ae a2ad 000a 	macw %a5l,%a2u,<<,%(fp|a6)@\(10\)&,%d2
+    1a06:	aeee a2ad 000a 	macw %a5l,%a2u,<<,%(fp|a6)@\(10\)&,%sp
     1a0c:	a2a1 a28d      	macw %a5l,%a2u,<<,%a1@-,%d1
     1a10:	a6e1 a28d      	macw %a5l,%a2u,<<,%a1@-,%a3
     1a14:	a4a1 a28d      	macw %a5l,%a2u,<<,%a1@-,%d2
@@ -1528,14 +1527,14 @@ Disassembly of section .text:
     1a60:	a6da a6ad      	macw %a5l,%a2u,>>,%a2@\+&,%a3
     1a64:	a49a a6ad      	macw %a5l,%a2u,>>,%a2@\+&,%d2
     1a68:	aeda a6ad      	macw %a5l,%a2u,>>,%a2@\+&,%sp
-    1a6c:	a2ae a68d 000a 	macw %a5l,%a2u,>>,%fp@\(10\),%d1
-    1a72:	a6ee a68d 000a 	macw %a5l,%a2u,>>,%fp@\(10\),%a3
-    1a78:	a4ae a68d 000a 	macw %a5l,%a2u,>>,%fp@\(10\),%d2
-    1a7e:	aeee a68d 000a 	macw %a5l,%a2u,>>,%fp@\(10\),%sp
-    1a84:	a2ae a6ad 000a 	macw %a5l,%a2u,>>,%fp@\(10\)&,%d1
-    1a8a:	a6ee a6ad 000a 	macw %a5l,%a2u,>>,%fp@\(10\)&,%a3
-    1a90:	a4ae a6ad 000a 	macw %a5l,%a2u,>>,%fp@\(10\)&,%d2
-    1a96:	aeee a6ad 000a 	macw %a5l,%a2u,>>,%fp@\(10\)&,%sp
+    1a6c:	a2ae a68d 000a 	macw %a5l,%a2u,>>,%(fp|a6)@\(10\),%d1
+    1a72:	a6ee a68d 000a 	macw %a5l,%a2u,>>,%(fp|a6)@\(10\),%a3
+    1a78:	a4ae a68d 000a 	macw %a5l,%a2u,>>,%(fp|a6)@\(10\),%d2
+    1a7e:	aeee a68d 000a 	macw %a5l,%a2u,>>,%(fp|a6)@\(10\),%sp
+    1a84:	a2ae a6ad 000a 	macw %a5l,%a2u,>>,%(fp|a6)@\(10\)&,%d1
+    1a8a:	a6ee a6ad 000a 	macw %a5l,%a2u,>>,%(fp|a6)@\(10\)&,%a3
+    1a90:	a4ae a6ad 000a 	macw %a5l,%a2u,>>,%(fp|a6)@\(10\)&,%d2
+    1a96:	aeee a6ad 000a 	macw %a5l,%a2u,>>,%(fp|a6)@\(10\)&,%sp
     1a9c:	a2a1 a68d      	macw %a5l,%a2u,>>,%a1@-,%d1
     1aa0:	a6e1 a68d      	macw %a5l,%a2u,>>,%a1@-,%a3
     1aa4:	a4a1 a68d      	macw %a5l,%a2u,>>,%a1@-,%d2
@@ -1560,14 +1559,14 @@ Disassembly of section .text:
     1af0:	a6da 302d      	macw %a5l,%d3l,%a2@\+&,%a3
     1af4:	a49a 302d      	macw %a5l,%d3l,%a2@\+&,%d2
     1af8:	aeda 302d      	macw %a5l,%d3l,%a2@\+&,%sp
-    1afc:	a2ae 300d 000a 	macw %a5l,%d3l,%fp@\(10\),%d1
-    1b02:	a6ee 300d 000a 	macw %a5l,%d3l,%fp@\(10\),%a3
-    1b08:	a4ae 300d 000a 	macw %a5l,%d3l,%fp@\(10\),%d2
-    1b0e:	aeee 300d 000a 	macw %a5l,%d3l,%fp@\(10\),%sp
-    1b14:	a2ae 302d 000a 	macw %a5l,%d3l,%fp@\(10\)&,%d1
-    1b1a:	a6ee 302d 000a 	macw %a5l,%d3l,%fp@\(10\)&,%a3
-    1b20:	a4ae 302d 000a 	macw %a5l,%d3l,%fp@\(10\)&,%d2
-    1b26:	aeee 302d 000a 	macw %a5l,%d3l,%fp@\(10\)&,%sp
+    1afc:	a2ae 300d 000a 	macw %a5l,%d3l,%(fp|a6)@\(10\),%d1
+    1b02:	a6ee 300d 000a 	macw %a5l,%d3l,%(fp|a6)@\(10\),%a3
+    1b08:	a4ae 300d 000a 	macw %a5l,%d3l,%(fp|a6)@\(10\),%d2
+    1b0e:	aeee 300d 000a 	macw %a5l,%d3l,%(fp|a6)@\(10\),%sp
+    1b14:	a2ae 302d 000a 	macw %a5l,%d3l,%(fp|a6)@\(10\)&,%d1
+    1b1a:	a6ee 302d 000a 	macw %a5l,%d3l,%(fp|a6)@\(10\)&,%a3
+    1b20:	a4ae 302d 000a 	macw %a5l,%d3l,%(fp|a6)@\(10\)&,%d2
+    1b26:	aeee 302d 000a 	macw %a5l,%d3l,%(fp|a6)@\(10\)&,%sp
     1b2c:	a2a1 300d      	macw %a5l,%d3l,%a1@-,%d1
     1b30:	a6e1 300d      	macw %a5l,%d3l,%a1@-,%a3
     1b34:	a4a1 300d      	macw %a5l,%d3l,%a1@-,%d2
@@ -1592,14 +1591,14 @@ Disassembly of section .text:
     1b80:	a6da 322d      	macw %a5l,%d3l,<<,%a2@\+&,%a3
     1b84:	a49a 322d      	macw %a5l,%d3l,<<,%a2@\+&,%d2
     1b88:	aeda 322d      	macw %a5l,%d3l,<<,%a2@\+&,%sp
-    1b8c:	a2ae 320d 000a 	macw %a5l,%d3l,<<,%fp@\(10\),%d1
-    1b92:	a6ee 320d 000a 	macw %a5l,%d3l,<<,%fp@\(10\),%a3
-    1b98:	a4ae 320d 000a 	macw %a5l,%d3l,<<,%fp@\(10\),%d2
-    1b9e:	aeee 320d 000a 	macw %a5l,%d3l,<<,%fp@\(10\),%sp
-    1ba4:	a2ae 322d 000a 	macw %a5l,%d3l,<<,%fp@\(10\)&,%d1
-    1baa:	a6ee 322d 000a 	macw %a5l,%d3l,<<,%fp@\(10\)&,%a3
-    1bb0:	a4ae 322d 000a 	macw %a5l,%d3l,<<,%fp@\(10\)&,%d2
-    1bb6:	aeee 322d 000a 	macw %a5l,%d3l,<<,%fp@\(10\)&,%sp
+    1b8c:	a2ae 320d 000a 	macw %a5l,%d3l,<<,%(fp|a6)@\(10\),%d1
+    1b92:	a6ee 320d 000a 	macw %a5l,%d3l,<<,%(fp|a6)@\(10\),%a3
+    1b98:	a4ae 320d 000a 	macw %a5l,%d3l,<<,%(fp|a6)@\(10\),%d2
+    1b9e:	aeee 320d 000a 	macw %a5l,%d3l,<<,%(fp|a6)@\(10\),%sp
+    1ba4:	a2ae 322d 000a 	macw %a5l,%d3l,<<,%(fp|a6)@\(10\)&,%d1
+    1baa:	a6ee 322d 000a 	macw %a5l,%d3l,<<,%(fp|a6)@\(10\)&,%a3
+    1bb0:	a4ae 322d 000a 	macw %a5l,%d3l,<<,%(fp|a6)@\(10\)&,%d2
+    1bb6:	aeee 322d 000a 	macw %a5l,%d3l,<<,%(fp|a6)@\(10\)&,%sp
     1bbc:	a2a1 320d      	macw %a5l,%d3l,<<,%a1@-,%d1
     1bc0:	a6e1 320d      	macw %a5l,%d3l,<<,%a1@-,%a3
     1bc4:	a4a1 320d      	macw %a5l,%d3l,<<,%a1@-,%d2
@@ -1624,14 +1623,14 @@ Disassembly of section .text:
     1c10:	a6da 362d      	macw %a5l,%d3l,>>,%a2@\+&,%a3
     1c14:	a49a 362d      	macw %a5l,%d3l,>>,%a2@\+&,%d2
     1c18:	aeda 362d      	macw %a5l,%d3l,>>,%a2@\+&,%sp
-    1c1c:	a2ae 360d 000a 	macw %a5l,%d3l,>>,%fp@\(10\),%d1
-    1c22:	a6ee 360d 000a 	macw %a5l,%d3l,>>,%fp@\(10\),%a3
-    1c28:	a4ae 360d 000a 	macw %a5l,%d3l,>>,%fp@\(10\),%d2
-    1c2e:	aeee 360d 000a 	macw %a5l,%d3l,>>,%fp@\(10\),%sp
-    1c34:	a2ae 362d 000a 	macw %a5l,%d3l,>>,%fp@\(10\)&,%d1
-    1c3a:	a6ee 362d 000a 	macw %a5l,%d3l,>>,%fp@\(10\)&,%a3
-    1c40:	a4ae 362d 000a 	macw %a5l,%d3l,>>,%fp@\(10\)&,%d2
-    1c46:	aeee 362d 000a 	macw %a5l,%d3l,>>,%fp@\(10\)&,%sp
+    1c1c:	a2ae 360d 000a 	macw %a5l,%d3l,>>,%(fp|a6)@\(10\),%d1
+    1c22:	a6ee 360d 000a 	macw %a5l,%d3l,>>,%(fp|a6)@\(10\),%a3
+    1c28:	a4ae 360d 000a 	macw %a5l,%d3l,>>,%(fp|a6)@\(10\),%d2
+    1c2e:	aeee 360d 000a 	macw %a5l,%d3l,>>,%(fp|a6)@\(10\),%sp
+    1c34:	a2ae 362d 000a 	macw %a5l,%d3l,>>,%(fp|a6)@\(10\)&,%d1
+    1c3a:	a6ee 362d 000a 	macw %a5l,%d3l,>>,%(fp|a6)@\(10\)&,%a3
+    1c40:	a4ae 362d 000a 	macw %a5l,%d3l,>>,%(fp|a6)@\(10\)&,%d2
+    1c46:	aeee 362d 000a 	macw %a5l,%d3l,>>,%(fp|a6)@\(10\)&,%sp
     1c4c:	a2a1 360d      	macw %a5l,%d3l,>>,%a1@-,%d1
     1c50:	a6e1 360d      	macw %a5l,%d3l,>>,%a1@-,%a3
     1c54:	a4a1 360d      	macw %a5l,%d3l,>>,%a1@-,%d2
@@ -1656,14 +1655,14 @@ Disassembly of section .text:
     1ca0:	a6da 322d      	macw %a5l,%d3l,<<,%a2@\+&,%a3
     1ca4:	a49a 322d      	macw %a5l,%d3l,<<,%a2@\+&,%d2
     1ca8:	aeda 322d      	macw %a5l,%d3l,<<,%a2@\+&,%sp
-    1cac:	a2ae 320d 000a 	macw %a5l,%d3l,<<,%fp@\(10\),%d1
-    1cb2:	a6ee 320d 000a 	macw %a5l,%d3l,<<,%fp@\(10\),%a3
-    1cb8:	a4ae 320d 000a 	macw %a5l,%d3l,<<,%fp@\(10\),%d2
-    1cbe:	aeee 320d 000a 	macw %a5l,%d3l,<<,%fp@\(10\),%sp
-    1cc4:	a2ae 322d 000a 	macw %a5l,%d3l,<<,%fp@\(10\)&,%d1
-    1cca:	a6ee 322d 000a 	macw %a5l,%d3l,<<,%fp@\(10\)&,%a3
-    1cd0:	a4ae 322d 000a 	macw %a5l,%d3l,<<,%fp@\(10\)&,%d2
-    1cd6:	aeee 322d 000a 	macw %a5l,%d3l,<<,%fp@\(10\)&,%sp
+    1cac:	a2ae 320d 000a 	macw %a5l,%d3l,<<,%(fp|a6)@\(10\),%d1
+    1cb2:	a6ee 320d 000a 	macw %a5l,%d3l,<<,%(fp|a6)@\(10\),%a3
+    1cb8:	a4ae 320d 000a 	macw %a5l,%d3l,<<,%(fp|a6)@\(10\),%d2
+    1cbe:	aeee 320d 000a 	macw %a5l,%d3l,<<,%(fp|a6)@\(10\),%sp
+    1cc4:	a2ae 322d 000a 	macw %a5l,%d3l,<<,%(fp|a6)@\(10\)&,%d1
+    1cca:	a6ee 322d 000a 	macw %a5l,%d3l,<<,%(fp|a6)@\(10\)&,%a3
+    1cd0:	a4ae 322d 000a 	macw %a5l,%d3l,<<,%(fp|a6)@\(10\)&,%d2
+    1cd6:	aeee 322d 000a 	macw %a5l,%d3l,<<,%(fp|a6)@\(10\)&,%sp
     1cdc:	a2a1 320d      	macw %a5l,%d3l,<<,%a1@-,%d1
     1ce0:	a6e1 320d      	macw %a5l,%d3l,<<,%a1@-,%a3
     1ce4:	a4a1 320d      	macw %a5l,%d3l,<<,%a1@-,%d2
@@ -1688,14 +1687,14 @@ Disassembly of section .text:
     1d30:	a6da 362d      	macw %a5l,%d3l,>>,%a2@\+&,%a3
     1d34:	a49a 362d      	macw %a5l,%d3l,>>,%a2@\+&,%d2
     1d38:	aeda 362d      	macw %a5l,%d3l,>>,%a2@\+&,%sp
-    1d3c:	a2ae 360d 000a 	macw %a5l,%d3l,>>,%fp@\(10\),%d1
-    1d42:	a6ee 360d 000a 	macw %a5l,%d3l,>>,%fp@\(10\),%a3
-    1d48:	a4ae 360d 000a 	macw %a5l,%d3l,>>,%fp@\(10\),%d2
-    1d4e:	aeee 360d 000a 	macw %a5l,%d3l,>>,%fp@\(10\),%sp
-    1d54:	a2ae 362d 000a 	macw %a5l,%d3l,>>,%fp@\(10\)&,%d1
-    1d5a:	a6ee 362d 000a 	macw %a5l,%d3l,>>,%fp@\(10\)&,%a3
-    1d60:	a4ae 362d 000a 	macw %a5l,%d3l,>>,%fp@\(10\)&,%d2
-    1d66:	aeee 362d 000a 	macw %a5l,%d3l,>>,%fp@\(10\)&,%sp
+    1d3c:	a2ae 360d 000a 	macw %a5l,%d3l,>>,%(fp|a6)@\(10\),%d1
+    1d42:	a6ee 360d 000a 	macw %a5l,%d3l,>>,%(fp|a6)@\(10\),%a3
+    1d48:	a4ae 360d 000a 	macw %a5l,%d3l,>>,%(fp|a6)@\(10\),%d2
+    1d4e:	aeee 360d 000a 	macw %a5l,%d3l,>>,%(fp|a6)@\(10\),%sp
+    1d54:	a2ae 362d 000a 	macw %a5l,%d3l,>>,%(fp|a6)@\(10\)&,%d1
+    1d5a:	a6ee 362d 000a 	macw %a5l,%d3l,>>,%(fp|a6)@\(10\)&,%a3
+    1d60:	a4ae 362d 000a 	macw %a5l,%d3l,>>,%(fp|a6)@\(10\)&,%d2
+    1d66:	aeee 362d 000a 	macw %a5l,%d3l,>>,%(fp|a6)@\(10\)&,%sp
     1d6c:	a2a1 360d      	macw %a5l,%d3l,>>,%a1@-,%d1
     1d70:	a6e1 360d      	macw %a5l,%d3l,>>,%a1@-,%a3
     1d74:	a4a1 360d      	macw %a5l,%d3l,>>,%a1@-,%d2
@@ -1720,14 +1719,14 @@ Disassembly of section .text:
     1dc0:	a6da f0ad      	macw %a5l,%a7u,%a2@\+&,%a3
     1dc4:	a49a f0ad      	macw %a5l,%a7u,%a2@\+&,%d2
     1dc8:	aeda f0ad      	macw %a5l,%a7u,%a2@\+&,%sp
-    1dcc:	a2ae f08d 000a 	macw %a5l,%a7u,%fp@\(10\),%d1
-    1dd2:	a6ee f08d 000a 	macw %a5l,%a7u,%fp@\(10\),%a3
-    1dd8:	a4ae f08d 000a 	macw %a5l,%a7u,%fp@\(10\),%d2
-    1dde:	aeee f08d 000a 	macw %a5l,%a7u,%fp@\(10\),%sp
-    1de4:	a2ae f0ad 000a 	macw %a5l,%a7u,%fp@\(10\)&,%d1
-    1dea:	a6ee f0ad 000a 	macw %a5l,%a7u,%fp@\(10\)&,%a3
-    1df0:	a4ae f0ad 000a 	macw %a5l,%a7u,%fp@\(10\)&,%d2
-    1df6:	aeee f0ad 000a 	macw %a5l,%a7u,%fp@\(10\)&,%sp
+    1dcc:	a2ae f08d 000a 	macw %a5l,%a7u,%(fp|a6)@\(10\),%d1
+    1dd2:	a6ee f08d 000a 	macw %a5l,%a7u,%(fp|a6)@\(10\),%a3
+    1dd8:	a4ae f08d 000a 	macw %a5l,%a7u,%(fp|a6)@\(10\),%d2
+    1dde:	aeee f08d 000a 	macw %a5l,%a7u,%(fp|a6)@\(10\),%sp
+    1de4:	a2ae f0ad 000a 	macw %a5l,%a7u,%(fp|a6)@\(10\)&,%d1
+    1dea:	a6ee f0ad 000a 	macw %a5l,%a7u,%(fp|a6)@\(10\)&,%a3
+    1df0:	a4ae f0ad 000a 	macw %a5l,%a7u,%(fp|a6)@\(10\)&,%d2
+    1df6:	aeee f0ad 000a 	macw %a5l,%a7u,%(fp|a6)@\(10\)&,%sp
     1dfc:	a2a1 f08d      	macw %a5l,%a7u,%a1@-,%d1
     1e00:	a6e1 f08d      	macw %a5l,%a7u,%a1@-,%a3
     1e04:	a4a1 f08d      	macw %a5l,%a7u,%a1@-,%d2
@@ -1752,14 +1751,14 @@ Disassembly of section .text:
     1e50:	a6da f2ad      	macw %a5l,%a7u,<<,%a2@\+&,%a3
     1e54:	a49a f2ad      	macw %a5l,%a7u,<<,%a2@\+&,%d2
     1e58:	aeda f2ad      	macw %a5l,%a7u,<<,%a2@\+&,%sp
-    1e5c:	a2ae f28d 000a 	macw %a5l,%a7u,<<,%fp@\(10\),%d1
-    1e62:	a6ee f28d 000a 	macw %a5l,%a7u,<<,%fp@\(10\),%a3
-    1e68:	a4ae f28d 000a 	macw %a5l,%a7u,<<,%fp@\(10\),%d2
-    1e6e:	aeee f28d 000a 	macw %a5l,%a7u,<<,%fp@\(10\),%sp
-    1e74:	a2ae f2ad 000a 	macw %a5l,%a7u,<<,%fp@\(10\)&,%d1
-    1e7a:	a6ee f2ad 000a 	macw %a5l,%a7u,<<,%fp@\(10\)&,%a3
-    1e80:	a4ae f2ad 000a 	macw %a5l,%a7u,<<,%fp@\(10\)&,%d2
-    1e86:	aeee f2ad 000a 	macw %a5l,%a7u,<<,%fp@\(10\)&,%sp
+    1e5c:	a2ae f28d 000a 	macw %a5l,%a7u,<<,%(fp|a6)@\(10\),%d1
+    1e62:	a6ee f28d 000a 	macw %a5l,%a7u,<<,%(fp|a6)@\(10\),%a3
+    1e68:	a4ae f28d 000a 	macw %a5l,%a7u,<<,%(fp|a6)@\(10\),%d2
+    1e6e:	aeee f28d 000a 	macw %a5l,%a7u,<<,%(fp|a6)@\(10\),%sp
+    1e74:	a2ae f2ad 000a 	macw %a5l,%a7u,<<,%(fp|a6)@\(10\)&,%d1
+    1e7a:	a6ee f2ad 000a 	macw %a5l,%a7u,<<,%(fp|a6)@\(10\)&,%a3
+    1e80:	a4ae f2ad 000a 	macw %a5l,%a7u,<<,%(fp|a6)@\(10\)&,%d2
+    1e86:	aeee f2ad 000a 	macw %a5l,%a7u,<<,%(fp|a6)@\(10\)&,%sp
     1e8c:	a2a1 f28d      	macw %a5l,%a7u,<<,%a1@-,%d1
     1e90:	a6e1 f28d      	macw %a5l,%a7u,<<,%a1@-,%a3
     1e94:	a4a1 f28d      	macw %a5l,%a7u,<<,%a1@-,%d2
@@ -1784,14 +1783,14 @@ Disassembly of section .text:
     1ee0:	a6da f6ad      	macw %a5l,%a7u,>>,%a2@\+&,%a3
     1ee4:	a49a f6ad      	macw %a5l,%a7u,>>,%a2@\+&,%d2
     1ee8:	aeda f6ad      	macw %a5l,%a7u,>>,%a2@\+&,%sp
-    1eec:	a2ae f68d 000a 	macw %a5l,%a7u,>>,%fp@\(10\),%d1
-    1ef2:	a6ee f68d 000a 	macw %a5l,%a7u,>>,%fp@\(10\),%a3
-    1ef8:	a4ae f68d 000a 	macw %a5l,%a7u,>>,%fp@\(10\),%d2
-    1efe:	aeee f68d 000a 	macw %a5l,%a7u,>>,%fp@\(10\),%sp
-    1f04:	a2ae f6ad 000a 	macw %a5l,%a7u,>>,%fp@\(10\)&,%d1
-    1f0a:	a6ee f6ad 000a 	macw %a5l,%a7u,>>,%fp@\(10\)&,%a3
-    1f10:	a4ae f6ad 000a 	macw %a5l,%a7u,>>,%fp@\(10\)&,%d2
-    1f16:	aeee f6ad 000a 	macw %a5l,%a7u,>>,%fp@\(10\)&,%sp
+    1eec:	a2ae f68d 000a 	macw %a5l,%a7u,>>,%(fp|a6)@\(10\),%d1
+    1ef2:	a6ee f68d 000a 	macw %a5l,%a7u,>>,%(fp|a6)@\(10\),%a3
+    1ef8:	a4ae f68d 000a 	macw %a5l,%a7u,>>,%(fp|a6)@\(10\),%d2
+    1efe:	aeee f68d 000a 	macw %a5l,%a7u,>>,%(fp|a6)@\(10\),%sp
+    1f04:	a2ae f6ad 000a 	macw %a5l,%a7u,>>,%(fp|a6)@\(10\)&,%d1
+    1f0a:	a6ee f6ad 000a 	macw %a5l,%a7u,>>,%(fp|a6)@\(10\)&,%a3
+    1f10:	a4ae f6ad 000a 	macw %a5l,%a7u,>>,%(fp|a6)@\(10\)&,%d2
+    1f16:	aeee f6ad 000a 	macw %a5l,%a7u,>>,%(fp|a6)@\(10\)&,%sp
     1f1c:	a2a1 f68d      	macw %a5l,%a7u,>>,%a1@-,%d1
     1f20:	a6e1 f68d      	macw %a5l,%a7u,>>,%a1@-,%a3
     1f24:	a4a1 f68d      	macw %a5l,%a7u,>>,%a1@-,%d2
@@ -1816,14 +1815,14 @@ Disassembly of section .text:
     1f70:	a6da f2ad      	macw %a5l,%a7u,<<,%a2@\+&,%a3
     1f74:	a49a f2ad      	macw %a5l,%a7u,<<,%a2@\+&,%d2
     1f78:	aeda f2ad      	macw %a5l,%a7u,<<,%a2@\+&,%sp
-    1f7c:	a2ae f28d 000a 	macw %a5l,%a7u,<<,%fp@\(10\),%d1
-    1f82:	a6ee f28d 000a 	macw %a5l,%a7u,<<,%fp@\(10\),%a3
-    1f88:	a4ae f28d 000a 	macw %a5l,%a7u,<<,%fp@\(10\),%d2
-    1f8e:	aeee f28d 000a 	macw %a5l,%a7u,<<,%fp@\(10\),%sp
-    1f94:	a2ae f2ad 000a 	macw %a5l,%a7u,<<,%fp@\(10\)&,%d1
-    1f9a:	a6ee f2ad 000a 	macw %a5l,%a7u,<<,%fp@\(10\)&,%a3
-    1fa0:	a4ae f2ad 000a 	macw %a5l,%a7u,<<,%fp@\(10\)&,%d2
-    1fa6:	aeee f2ad 000a 	macw %a5l,%a7u,<<,%fp@\(10\)&,%sp
+    1f7c:	a2ae f28d 000a 	macw %a5l,%a7u,<<,%(fp|a6)@\(10\),%d1
+    1f82:	a6ee f28d 000a 	macw %a5l,%a7u,<<,%(fp|a6)@\(10\),%a3
+    1f88:	a4ae f28d 000a 	macw %a5l,%a7u,<<,%(fp|a6)@\(10\),%d2
+    1f8e:	aeee f28d 000a 	macw %a5l,%a7u,<<,%(fp|a6)@\(10\),%sp
+    1f94:	a2ae f2ad 000a 	macw %a5l,%a7u,<<,%(fp|a6)@\(10\)&,%d1
+    1f9a:	a6ee f2ad 000a 	macw %a5l,%a7u,<<,%(fp|a6)@\(10\)&,%a3
+    1fa0:	a4ae f2ad 000a 	macw %a5l,%a7u,<<,%(fp|a6)@\(10\)&,%d2
+    1fa6:	aeee f2ad 000a 	macw %a5l,%a7u,<<,%(fp|a6)@\(10\)&,%sp
     1fac:	a2a1 f28d      	macw %a5l,%a7u,<<,%a1@-,%d1
     1fb0:	a6e1 f28d      	macw %a5l,%a7u,<<,%a1@-,%a3
     1fb4:	a4a1 f28d      	macw %a5l,%a7u,<<,%a1@-,%d2
@@ -1848,14 +1847,14 @@ Disassembly of section .text:
     2000:	a6da f6ad      	macw %a5l,%a7u,>>,%a2@\+&,%a3
     2004:	a49a f6ad      	macw %a5l,%a7u,>>,%a2@\+&,%d2
     2008:	aeda f6ad      	macw %a5l,%a7u,>>,%a2@\+&,%sp
-    200c:	a2ae f68d 000a 	macw %a5l,%a7u,>>,%fp@\(10\),%d1
-    2012:	a6ee f68d 000a 	macw %a5l,%a7u,>>,%fp@\(10\),%a3
-    2018:	a4ae f68d 000a 	macw %a5l,%a7u,>>,%fp@\(10\),%d2
-    201e:	aeee f68d 000a 	macw %a5l,%a7u,>>,%fp@\(10\),%sp
-    2024:	a2ae f6ad 000a 	macw %a5l,%a7u,>>,%fp@\(10\)&,%d1
-    202a:	a6ee f6ad 000a 	macw %a5l,%a7u,>>,%fp@\(10\)&,%a3
-    2030:	a4ae f6ad 000a 	macw %a5l,%a7u,>>,%fp@\(10\)&,%d2
-    2036:	aeee f6ad 000a 	macw %a5l,%a7u,>>,%fp@\(10\)&,%sp
+    200c:	a2ae f68d 000a 	macw %a5l,%a7u,>>,%(fp|a6)@\(10\),%d1
+    2012:	a6ee f68d 000a 	macw %a5l,%a7u,>>,%(fp|a6)@\(10\),%a3
+    2018:	a4ae f68d 000a 	macw %a5l,%a7u,>>,%(fp|a6)@\(10\),%d2
+    201e:	aeee f68d 000a 	macw %a5l,%a7u,>>,%(fp|a6)@\(10\),%sp
+    2024:	a2ae f6ad 000a 	macw %a5l,%a7u,>>,%(fp|a6)@\(10\)&,%d1
+    202a:	a6ee f6ad 000a 	macw %a5l,%a7u,>>,%(fp|a6)@\(10\)&,%a3
+    2030:	a4ae f6ad 000a 	macw %a5l,%a7u,>>,%(fp|a6)@\(10\)&,%d2
+    2036:	aeee f6ad 000a 	macw %a5l,%a7u,>>,%(fp|a6)@\(10\)&,%sp
     203c:	a2a1 f68d      	macw %a5l,%a7u,>>,%a1@-,%d1
     2040:	a6e1 f68d      	macw %a5l,%a7u,>>,%a1@-,%a3
     2044:	a4a1 f68d      	macw %a5l,%a7u,>>,%a1@-,%d2
@@ -1880,14 +1879,14 @@ Disassembly of section .text:
     2090:	a6da 102d      	macw %a5l,%d1l,%a2@\+&,%a3
     2094:	a49a 102d      	macw %a5l,%d1l,%a2@\+&,%d2
     2098:	aeda 102d      	macw %a5l,%d1l,%a2@\+&,%sp
-    209c:	a2ae 100d 000a 	macw %a5l,%d1l,%fp@\(10\),%d1
-    20a2:	a6ee 100d 000a 	macw %a5l,%d1l,%fp@\(10\),%a3
-    20a8:	a4ae 100d 000a 	macw %a5l,%d1l,%fp@\(10\),%d2
-    20ae:	aeee 100d 000a 	macw %a5l,%d1l,%fp@\(10\),%sp
-    20b4:	a2ae 102d 000a 	macw %a5l,%d1l,%fp@\(10\)&,%d1
-    20ba:	a6ee 102d 000a 	macw %a5l,%d1l,%fp@\(10\)&,%a3
-    20c0:	a4ae 102d 000a 	macw %a5l,%d1l,%fp@\(10\)&,%d2
-    20c6:	aeee 102d 000a 	macw %a5l,%d1l,%fp@\(10\)&,%sp
+    209c:	a2ae 100d 000a 	macw %a5l,%d1l,%(fp|a6)@\(10\),%d1
+    20a2:	a6ee 100d 000a 	macw %a5l,%d1l,%(fp|a6)@\(10\),%a3
+    20a8:	a4ae 100d 000a 	macw %a5l,%d1l,%(fp|a6)@\(10\),%d2
+    20ae:	aeee 100d 000a 	macw %a5l,%d1l,%(fp|a6)@\(10\),%sp
+    20b4:	a2ae 102d 000a 	macw %a5l,%d1l,%(fp|a6)@\(10\)&,%d1
+    20ba:	a6ee 102d 000a 	macw %a5l,%d1l,%(fp|a6)@\(10\)&,%a3
+    20c0:	a4ae 102d 000a 	macw %a5l,%d1l,%(fp|a6)@\(10\)&,%d2
+    20c6:	aeee 102d 000a 	macw %a5l,%d1l,%(fp|a6)@\(10\)&,%sp
     20cc:	a2a1 100d      	macw %a5l,%d1l,%a1@-,%d1
     20d0:	a6e1 100d      	macw %a5l,%d1l,%a1@-,%a3
     20d4:	a4a1 100d      	macw %a5l,%d1l,%a1@-,%d2
@@ -1912,14 +1911,14 @@ Disassembly of section .text:
     2120:	a6da 122d      	macw %a5l,%d1l,<<,%a2@\+&,%a3
     2124:	a49a 122d      	macw %a5l,%d1l,<<,%a2@\+&,%d2
     2128:	aeda 122d      	macw %a5l,%d1l,<<,%a2@\+&,%sp
-    212c:	a2ae 120d 000a 	macw %a5l,%d1l,<<,%fp@\(10\),%d1
-    2132:	a6ee 120d 000a 	macw %a5l,%d1l,<<,%fp@\(10\),%a3
-    2138:	a4ae 120d 000a 	macw %a5l,%d1l,<<,%fp@\(10\),%d2
-    213e:	aeee 120d 000a 	macw %a5l,%d1l,<<,%fp@\(10\),%sp
-    2144:	a2ae 122d 000a 	macw %a5l,%d1l,<<,%fp@\(10\)&,%d1
-    214a:	a6ee 122d 000a 	macw %a5l,%d1l,<<,%fp@\(10\)&,%a3
-    2150:	a4ae 122d 000a 	macw %a5l,%d1l,<<,%fp@\(10\)&,%d2
-    2156:	aeee 122d 000a 	macw %a5l,%d1l,<<,%fp@\(10\)&,%sp
+    212c:	a2ae 120d 000a 	macw %a5l,%d1l,<<,%(fp|a6)@\(10\),%d1
+    2132:	a6ee 120d 000a 	macw %a5l,%d1l,<<,%(fp|a6)@\(10\),%a3
+    2138:	a4ae 120d 000a 	macw %a5l,%d1l,<<,%(fp|a6)@\(10\),%d2
+    213e:	aeee 120d 000a 	macw %a5l,%d1l,<<,%(fp|a6)@\(10\),%sp
+    2144:	a2ae 122d 000a 	macw %a5l,%d1l,<<,%(fp|a6)@\(10\)&,%d1
+    214a:	a6ee 122d 000a 	macw %a5l,%d1l,<<,%(fp|a6)@\(10\)&,%a3
+    2150:	a4ae 122d 000a 	macw %a5l,%d1l,<<,%(fp|a6)@\(10\)&,%d2
+    2156:	aeee 122d 000a 	macw %a5l,%d1l,<<,%(fp|a6)@\(10\)&,%sp
     215c:	a2a1 120d      	macw %a5l,%d1l,<<,%a1@-,%d1
     2160:	a6e1 120d      	macw %a5l,%d1l,<<,%a1@-,%a3
     2164:	a4a1 120d      	macw %a5l,%d1l,<<,%a1@-,%d2
@@ -1944,14 +1943,14 @@ Disassembly of section .text:
     21b0:	a6da 162d      	macw %a5l,%d1l,>>,%a2@\+&,%a3
     21b4:	a49a 162d      	macw %a5l,%d1l,>>,%a2@\+&,%d2
     21b8:	aeda 162d      	macw %a5l,%d1l,>>,%a2@\+&,%sp
-    21bc:	a2ae 160d 000a 	macw %a5l,%d1l,>>,%fp@\(10\),%d1
-    21c2:	a6ee 160d 000a 	macw %a5l,%d1l,>>,%fp@\(10\),%a3
-    21c8:	a4ae 160d 000a 	macw %a5l,%d1l,>>,%fp@\(10\),%d2
-    21ce:	aeee 160d 000a 	macw %a5l,%d1l,>>,%fp@\(10\),%sp
-    21d4:	a2ae 162d 000a 	macw %a5l,%d1l,>>,%fp@\(10\)&,%d1
-    21da:	a6ee 162d 000a 	macw %a5l,%d1l,>>,%fp@\(10\)&,%a3
-    21e0:	a4ae 162d 000a 	macw %a5l,%d1l,>>,%fp@\(10\)&,%d2
-    21e6:	aeee 162d 000a 	macw %a5l,%d1l,>>,%fp@\(10\)&,%sp
+    21bc:	a2ae 160d 000a 	macw %a5l,%d1l,>>,%(fp|a6)@\(10\),%d1
+    21c2:	a6ee 160d 000a 	macw %a5l,%d1l,>>,%(fp|a6)@\(10\),%a3
+    21c8:	a4ae 160d 000a 	macw %a5l,%d1l,>>,%(fp|a6)@\(10\),%d2
+    21ce:	aeee 160d 000a 	macw %a5l,%d1l,>>,%(fp|a6)@\(10\),%sp
+    21d4:	a2ae 162d 000a 	macw %a5l,%d1l,>>,%(fp|a6)@\(10\)&,%d1
+    21da:	a6ee 162d 000a 	macw %a5l,%d1l,>>,%(fp|a6)@\(10\)&,%a3
+    21e0:	a4ae 162d 000a 	macw %a5l,%d1l,>>,%(fp|a6)@\(10\)&,%d2
+    21e6:	aeee 162d 000a 	macw %a5l,%d1l,>>,%(fp|a6)@\(10\)&,%sp
     21ec:	a2a1 160d      	macw %a5l,%d1l,>>,%a1@-,%d1
     21f0:	a6e1 160d      	macw %a5l,%d1l,>>,%a1@-,%a3
     21f4:	a4a1 160d      	macw %a5l,%d1l,>>,%a1@-,%d2
@@ -1976,14 +1975,14 @@ Disassembly of section .text:
     2240:	a6da 122d      	macw %a5l,%d1l,<<,%a2@\+&,%a3
     2244:	a49a 122d      	macw %a5l,%d1l,<<,%a2@\+&,%d2
     2248:	aeda 122d      	macw %a5l,%d1l,<<,%a2@\+&,%sp
-    224c:	a2ae 120d 000a 	macw %a5l,%d1l,<<,%fp@\(10\),%d1
-    2252:	a6ee 120d 000a 	macw %a5l,%d1l,<<,%fp@\(10\),%a3
-    2258:	a4ae 120d 000a 	macw %a5l,%d1l,<<,%fp@\(10\),%d2
-    225e:	aeee 120d 000a 	macw %a5l,%d1l,<<,%fp@\(10\),%sp
-    2264:	a2ae 122d 000a 	macw %a5l,%d1l,<<,%fp@\(10\)&,%d1
-    226a:	a6ee 122d 000a 	macw %a5l,%d1l,<<,%fp@\(10\)&,%a3
-    2270:	a4ae 122d 000a 	macw %a5l,%d1l,<<,%fp@\(10\)&,%d2
-    2276:	aeee 122d 000a 	macw %a5l,%d1l,<<,%fp@\(10\)&,%sp
+    224c:	a2ae 120d 000a 	macw %a5l,%d1l,<<,%(fp|a6)@\(10\),%d1
+    2252:	a6ee 120d 000a 	macw %a5l,%d1l,<<,%(fp|a6)@\(10\),%a3
+    2258:	a4ae 120d 000a 	macw %a5l,%d1l,<<,%(fp|a6)@\(10\),%d2
+    225e:	aeee 120d 000a 	macw %a5l,%d1l,<<,%(fp|a6)@\(10\),%sp
+    2264:	a2ae 122d 000a 	macw %a5l,%d1l,<<,%(fp|a6)@\(10\)&,%d1
+    226a:	a6ee 122d 000a 	macw %a5l,%d1l,<<,%(fp|a6)@\(10\)&,%a3
+    2270:	a4ae 122d 000a 	macw %a5l,%d1l,<<,%(fp|a6)@\(10\)&,%d2
+    2276:	aeee 122d 000a 	macw %a5l,%d1l,<<,%(fp|a6)@\(10\)&,%sp
     227c:	a2a1 120d      	macw %a5l,%d1l,<<,%a1@-,%d1
     2280:	a6e1 120d      	macw %a5l,%d1l,<<,%a1@-,%a3
     2284:	a4a1 120d      	macw %a5l,%d1l,<<,%a1@-,%d2
@@ -2008,14 +2007,14 @@ Disassembly of section .text:
     22d0:	a6da 162d      	macw %a5l,%d1l,>>,%a2@\+&,%a3
     22d4:	a49a 162d      	macw %a5l,%d1l,>>,%a2@\+&,%d2
     22d8:	aeda 162d      	macw %a5l,%d1l,>>,%a2@\+&,%sp
-    22dc:	a2ae 160d 000a 	macw %a5l,%d1l,>>,%fp@\(10\),%d1
-    22e2:	a6ee 160d 000a 	macw %a5l,%d1l,>>,%fp@\(10\),%a3
-    22e8:	a4ae 160d 000a 	macw %a5l,%d1l,>>,%fp@\(10\),%d2
-    22ee:	aeee 160d 000a 	macw %a5l,%d1l,>>,%fp@\(10\),%sp
-    22f4:	a2ae 162d 000a 	macw %a5l,%d1l,>>,%fp@\(10\)&,%d1
-    22fa:	a6ee 162d 000a 	macw %a5l,%d1l,>>,%fp@\(10\)&,%a3
-    2300:	a4ae 162d 000a 	macw %a5l,%d1l,>>,%fp@\(10\)&,%d2
-    2306:	aeee 162d 000a 	macw %a5l,%d1l,>>,%fp@\(10\)&,%sp
+    22dc:	a2ae 160d 000a 	macw %a5l,%d1l,>>,%(fp|a6)@\(10\),%d1
+    22e2:	a6ee 160d 000a 	macw %a5l,%d1l,>>,%(fp|a6)@\(10\),%a3
+    22e8:	a4ae 160d 000a 	macw %a5l,%d1l,>>,%(fp|a6)@\(10\),%d2
+    22ee:	aeee 160d 000a 	macw %a5l,%d1l,>>,%(fp|a6)@\(10\),%sp
+    22f4:	a2ae 162d 000a 	macw %a5l,%d1l,>>,%(fp|a6)@\(10\)&,%d1
+    22fa:	a6ee 162d 000a 	macw %a5l,%d1l,>>,%(fp|a6)@\(10\)&,%a3
+    2300:	a4ae 162d 000a 	macw %a5l,%d1l,>>,%(fp|a6)@\(10\)&,%d2
+    2306:	aeee 162d 000a 	macw %a5l,%d1l,>>,%(fp|a6)@\(10\)&,%sp
     230c:	a2a1 160d      	macw %a5l,%d1l,>>,%a1@-,%d1
     2310:	a6e1 160d      	macw %a5l,%d1l,>>,%a1@-,%a3
     2314:	a4a1 160d      	macw %a5l,%d1l,>>,%a1@-,%d2
@@ -2040,14 +2039,14 @@ Disassembly of section .text:
     2360:	a6da a0e6      	macw %d6u,%a2u,%a2@\+&,%a3
     2364:	a49a a0e6      	macw %d6u,%a2u,%a2@\+&,%d2
     2368:	aeda a0e6      	macw %d6u,%a2u,%a2@\+&,%sp
-    236c:	a2ae a0c6 000a 	macw %d6u,%a2u,%fp@\(10\),%d1
-    2372:	a6ee a0c6 000a 	macw %d6u,%a2u,%fp@\(10\),%a3
-    2378:	a4ae a0c6 000a 	macw %d6u,%a2u,%fp@\(10\),%d2
-    237e:	aeee a0c6 000a 	macw %d6u,%a2u,%fp@\(10\),%sp
-    2384:	a2ae a0e6 000a 	macw %d6u,%a2u,%fp@\(10\)&,%d1
-    238a:	a6ee a0e6 000a 	macw %d6u,%a2u,%fp@\(10\)&,%a3
-    2390:	a4ae a0e6 000a 	macw %d6u,%a2u,%fp@\(10\)&,%d2
-    2396:	aeee a0e6 000a 	macw %d6u,%a2u,%fp@\(10\)&,%sp
+    236c:	a2ae a0c6 000a 	macw %d6u,%a2u,%(fp|a6)@\(10\),%d1
+    2372:	a6ee a0c6 000a 	macw %d6u,%a2u,%(fp|a6)@\(10\),%a3
+    2378:	a4ae a0c6 000a 	macw %d6u,%a2u,%(fp|a6)@\(10\),%d2
+    237e:	aeee a0c6 000a 	macw %d6u,%a2u,%(fp|a6)@\(10\),%sp
+    2384:	a2ae a0e6 000a 	macw %d6u,%a2u,%(fp|a6)@\(10\)&,%d1
+    238a:	a6ee a0e6 000a 	macw %d6u,%a2u,%(fp|a6)@\(10\)&,%a3
+    2390:	a4ae a0e6 000a 	macw %d6u,%a2u,%(fp|a6)@\(10\)&,%d2
+    2396:	aeee a0e6 000a 	macw %d6u,%a2u,%(fp|a6)@\(10\)&,%sp
     239c:	a2a1 a0c6      	macw %d6u,%a2u,%a1@-,%d1
     23a0:	a6e1 a0c6      	macw %d6u,%a2u,%a1@-,%a3
     23a4:	a4a1 a0c6      	macw %d6u,%a2u,%a1@-,%d2
@@ -2072,14 +2071,14 @@ Disassembly of section .text:
     23f0:	a6da a2e6      	macw %d6u,%a2u,<<,%a2@\+&,%a3
     23f4:	a49a a2e6      	macw %d6u,%a2u,<<,%a2@\+&,%d2
     23f8:	aeda a2e6      	macw %d6u,%a2u,<<,%a2@\+&,%sp
-    23fc:	a2ae a2c6 000a 	macw %d6u,%a2u,<<,%fp@\(10\),%d1
-    2402:	a6ee a2c6 000a 	macw %d6u,%a2u,<<,%fp@\(10\),%a3
-    2408:	a4ae a2c6 000a 	macw %d6u,%a2u,<<,%fp@\(10\),%d2
-    240e:	aeee a2c6 000a 	macw %d6u,%a2u,<<,%fp@\(10\),%sp
-    2414:	a2ae a2e6 000a 	macw %d6u,%a2u,<<,%fp@\(10\)&,%d1
-    241a:	a6ee a2e6 000a 	macw %d6u,%a2u,<<,%fp@\(10\)&,%a3
-    2420:	a4ae a2e6 000a 	macw %d6u,%a2u,<<,%fp@\(10\)&,%d2
-    2426:	aeee a2e6 000a 	macw %d6u,%a2u,<<,%fp@\(10\)&,%sp
+    23fc:	a2ae a2c6 000a 	macw %d6u,%a2u,<<,%(fp|a6)@\(10\),%d1
+    2402:	a6ee a2c6 000a 	macw %d6u,%a2u,<<,%(fp|a6)@\(10\),%a3
+    2408:	a4ae a2c6 000a 	macw %d6u,%a2u,<<,%(fp|a6)@\(10\),%d2
+    240e:	aeee a2c6 000a 	macw %d6u,%a2u,<<,%(fp|a6)@\(10\),%sp
+    2414:	a2ae a2e6 000a 	macw %d6u,%a2u,<<,%(fp|a6)@\(10\)&,%d1
+    241a:	a6ee a2e6 000a 	macw %d6u,%a2u,<<,%(fp|a6)@\(10\)&,%a3
+    2420:	a4ae a2e6 000a 	macw %d6u,%a2u,<<,%(fp|a6)@\(10\)&,%d2
+    2426:	aeee a2e6 000a 	macw %d6u,%a2u,<<,%(fp|a6)@\(10\)&,%sp
     242c:	a2a1 a2c6      	macw %d6u,%a2u,<<,%a1@-,%d1
     2430:	a6e1 a2c6      	macw %d6u,%a2u,<<,%a1@-,%a3
     2434:	a4a1 a2c6      	macw %d6u,%a2u,<<,%a1@-,%d2
@@ -2104,14 +2103,14 @@ Disassembly of section .text:
     2480:	a6da a6e6      	macw %d6u,%a2u,>>,%a2@\+&,%a3
     2484:	a49a a6e6      	macw %d6u,%a2u,>>,%a2@\+&,%d2
     2488:	aeda a6e6      	macw %d6u,%a2u,>>,%a2@\+&,%sp
-    248c:	a2ae a6c6 000a 	macw %d6u,%a2u,>>,%fp@\(10\),%d1
-    2492:	a6ee a6c6 000a 	macw %d6u,%a2u,>>,%fp@\(10\),%a3
-    2498:	a4ae a6c6 000a 	macw %d6u,%a2u,>>,%fp@\(10\),%d2
-    249e:	aeee a6c6 000a 	macw %d6u,%a2u,>>,%fp@\(10\),%sp
-    24a4:	a2ae a6e6 000a 	macw %d6u,%a2u,>>,%fp@\(10\)&,%d1
-    24aa:	a6ee a6e6 000a 	macw %d6u,%a2u,>>,%fp@\(10\)&,%a3
-    24b0:	a4ae a6e6 000a 	macw %d6u,%a2u,>>,%fp@\(10\)&,%d2
-    24b6:	aeee a6e6 000a 	macw %d6u,%a2u,>>,%fp@\(10\)&,%sp
+    248c:	a2ae a6c6 000a 	macw %d6u,%a2u,>>,%(fp|a6)@\(10\),%d1
+    2492:	a6ee a6c6 000a 	macw %d6u,%a2u,>>,%(fp|a6)@\(10\),%a3
+    2498:	a4ae a6c6 000a 	macw %d6u,%a2u,>>,%(fp|a6)@\(10\),%d2
+    249e:	aeee a6c6 000a 	macw %d6u,%a2u,>>,%(fp|a6)@\(10\),%sp
+    24a4:	a2ae a6e6 000a 	macw %d6u,%a2u,>>,%(fp|a6)@\(10\)&,%d1
+    24aa:	a6ee a6e6 000a 	macw %d6u,%a2u,>>,%(fp|a6)@\(10\)&,%a3
+    24b0:	a4ae a6e6 000a 	macw %d6u,%a2u,>>,%(fp|a6)@\(10\)&,%d2
+    24b6:	aeee a6e6 000a 	macw %d6u,%a2u,>>,%(fp|a6)@\(10\)&,%sp
     24bc:	a2a1 a6c6      	macw %d6u,%a2u,>>,%a1@-,%d1
     24c0:	a6e1 a6c6      	macw %d6u,%a2u,>>,%a1@-,%a3
     24c4:	a4a1 a6c6      	macw %d6u,%a2u,>>,%a1@-,%d2
@@ -2136,14 +2135,14 @@ Disassembly of section .text:
     2510:	a6da a2e6      	macw %d6u,%a2u,<<,%a2@\+&,%a3
     2514:	a49a a2e6      	macw %d6u,%a2u,<<,%a2@\+&,%d2
     2518:	aeda a2e6      	macw %d6u,%a2u,<<,%a2@\+&,%sp
-    251c:	a2ae a2c6 000a 	macw %d6u,%a2u,<<,%fp@\(10\),%d1
-    2522:	a6ee a2c6 000a 	macw %d6u,%a2u,<<,%fp@\(10\),%a3
-    2528:	a4ae a2c6 000a 	macw %d6u,%a2u,<<,%fp@\(10\),%d2
-    252e:	aeee a2c6 000a 	macw %d6u,%a2u,<<,%fp@\(10\),%sp
-    2534:	a2ae a2e6 000a 	macw %d6u,%a2u,<<,%fp@\(10\)&,%d1
-    253a:	a6ee a2e6 000a 	macw %d6u,%a2u,<<,%fp@\(10\)&,%a3
-    2540:	a4ae a2e6 000a 	macw %d6u,%a2u,<<,%fp@\(10\)&,%d2
-    2546:	aeee a2e6 000a 	macw %d6u,%a2u,<<,%fp@\(10\)&,%sp
+    251c:	a2ae a2c6 000a 	macw %d6u,%a2u,<<,%(fp|a6)@\(10\),%d1
+    2522:	a6ee a2c6 000a 	macw %d6u,%a2u,<<,%(fp|a6)@\(10\),%a3
+    2528:	a4ae a2c6 000a 	macw %d6u,%a2u,<<,%(fp|a6)@\(10\),%d2
+    252e:	aeee a2c6 000a 	macw %d6u,%a2u,<<,%(fp|a6)@\(10\),%sp
+    2534:	a2ae a2e6 000a 	macw %d6u,%a2u,<<,%(fp|a6)@\(10\)&,%d1
+    253a:	a6ee a2e6 000a 	macw %d6u,%a2u,<<,%(fp|a6)@\(10\)&,%a3
+    2540:	a4ae a2e6 000a 	macw %d6u,%a2u,<<,%(fp|a6)@\(10\)&,%d2
+    2546:	aeee a2e6 000a 	macw %d6u,%a2u,<<,%(fp|a6)@\(10\)&,%sp
     254c:	a2a1 a2c6      	macw %d6u,%a2u,<<,%a1@-,%d1
     2550:	a6e1 a2c6      	macw %d6u,%a2u,<<,%a1@-,%a3
     2554:	a4a1 a2c6      	macw %d6u,%a2u,<<,%a1@-,%d2
@@ -2168,14 +2167,14 @@ Disassembly of section .text:
     25a0:	a6da a6e6      	macw %d6u,%a2u,>>,%a2@\+&,%a3
     25a4:	a49a a6e6      	macw %d6u,%a2u,>>,%a2@\+&,%d2
     25a8:	aeda a6e6      	macw %d6u,%a2u,>>,%a2@\+&,%sp
-    25ac:	a2ae a6c6 000a 	macw %d6u,%a2u,>>,%fp@\(10\),%d1
-    25b2:	a6ee a6c6 000a 	macw %d6u,%a2u,>>,%fp@\(10\),%a3
-    25b8:	a4ae a6c6 000a 	macw %d6u,%a2u,>>,%fp@\(10\),%d2
-    25be:	aeee a6c6 000a 	macw %d6u,%a2u,>>,%fp@\(10\),%sp
-    25c4:	a2ae a6e6 000a 	macw %d6u,%a2u,>>,%fp@\(10\)&,%d1
-    25ca:	a6ee a6e6 000a 	macw %d6u,%a2u,>>,%fp@\(10\)&,%a3
-    25d0:	a4ae a6e6 000a 	macw %d6u,%a2u,>>,%fp@\(10\)&,%d2
-    25d6:	aeee a6e6 000a 	macw %d6u,%a2u,>>,%fp@\(10\)&,%sp
+    25ac:	a2ae a6c6 000a 	macw %d6u,%a2u,>>,%(fp|a6)@\(10\),%d1
+    25b2:	a6ee a6c6 000a 	macw %d6u,%a2u,>>,%(fp|a6)@\(10\),%a3
+    25b8:	a4ae a6c6 000a 	macw %d6u,%a2u,>>,%(fp|a6)@\(10\),%d2
+    25be:	aeee a6c6 000a 	macw %d6u,%a2u,>>,%(fp|a6)@\(10\),%sp
+    25c4:	a2ae a6e6 000a 	macw %d6u,%a2u,>>,%(fp|a6)@\(10\)&,%d1
+    25ca:	a6ee a6e6 000a 	macw %d6u,%a2u,>>,%(fp|a6)@\(10\)&,%a3
+    25d0:	a4ae a6e6 000a 	macw %d6u,%a2u,>>,%(fp|a6)@\(10\)&,%d2
+    25d6:	aeee a6e6 000a 	macw %d6u,%a2u,>>,%(fp|a6)@\(10\)&,%sp
     25dc:	a2a1 a6c6      	macw %d6u,%a2u,>>,%a1@-,%d1
     25e0:	a6e1 a6c6      	macw %d6u,%a2u,>>,%a1@-,%a3
     25e4:	a4a1 a6c6      	macw %d6u,%a2u,>>,%a1@-,%d2
@@ -2200,14 +2199,14 @@ Disassembly of section .text:
     2630:	a6da 3066      	macw %d6u,%d3l,%a2@\+&,%a3
     2634:	a49a 3066      	macw %d6u,%d3l,%a2@\+&,%d2
     2638:	aeda 3066      	macw %d6u,%d3l,%a2@\+&,%sp
-    263c:	a2ae 3046 000a 	macw %d6u,%d3l,%fp@\(10\),%d1
-    2642:	a6ee 3046 000a 	macw %d6u,%d3l,%fp@\(10\),%a3
-    2648:	a4ae 3046 000a 	macw %d6u,%d3l,%fp@\(10\),%d2
-    264e:	aeee 3046 000a 	macw %d6u,%d3l,%fp@\(10\),%sp
-    2654:	a2ae 3066 000a 	macw %d6u,%d3l,%fp@\(10\)&,%d1
-    265a:	a6ee 3066 000a 	macw %d6u,%d3l,%fp@\(10\)&,%a3
-    2660:	a4ae 3066 000a 	macw %d6u,%d3l,%fp@\(10\)&,%d2
-    2666:	aeee 3066 000a 	macw %d6u,%d3l,%fp@\(10\)&,%sp
+    263c:	a2ae 3046 000a 	macw %d6u,%d3l,%(fp|a6)@\(10\),%d1
+    2642:	a6ee 3046 000a 	macw %d6u,%d3l,%(fp|a6)@\(10\),%a3
+    2648:	a4ae 3046 000a 	macw %d6u,%d3l,%(fp|a6)@\(10\),%d2
+    264e:	aeee 3046 000a 	macw %d6u,%d3l,%(fp|a6)@\(10\),%sp
+    2654:	a2ae 3066 000a 	macw %d6u,%d3l,%(fp|a6)@\(10\)&,%d1
+    265a:	a6ee 3066 000a 	macw %d6u,%d3l,%(fp|a6)@\(10\)&,%a3
+    2660:	a4ae 3066 000a 	macw %d6u,%d3l,%(fp|a6)@\(10\)&,%d2
+    2666:	aeee 3066 000a 	macw %d6u,%d3l,%(fp|a6)@\(10\)&,%sp
     266c:	a2a1 3046      	macw %d6u,%d3l,%a1@-,%d1
     2670:	a6e1 3046      	macw %d6u,%d3l,%a1@-,%a3
     2674:	a4a1 3046      	macw %d6u,%d3l,%a1@-,%d2
@@ -2232,14 +2231,14 @@ Disassembly of section .text:
     26c0:	a6da 3266      	macw %d6u,%d3l,<<,%a2@\+&,%a3
     26c4:	a49a 3266      	macw %d6u,%d3l,<<,%a2@\+&,%d2
     26c8:	aeda 3266      	macw %d6u,%d3l,<<,%a2@\+&,%sp
-    26cc:	a2ae 3246 000a 	macw %d6u,%d3l,<<,%fp@\(10\),%d1
-    26d2:	a6ee 3246 000a 	macw %d6u,%d3l,<<,%fp@\(10\),%a3
-    26d8:	a4ae 3246 000a 	macw %d6u,%d3l,<<,%fp@\(10\),%d2
-    26de:	aeee 3246 000a 	macw %d6u,%d3l,<<,%fp@\(10\),%sp
-    26e4:	a2ae 3266 000a 	macw %d6u,%d3l,<<,%fp@\(10\)&,%d1
-    26ea:	a6ee 3266 000a 	macw %d6u,%d3l,<<,%fp@\(10\)&,%a3
-    26f0:	a4ae 3266 000a 	macw %d6u,%d3l,<<,%fp@\(10\)&,%d2
-    26f6:	aeee 3266 000a 	macw %d6u,%d3l,<<,%fp@\(10\)&,%sp
+    26cc:	a2ae 3246 000a 	macw %d6u,%d3l,<<,%(fp|a6)@\(10\),%d1
+    26d2:	a6ee 3246 000a 	macw %d6u,%d3l,<<,%(fp|a6)@\(10\),%a3
+    26d8:	a4ae 3246 000a 	macw %d6u,%d3l,<<,%(fp|a6)@\(10\),%d2
+    26de:	aeee 3246 000a 	macw %d6u,%d3l,<<,%(fp|a6)@\(10\),%sp
+    26e4:	a2ae 3266 000a 	macw %d6u,%d3l,<<,%(fp|a6)@\(10\)&,%d1
+    26ea:	a6ee 3266 000a 	macw %d6u,%d3l,<<,%(fp|a6)@\(10\)&,%a3
+    26f0:	a4ae 3266 000a 	macw %d6u,%d3l,<<,%(fp|a6)@\(10\)&,%d2
+    26f6:	aeee 3266 000a 	macw %d6u,%d3l,<<,%(fp|a6)@\(10\)&,%sp
     26fc:	a2a1 3246      	macw %d6u,%d3l,<<,%a1@-,%d1
     2700:	a6e1 3246      	macw %d6u,%d3l,<<,%a1@-,%a3
     2704:	a4a1 3246      	macw %d6u,%d3l,<<,%a1@-,%d2
@@ -2264,14 +2263,14 @@ Disassembly of section .text:
     2750:	a6da 3666      	macw %d6u,%d3l,>>,%a2@\+&,%a3
     2754:	a49a 3666      	macw %d6u,%d3l,>>,%a2@\+&,%d2
     2758:	aeda 3666      	macw %d6u,%d3l,>>,%a2@\+&,%sp
-    275c:	a2ae 3646 000a 	macw %d6u,%d3l,>>,%fp@\(10\),%d1
-    2762:	a6ee 3646 000a 	macw %d6u,%d3l,>>,%fp@\(10\),%a3
-    2768:	a4ae 3646 000a 	macw %d6u,%d3l,>>,%fp@\(10\),%d2
-    276e:	aeee 3646 000a 	macw %d6u,%d3l,>>,%fp@\(10\),%sp
-    2774:	a2ae 3666 000a 	macw %d6u,%d3l,>>,%fp@\(10\)&,%d1
-    277a:	a6ee 3666 000a 	macw %d6u,%d3l,>>,%fp@\(10\)&,%a3
-    2780:	a4ae 3666 000a 	macw %d6u,%d3l,>>,%fp@\(10\)&,%d2
-    2786:	aeee 3666 000a 	macw %d6u,%d3l,>>,%fp@\(10\)&,%sp
+    275c:	a2ae 3646 000a 	macw %d6u,%d3l,>>,%(fp|a6)@\(10\),%d1
+    2762:	a6ee 3646 000a 	macw %d6u,%d3l,>>,%(fp|a6)@\(10\),%a3
+    2768:	a4ae 3646 000a 	macw %d6u,%d3l,>>,%(fp|a6)@\(10\),%d2
+    276e:	aeee 3646 000a 	macw %d6u,%d3l,>>,%(fp|a6)@\(10\),%sp
+    2774:	a2ae 3666 000a 	macw %d6u,%d3l,>>,%(fp|a6)@\(10\)&,%d1
+    277a:	a6ee 3666 000a 	macw %d6u,%d3l,>>,%(fp|a6)@\(10\)&,%a3
+    2780:	a4ae 3666 000a 	macw %d6u,%d3l,>>,%(fp|a6)@\(10\)&,%d2
+    2786:	aeee 3666 000a 	macw %d6u,%d3l,>>,%(fp|a6)@\(10\)&,%sp
     278c:	a2a1 3646      	macw %d6u,%d3l,>>,%a1@-,%d1
     2790:	a6e1 3646      	macw %d6u,%d3l,>>,%a1@-,%a3
     2794:	a4a1 3646      	macw %d6u,%d3l,>>,%a1@-,%d2
@@ -2296,14 +2295,14 @@ Disassembly of section .text:
     27e0:	a6da 3266      	macw %d6u,%d3l,<<,%a2@\+&,%a3
     27e4:	a49a 3266      	macw %d6u,%d3l,<<,%a2@\+&,%d2
     27e8:	aeda 3266      	macw %d6u,%d3l,<<,%a2@\+&,%sp
-    27ec:	a2ae 3246 000a 	macw %d6u,%d3l,<<,%fp@\(10\),%d1
-    27f2:	a6ee 3246 000a 	macw %d6u,%d3l,<<,%fp@\(10\),%a3
-    27f8:	a4ae 3246 000a 	macw %d6u,%d3l,<<,%fp@\(10\),%d2
-    27fe:	aeee 3246 000a 	macw %d6u,%d3l,<<,%fp@\(10\),%sp
-    2804:	a2ae 3266 000a 	macw %d6u,%d3l,<<,%fp@\(10\)&,%d1
-    280a:	a6ee 3266 000a 	macw %d6u,%d3l,<<,%fp@\(10\)&,%a3
-    2810:	a4ae 3266 000a 	macw %d6u,%d3l,<<,%fp@\(10\)&,%d2
-    2816:	aeee 3266 000a 	macw %d6u,%d3l,<<,%fp@\(10\)&,%sp
+    27ec:	a2ae 3246 000a 	macw %d6u,%d3l,<<,%(fp|a6)@\(10\),%d1
+    27f2:	a6ee 3246 000a 	macw %d6u,%d3l,<<,%(fp|a6)@\(10\),%a3
+    27f8:	a4ae 3246 000a 	macw %d6u,%d3l,<<,%(fp|a6)@\(10\),%d2
+    27fe:	aeee 3246 000a 	macw %d6u,%d3l,<<,%(fp|a6)@\(10\),%sp
+    2804:	a2ae 3266 000a 	macw %d6u,%d3l,<<,%(fp|a6)@\(10\)&,%d1
+    280a:	a6ee 3266 000a 	macw %d6u,%d3l,<<,%(fp|a6)@\(10\)&,%a3
+    2810:	a4ae 3266 000a 	macw %d6u,%d3l,<<,%(fp|a6)@\(10\)&,%d2
+    2816:	aeee 3266 000a 	macw %d6u,%d3l,<<,%(fp|a6)@\(10\)&,%sp
     281c:	a2a1 3246      	macw %d6u,%d3l,<<,%a1@-,%d1
     2820:	a6e1 3246      	macw %d6u,%d3l,<<,%a1@-,%a3
     2824:	a4a1 3246      	macw %d6u,%d3l,<<,%a1@-,%d2
@@ -2328,14 +2327,14 @@ Disassembly of section .text:
     2870:	a6da 3666      	macw %d6u,%d3l,>>,%a2@\+&,%a3
     2874:	a49a 3666      	macw %d6u,%d3l,>>,%a2@\+&,%d2
     2878:	aeda 3666      	macw %d6u,%d3l,>>,%a2@\+&,%sp
-    287c:	a2ae 3646 000a 	macw %d6u,%d3l,>>,%fp@\(10\),%d1
-    2882:	a6ee 3646 000a 	macw %d6u,%d3l,>>,%fp@\(10\),%a3
-    2888:	a4ae 3646 000a 	macw %d6u,%d3l,>>,%fp@\(10\),%d2
-    288e:	aeee 3646 000a 	macw %d6u,%d3l,>>,%fp@\(10\),%sp
-    2894:	a2ae 3666 000a 	macw %d6u,%d3l,>>,%fp@\(10\)&,%d1
-    289a:	a6ee 3666 000a 	macw %d6u,%d3l,>>,%fp@\(10\)&,%a3
-    28a0:	a4ae 3666 000a 	macw %d6u,%d3l,>>,%fp@\(10\)&,%d2
-    28a6:	aeee 3666 000a 	macw %d6u,%d3l,>>,%fp@\(10\)&,%sp
+    287c:	a2ae 3646 000a 	macw %d6u,%d3l,>>,%(fp|a6)@\(10\),%d1
+    2882:	a6ee 3646 000a 	macw %d6u,%d3l,>>,%(fp|a6)@\(10\),%a3
+    2888:	a4ae 3646 000a 	macw %d6u,%d3l,>>,%(fp|a6)@\(10\),%d2
+    288e:	aeee 3646 000a 	macw %d6u,%d3l,>>,%(fp|a6)@\(10\),%sp
+    2894:	a2ae 3666 000a 	macw %d6u,%d3l,>>,%(fp|a6)@\(10\)&,%d1
+    289a:	a6ee 3666 000a 	macw %d6u,%d3l,>>,%(fp|a6)@\(10\)&,%a3
+    28a0:	a4ae 3666 000a 	macw %d6u,%d3l,>>,%(fp|a6)@\(10\)&,%d2
+    28a6:	aeee 3666 000a 	macw %d6u,%d3l,>>,%(fp|a6)@\(10\)&,%sp
     28ac:	a2a1 3646      	macw %d6u,%d3l,>>,%a1@-,%d1
     28b0:	a6e1 3646      	macw %d6u,%d3l,>>,%a1@-,%a3
     28b4:	a4a1 3646      	macw %d6u,%d3l,>>,%a1@-,%d2
@@ -2360,14 +2359,14 @@ Disassembly of section .text:
     2900:	a6da f0e6      	macw %d6u,%a7u,%a2@\+&,%a3
     2904:	a49a f0e6      	macw %d6u,%a7u,%a2@\+&,%d2
     2908:	aeda f0e6      	macw %d6u,%a7u,%a2@\+&,%sp
-    290c:	a2ae f0c6 000a 	macw %d6u,%a7u,%fp@\(10\),%d1
-    2912:	a6ee f0c6 000a 	macw %d6u,%a7u,%fp@\(10\),%a3
-    2918:	a4ae f0c6 000a 	macw %d6u,%a7u,%fp@\(10\),%d2
-    291e:	aeee f0c6 000a 	macw %d6u,%a7u,%fp@\(10\),%sp
-    2924:	a2ae f0e6 000a 	macw %d6u,%a7u,%fp@\(10\)&,%d1
-    292a:	a6ee f0e6 000a 	macw %d6u,%a7u,%fp@\(10\)&,%a3
-    2930:	a4ae f0e6 000a 	macw %d6u,%a7u,%fp@\(10\)&,%d2
-    2936:	aeee f0e6 000a 	macw %d6u,%a7u,%fp@\(10\)&,%sp
+    290c:	a2ae f0c6 000a 	macw %d6u,%a7u,%(fp|a6)@\(10\),%d1
+    2912:	a6ee f0c6 000a 	macw %d6u,%a7u,%(fp|a6)@\(10\),%a3
+    2918:	a4ae f0c6 000a 	macw %d6u,%a7u,%(fp|a6)@\(10\),%d2
+    291e:	aeee f0c6 000a 	macw %d6u,%a7u,%(fp|a6)@\(10\),%sp
+    2924:	a2ae f0e6 000a 	macw %d6u,%a7u,%(fp|a6)@\(10\)&,%d1
+    292a:	a6ee f0e6 000a 	macw %d6u,%a7u,%(fp|a6)@\(10\)&,%a3
+    2930:	a4ae f0e6 000a 	macw %d6u,%a7u,%(fp|a6)@\(10\)&,%d2
+    2936:	aeee f0e6 000a 	macw %d6u,%a7u,%(fp|a6)@\(10\)&,%sp
     293c:	a2a1 f0c6      	macw %d6u,%a7u,%a1@-,%d1
     2940:	a6e1 f0c6      	macw %d6u,%a7u,%a1@-,%a3
     2944:	a4a1 f0c6      	macw %d6u,%a7u,%a1@-,%d2
@@ -2392,14 +2391,14 @@ Disassembly of section .text:
     2990:	a6da f2e6      	macw %d6u,%a7u,<<,%a2@\+&,%a3
     2994:	a49a f2e6      	macw %d6u,%a7u,<<,%a2@\+&,%d2
     2998:	aeda f2e6      	macw %d6u,%a7u,<<,%a2@\+&,%sp
-    299c:	a2ae f2c6 000a 	macw %d6u,%a7u,<<,%fp@\(10\),%d1
-    29a2:	a6ee f2c6 000a 	macw %d6u,%a7u,<<,%fp@\(10\),%a3
-    29a8:	a4ae f2c6 000a 	macw %d6u,%a7u,<<,%fp@\(10\),%d2
-    29ae:	aeee f2c6 000a 	macw %d6u,%a7u,<<,%fp@\(10\),%sp
-    29b4:	a2ae f2e6 000a 	macw %d6u,%a7u,<<,%fp@\(10\)&,%d1
-    29ba:	a6ee f2e6 000a 	macw %d6u,%a7u,<<,%fp@\(10\)&,%a3
-    29c0:	a4ae f2e6 000a 	macw %d6u,%a7u,<<,%fp@\(10\)&,%d2
-    29c6:	aeee f2e6 000a 	macw %d6u,%a7u,<<,%fp@\(10\)&,%sp
+    299c:	a2ae f2c6 000a 	macw %d6u,%a7u,<<,%(fp|a6)@\(10\),%d1
+    29a2:	a6ee f2c6 000a 	macw %d6u,%a7u,<<,%(fp|a6)@\(10\),%a3
+    29a8:	a4ae f2c6 000a 	macw %d6u,%a7u,<<,%(fp|a6)@\(10\),%d2
+    29ae:	aeee f2c6 000a 	macw %d6u,%a7u,<<,%(fp|a6)@\(10\),%sp
+    29b4:	a2ae f2e6 000a 	macw %d6u,%a7u,<<,%(fp|a6)@\(10\)&,%d1
+    29ba:	a6ee f2e6 000a 	macw %d6u,%a7u,<<,%(fp|a6)@\(10\)&,%a3
+    29c0:	a4ae f2e6 000a 	macw %d6u,%a7u,<<,%(fp|a6)@\(10\)&,%d2
+    29c6:	aeee f2e6 000a 	macw %d6u,%a7u,<<,%(fp|a6)@\(10\)&,%sp
     29cc:	a2a1 f2c6      	macw %d6u,%a7u,<<,%a1@-,%d1
     29d0:	a6e1 f2c6      	macw %d6u,%a7u,<<,%a1@-,%a3
     29d4:	a4a1 f2c6      	macw %d6u,%a7u,<<,%a1@-,%d2
@@ -2424,14 +2423,14 @@ Disassembly of section .text:
     2a20:	a6da f6e6      	macw %d6u,%a7u,>>,%a2@\+&,%a3
     2a24:	a49a f6e6      	macw %d6u,%a7u,>>,%a2@\+&,%d2
     2a28:	aeda f6e6      	macw %d6u,%a7u,>>,%a2@\+&,%sp
-    2a2c:	a2ae f6c6 000a 	macw %d6u,%a7u,>>,%fp@\(10\),%d1
-    2a32:	a6ee f6c6 000a 	macw %d6u,%a7u,>>,%fp@\(10\),%a3
-    2a38:	a4ae f6c6 000a 	macw %d6u,%a7u,>>,%fp@\(10\),%d2
-    2a3e:	aeee f6c6 000a 	macw %d6u,%a7u,>>,%fp@\(10\),%sp
-    2a44:	a2ae f6e6 000a 	macw %d6u,%a7u,>>,%fp@\(10\)&,%d1
-    2a4a:	a6ee f6e6 000a 	macw %d6u,%a7u,>>,%fp@\(10\)&,%a3
-    2a50:	a4ae f6e6 000a 	macw %d6u,%a7u,>>,%fp@\(10\)&,%d2
-    2a56:	aeee f6e6 000a 	macw %d6u,%a7u,>>,%fp@\(10\)&,%sp
+    2a2c:	a2ae f6c6 000a 	macw %d6u,%a7u,>>,%(fp|a6)@\(10\),%d1
+    2a32:	a6ee f6c6 000a 	macw %d6u,%a7u,>>,%(fp|a6)@\(10\),%a3
+    2a38:	a4ae f6c6 000a 	macw %d6u,%a7u,>>,%(fp|a6)@\(10\),%d2
+    2a3e:	aeee f6c6 000a 	macw %d6u,%a7u,>>,%(fp|a6)@\(10\),%sp
+    2a44:	a2ae f6e6 000a 	macw %d6u,%a7u,>>,%(fp|a6)@\(10\)&,%d1
+    2a4a:	a6ee f6e6 000a 	macw %d6u,%a7u,>>,%(fp|a6)@\(10\)&,%a3
+    2a50:	a4ae f6e6 000a 	macw %d6u,%a7u,>>,%(fp|a6)@\(10\)&,%d2
+    2a56:	aeee f6e6 000a 	macw %d6u,%a7u,>>,%(fp|a6)@\(10\)&,%sp
     2a5c:	a2a1 f6c6      	macw %d6u,%a7u,>>,%a1@-,%d1
     2a60:	a6e1 f6c6      	macw %d6u,%a7u,>>,%a1@-,%a3
     2a64:	a4a1 f6c6      	macw %d6u,%a7u,>>,%a1@-,%d2
@@ -2456,14 +2455,14 @@ Disassembly of section .text:
     2ab0:	a6da f2e6      	macw %d6u,%a7u,<<,%a2@\+&,%a3
     2ab4:	a49a f2e6      	macw %d6u,%a7u,<<,%a2@\+&,%d2
     2ab8:	aeda f2e6      	macw %d6u,%a7u,<<,%a2@\+&,%sp
-    2abc:	a2ae f2c6 000a 	macw %d6u,%a7u,<<,%fp@\(10\),%d1
-    2ac2:	a6ee f2c6 000a 	macw %d6u,%a7u,<<,%fp@\(10\),%a3
-    2ac8:	a4ae f2c6 000a 	macw %d6u,%a7u,<<,%fp@\(10\),%d2
-    2ace:	aeee f2c6 000a 	macw %d6u,%a7u,<<,%fp@\(10\),%sp
-    2ad4:	a2ae f2e6 000a 	macw %d6u,%a7u,<<,%fp@\(10\)&,%d1
-    2ada:	a6ee f2e6 000a 	macw %d6u,%a7u,<<,%fp@\(10\)&,%a3
-    2ae0:	a4ae f2e6 000a 	macw %d6u,%a7u,<<,%fp@\(10\)&,%d2
-    2ae6:	aeee f2e6 000a 	macw %d6u,%a7u,<<,%fp@\(10\)&,%sp
+    2abc:	a2ae f2c6 000a 	macw %d6u,%a7u,<<,%(fp|a6)@\(10\),%d1
+    2ac2:	a6ee f2c6 000a 	macw %d6u,%a7u,<<,%(fp|a6)@\(10\),%a3
+    2ac8:	a4ae f2c6 000a 	macw %d6u,%a7u,<<,%(fp|a6)@\(10\),%d2
+    2ace:	aeee f2c6 000a 	macw %d6u,%a7u,<<,%(fp|a6)@\(10\),%sp
+    2ad4:	a2ae f2e6 000a 	macw %d6u,%a7u,<<,%(fp|a6)@\(10\)&,%d1
+    2ada:	a6ee f2e6 000a 	macw %d6u,%a7u,<<,%(fp|a6)@\(10\)&,%a3
+    2ae0:	a4ae f2e6 000a 	macw %d6u,%a7u,<<,%(fp|a6)@\(10\)&,%d2
+    2ae6:	aeee f2e6 000a 	macw %d6u,%a7u,<<,%(fp|a6)@\(10\)&,%sp
     2aec:	a2a1 f2c6      	macw %d6u,%a7u,<<,%a1@-,%d1
     2af0:	a6e1 f2c6      	macw %d6u,%a7u,<<,%a1@-,%a3
     2af4:	a4a1 f2c6      	macw %d6u,%a7u,<<,%a1@-,%d2
@@ -2488,14 +2487,14 @@ Disassembly of section .text:
     2b40:	a6da f6e6      	macw %d6u,%a7u,>>,%a2@\+&,%a3
     2b44:	a49a f6e6      	macw %d6u,%a7u,>>,%a2@\+&,%d2
     2b48:	aeda f6e6      	macw %d6u,%a7u,>>,%a2@\+&,%sp
-    2b4c:	a2ae f6c6 000a 	macw %d6u,%a7u,>>,%fp@\(10\),%d1
-    2b52:	a6ee f6c6 000a 	macw %d6u,%a7u,>>,%fp@\(10\),%a3
-    2b58:	a4ae f6c6 000a 	macw %d6u,%a7u,>>,%fp@\(10\),%d2
-    2b5e:	aeee f6c6 000a 	macw %d6u,%a7u,>>,%fp@\(10\),%sp
-    2b64:	a2ae f6e6 000a 	macw %d6u,%a7u,>>,%fp@\(10\)&,%d1
-    2b6a:	a6ee f6e6 000a 	macw %d6u,%a7u,>>,%fp@\(10\)&,%a3
-    2b70:	a4ae f6e6 000a 	macw %d6u,%a7u,>>,%fp@\(10\)&,%d2
-    2b76:	aeee f6e6 000a 	macw %d6u,%a7u,>>,%fp@\(10\)&,%sp
+    2b4c:	a2ae f6c6 000a 	macw %d6u,%a7u,>>,%(fp|a6)@\(10\),%d1
+    2b52:	a6ee f6c6 000a 	macw %d6u,%a7u,>>,%(fp|a6)@\(10\),%a3
+    2b58:	a4ae f6c6 000a 	macw %d6u,%a7u,>>,%(fp|a6)@\(10\),%d2
+    2b5e:	aeee f6c6 000a 	macw %d6u,%a7u,>>,%(fp|a6)@\(10\),%sp
+    2b64:	a2ae f6e6 000a 	macw %d6u,%a7u,>>,%(fp|a6)@\(10\)&,%d1
+    2b6a:	a6ee f6e6 000a 	macw %d6u,%a7u,>>,%(fp|a6)@\(10\)&,%a3
+    2b70:	a4ae f6e6 000a 	macw %d6u,%a7u,>>,%(fp|a6)@\(10\)&,%d2
+    2b76:	aeee f6e6 000a 	macw %d6u,%a7u,>>,%(fp|a6)@\(10\)&,%sp
     2b7c:	a2a1 f6c6      	macw %d6u,%a7u,>>,%a1@-,%d1
     2b80:	a6e1 f6c6      	macw %d6u,%a7u,>>,%a1@-,%a3
     2b84:	a4a1 f6c6      	macw %d6u,%a7u,>>,%a1@-,%d2
@@ -2520,14 +2519,14 @@ Disassembly of section .text:
     2bd0:	a6da 1066      	macw %d6u,%d1l,%a2@\+&,%a3
     2bd4:	a49a 1066      	macw %d6u,%d1l,%a2@\+&,%d2
     2bd8:	aeda 1066      	macw %d6u,%d1l,%a2@\+&,%sp
-    2bdc:	a2ae 1046 000a 	macw %d6u,%d1l,%fp@\(10\),%d1
-    2be2:	a6ee 1046 000a 	macw %d6u,%d1l,%fp@\(10\),%a3
-    2be8:	a4ae 1046 000a 	macw %d6u,%d1l,%fp@\(10\),%d2
-    2bee:	aeee 1046 000a 	macw %d6u,%d1l,%fp@\(10\),%sp
-    2bf4:	a2ae 1066 000a 	macw %d6u,%d1l,%fp@\(10\)&,%d1
-    2bfa:	a6ee 1066 000a 	macw %d6u,%d1l,%fp@\(10\)&,%a3
-    2c00:	a4ae 1066 000a 	macw %d6u,%d1l,%fp@\(10\)&,%d2
-    2c06:	aeee 1066 000a 	macw %d6u,%d1l,%fp@\(10\)&,%sp
+    2bdc:	a2ae 1046 000a 	macw %d6u,%d1l,%(fp|a6)@\(10\),%d1
+    2be2:	a6ee 1046 000a 	macw %d6u,%d1l,%(fp|a6)@\(10\),%a3
+    2be8:	a4ae 1046 000a 	macw %d6u,%d1l,%(fp|a6)@\(10\),%d2
+    2bee:	aeee 1046 000a 	macw %d6u,%d1l,%(fp|a6)@\(10\),%sp
+    2bf4:	a2ae 1066 000a 	macw %d6u,%d1l,%(fp|a6)@\(10\)&,%d1
+    2bfa:	a6ee 1066 000a 	macw %d6u,%d1l,%(fp|a6)@\(10\)&,%a3
+    2c00:	a4ae 1066 000a 	macw %d6u,%d1l,%(fp|a6)@\(10\)&,%d2
+    2c06:	aeee 1066 000a 	macw %d6u,%d1l,%(fp|a6)@\(10\)&,%sp
     2c0c:	a2a1 1046      	macw %d6u,%d1l,%a1@-,%d1
     2c10:	a6e1 1046      	macw %d6u,%d1l,%a1@-,%a3
     2c14:	a4a1 1046      	macw %d6u,%d1l,%a1@-,%d2
@@ -2552,14 +2551,14 @@ Disassembly of section .text:
     2c60:	a6da 1266      	macw %d6u,%d1l,<<,%a2@\+&,%a3
     2c64:	a49a 1266      	macw %d6u,%d1l,<<,%a2@\+&,%d2
     2c68:	aeda 1266      	macw %d6u,%d1l,<<,%a2@\+&,%sp
-    2c6c:	a2ae 1246 000a 	macw %d6u,%d1l,<<,%fp@\(10\),%d1
-    2c72:	a6ee 1246 000a 	macw %d6u,%d1l,<<,%fp@\(10\),%a3
-    2c78:	a4ae 1246 000a 	macw %d6u,%d1l,<<,%fp@\(10\),%d2
-    2c7e:	aeee 1246 000a 	macw %d6u,%d1l,<<,%fp@\(10\),%sp
-    2c84:	a2ae 1266 000a 	macw %d6u,%d1l,<<,%fp@\(10\)&,%d1
-    2c8a:	a6ee 1266 000a 	macw %d6u,%d1l,<<,%fp@\(10\)&,%a3
-    2c90:	a4ae 1266 000a 	macw %d6u,%d1l,<<,%fp@\(10\)&,%d2
-    2c96:	aeee 1266 000a 	macw %d6u,%d1l,<<,%fp@\(10\)&,%sp
+    2c6c:	a2ae 1246 000a 	macw %d6u,%d1l,<<,%(fp|a6)@\(10\),%d1
+    2c72:	a6ee 1246 000a 	macw %d6u,%d1l,<<,%(fp|a6)@\(10\),%a3
+    2c78:	a4ae 1246 000a 	macw %d6u,%d1l,<<,%(fp|a6)@\(10\),%d2
+    2c7e:	aeee 1246 000a 	macw %d6u,%d1l,<<,%(fp|a6)@\(10\),%sp
+    2c84:	a2ae 1266 000a 	macw %d6u,%d1l,<<,%(fp|a6)@\(10\)&,%d1
+    2c8a:	a6ee 1266 000a 	macw %d6u,%d1l,<<,%(fp|a6)@\(10\)&,%a3
+    2c90:	a4ae 1266 000a 	macw %d6u,%d1l,<<,%(fp|a6)@\(10\)&,%d2
+    2c96:	aeee 1266 000a 	macw %d6u,%d1l,<<,%(fp|a6)@\(10\)&,%sp
     2c9c:	a2a1 1246      	macw %d6u,%d1l,<<,%a1@-,%d1
     2ca0:	a6e1 1246      	macw %d6u,%d1l,<<,%a1@-,%a3
     2ca4:	a4a1 1246      	macw %d6u,%d1l,<<,%a1@-,%d2
@@ -2584,14 +2583,14 @@ Disassembly of section .text:
     2cf0:	a6da 1666      	macw %d6u,%d1l,>>,%a2@\+&,%a3
     2cf4:	a49a 1666      	macw %d6u,%d1l,>>,%a2@\+&,%d2
     2cf8:	aeda 1666      	macw %d6u,%d1l,>>,%a2@\+&,%sp
-    2cfc:	a2ae 1646 000a 	macw %d6u,%d1l,>>,%fp@\(10\),%d1
-    2d02:	a6ee 1646 000a 	macw %d6u,%d1l,>>,%fp@\(10\),%a3
-    2d08:	a4ae 1646 000a 	macw %d6u,%d1l,>>,%fp@\(10\),%d2
-    2d0e:	aeee 1646 000a 	macw %d6u,%d1l,>>,%fp@\(10\),%sp
-    2d14:	a2ae 1666 000a 	macw %d6u,%d1l,>>,%fp@\(10\)&,%d1
-    2d1a:	a6ee 1666 000a 	macw %d6u,%d1l,>>,%fp@\(10\)&,%a3
-    2d20:	a4ae 1666 000a 	macw %d6u,%d1l,>>,%fp@\(10\)&,%d2
-    2d26:	aeee 1666 000a 	macw %d6u,%d1l,>>,%fp@\(10\)&,%sp
+    2cfc:	a2ae 1646 000a 	macw %d6u,%d1l,>>,%(fp|a6)@\(10\),%d1
+    2d02:	a6ee 1646 000a 	macw %d6u,%d1l,>>,%(fp|a6)@\(10\),%a3
+    2d08:	a4ae 1646 000a 	macw %d6u,%d1l,>>,%(fp|a6)@\(10\),%d2
+    2d0e:	aeee 1646 000a 	macw %d6u,%d1l,>>,%(fp|a6)@\(10\),%sp
+    2d14:	a2ae 1666 000a 	macw %d6u,%d1l,>>,%(fp|a6)@\(10\)&,%d1
+    2d1a:	a6ee 1666 000a 	macw %d6u,%d1l,>>,%(fp|a6)@\(10\)&,%a3
+    2d20:	a4ae 1666 000a 	macw %d6u,%d1l,>>,%(fp|a6)@\(10\)&,%d2
+    2d26:	aeee 1666 000a 	macw %d6u,%d1l,>>,%(fp|a6)@\(10\)&,%sp
     2d2c:	a2a1 1646      	macw %d6u,%d1l,>>,%a1@-,%d1
     2d30:	a6e1 1646      	macw %d6u,%d1l,>>,%a1@-,%a3
     2d34:	a4a1 1646      	macw %d6u,%d1l,>>,%a1@-,%d2
@@ -2616,14 +2615,14 @@ Disassembly of section .text:
     2d80:	a6da 1266      	macw %d6u,%d1l,<<,%a2@\+&,%a3
     2d84:	a49a 1266      	macw %d6u,%d1l,<<,%a2@\+&,%d2
     2d88:	aeda 1266      	macw %d6u,%d1l,<<,%a2@\+&,%sp
-    2d8c:	a2ae 1246 000a 	macw %d6u,%d1l,<<,%fp@\(10\),%d1
-    2d92:	a6ee 1246 000a 	macw %d6u,%d1l,<<,%fp@\(10\),%a3
-    2d98:	a4ae 1246 000a 	macw %d6u,%d1l,<<,%fp@\(10\),%d2
-    2d9e:	aeee 1246 000a 	macw %d6u,%d1l,<<,%fp@\(10\),%sp
-    2da4:	a2ae 1266 000a 	macw %d6u,%d1l,<<,%fp@\(10\)&,%d1
-    2daa:	a6ee 1266 000a 	macw %d6u,%d1l,<<,%fp@\(10\)&,%a3
-    2db0:	a4ae 1266 000a 	macw %d6u,%d1l,<<,%fp@\(10\)&,%d2
-    2db6:	aeee 1266 000a 	macw %d6u,%d1l,<<,%fp@\(10\)&,%sp
+    2d8c:	a2ae 1246 000a 	macw %d6u,%d1l,<<,%(fp|a6)@\(10\),%d1
+    2d92:	a6ee 1246 000a 	macw %d6u,%d1l,<<,%(fp|a6)@\(10\),%a3
+    2d98:	a4ae 1246 000a 	macw %d6u,%d1l,<<,%(fp|a6)@\(10\),%d2
+    2d9e:	aeee 1246 000a 	macw %d6u,%d1l,<<,%(fp|a6)@\(10\),%sp
+    2da4:	a2ae 1266 000a 	macw %d6u,%d1l,<<,%(fp|a6)@\(10\)&,%d1
+    2daa:	a6ee 1266 000a 	macw %d6u,%d1l,<<,%(fp|a6)@\(10\)&,%a3
+    2db0:	a4ae 1266 000a 	macw %d6u,%d1l,<<,%(fp|a6)@\(10\)&,%d2
+    2db6:	aeee 1266 000a 	macw %d6u,%d1l,<<,%(fp|a6)@\(10\)&,%sp
     2dbc:	a2a1 1246      	macw %d6u,%d1l,<<,%a1@-,%d1
     2dc0:	a6e1 1246      	macw %d6u,%d1l,<<,%a1@-,%a3
     2dc4:	a4a1 1246      	macw %d6u,%d1l,<<,%a1@-,%d2
@@ -2648,14 +2647,14 @@ Disassembly of section .text:
     2e10:	a6da 1666      	macw %d6u,%d1l,>>,%a2@\+&,%a3
     2e14:	a49a 1666      	macw %d6u,%d1l,>>,%a2@\+&,%d2
     2e18:	aeda 1666      	macw %d6u,%d1l,>>,%a2@\+&,%sp
-    2e1c:	a2ae 1646 000a 	macw %d6u,%d1l,>>,%fp@\(10\),%d1
-    2e22:	a6ee 1646 000a 	macw %d6u,%d1l,>>,%fp@\(10\),%a3
-    2e28:	a4ae 1646 000a 	macw %d6u,%d1l,>>,%fp@\(10\),%d2
-    2e2e:	aeee 1646 000a 	macw %d6u,%d1l,>>,%fp@\(10\),%sp
-    2e34:	a2ae 1666 000a 	macw %d6u,%d1l,>>,%fp@\(10\)&,%d1
-    2e3a:	a6ee 1666 000a 	macw %d6u,%d1l,>>,%fp@\(10\)&,%a3
-    2e40:	a4ae 1666 000a 	macw %d6u,%d1l,>>,%fp@\(10\)&,%d2
-    2e46:	aeee 1666 000a 	macw %d6u,%d1l,>>,%fp@\(10\)&,%sp
+    2e1c:	a2ae 1646 000a 	macw %d6u,%d1l,>>,%(fp|a6)@\(10\),%d1
+    2e22:	a6ee 1646 000a 	macw %d6u,%d1l,>>,%(fp|a6)@\(10\),%a3
+    2e28:	a4ae 1646 000a 	macw %d6u,%d1l,>>,%(fp|a6)@\(10\),%d2
+    2e2e:	aeee 1646 000a 	macw %d6u,%d1l,>>,%(fp|a6)@\(10\),%sp
+    2e34:	a2ae 1666 000a 	macw %d6u,%d1l,>>,%(fp|a6)@\(10\)&,%d1
+    2e3a:	a6ee 1666 000a 	macw %d6u,%d1l,>>,%(fp|a6)@\(10\)&,%a3
+    2e40:	a4ae 1666 000a 	macw %d6u,%d1l,>>,%(fp|a6)@\(10\)&,%d2
+    2e46:	aeee 1666 000a 	macw %d6u,%d1l,>>,%(fp|a6)@\(10\)&,%sp
     2e4c:	a2a1 1646      	macw %d6u,%d1l,>>,%a1@-,%d1
     2e50:	a6e1 1646      	macw %d6u,%d1l,>>,%a1@-,%a3
     2e54:	a4a1 1646      	macw %d6u,%d1l,>>,%a1@-,%d2
@@ -2700,14 +2699,14 @@ Disassembly of section .text:
     2ef0:	a6da b829      	macl %a1,%a3,%a2@\+&,%a3
     2ef4:	a49a b829      	macl %a1,%a3,%a2@\+&,%d2
     2ef8:	aeda b829      	macl %a1,%a3,%a2@\+&,%sp
-    2efc:	a2ae b809 000a 	macl %a1,%a3,%fp@\(10\),%d1
-    2f02:	a6ee b809 000a 	macl %a1,%a3,%fp@\(10\),%a3
-    2f08:	a4ae b809 000a 	macl %a1,%a3,%fp@\(10\),%d2
-    2f0e:	aeee b809 000a 	macl %a1,%a3,%fp@\(10\),%sp
-    2f14:	a2ae b829 000a 	macl %a1,%a3,%fp@\(10\)&,%d1
-    2f1a:	a6ee b829 000a 	macl %a1,%a3,%fp@\(10\)&,%a3
-    2f20:	a4ae b829 000a 	macl %a1,%a3,%fp@\(10\)&,%d2
-    2f26:	aeee b829 000a 	macl %a1,%a3,%fp@\(10\)&,%sp
+    2efc:	a2ae b809 000a 	macl %a1,%a3,%(fp|a6)@\(10\),%d1
+    2f02:	a6ee b809 000a 	macl %a1,%a3,%(fp|a6)@\(10\),%a3
+    2f08:	a4ae b809 000a 	macl %a1,%a3,%(fp|a6)@\(10\),%d2
+    2f0e:	aeee b809 000a 	macl %a1,%a3,%(fp|a6)@\(10\),%sp
+    2f14:	a2ae b829 000a 	macl %a1,%a3,%(fp|a6)@\(10\)&,%d1
+    2f1a:	a6ee b829 000a 	macl %a1,%a3,%(fp|a6)@\(10\)&,%a3
+    2f20:	a4ae b829 000a 	macl %a1,%a3,%(fp|a6)@\(10\)&,%d2
+    2f26:	aeee b829 000a 	macl %a1,%a3,%(fp|a6)@\(10\)&,%sp
     2f2c:	a2a1 b809      	macl %a1,%a3,%a1@-,%d1
     2f30:	a6e1 b809      	macl %a1,%a3,%a1@-,%a3
     2f34:	a4a1 b809      	macl %a1,%a3,%a1@-,%d2
@@ -2732,14 +2731,14 @@ Disassembly of section .text:
     2f80:	a6da ba29      	macl %a1,%a3,<<,%a2@\+&,%a3
     2f84:	a49a ba29      	macl %a1,%a3,<<,%a2@\+&,%d2
     2f88:	aeda ba29      	macl %a1,%a3,<<,%a2@\+&,%sp
-    2f8c:	a2ae ba09 000a 	macl %a1,%a3,<<,%fp@\(10\),%d1
-    2f92:	a6ee ba09 000a 	macl %a1,%a3,<<,%fp@\(10\),%a3
-    2f98:	a4ae ba09 000a 	macl %a1,%a3,<<,%fp@\(10\),%d2
-    2f9e:	aeee ba09 000a 	macl %a1,%a3,<<,%fp@\(10\),%sp
-    2fa4:	a2ae ba29 000a 	macl %a1,%a3,<<,%fp@\(10\)&,%d1
-    2faa:	a6ee ba29 000a 	macl %a1,%a3,<<,%fp@\(10\)&,%a3
-    2fb0:	a4ae ba29 000a 	macl %a1,%a3,<<,%fp@\(10\)&,%d2
-    2fb6:	aeee ba29 000a 	macl %a1,%a3,<<,%fp@\(10\)&,%sp
+    2f8c:	a2ae ba09 000a 	macl %a1,%a3,<<,%(fp|a6)@\(10\),%d1
+    2f92:	a6ee ba09 000a 	macl %a1,%a3,<<,%(fp|a6)@\(10\),%a3
+    2f98:	a4ae ba09 000a 	macl %a1,%a3,<<,%(fp|a6)@\(10\),%d2
+    2f9e:	aeee ba09 000a 	macl %a1,%a3,<<,%(fp|a6)@\(10\),%sp
+    2fa4:	a2ae ba29 000a 	macl %a1,%a3,<<,%(fp|a6)@\(10\)&,%d1
+    2faa:	a6ee ba29 000a 	macl %a1,%a3,<<,%(fp|a6)@\(10\)&,%a3
+    2fb0:	a4ae ba29 000a 	macl %a1,%a3,<<,%(fp|a6)@\(10\)&,%d2
+    2fb6:	aeee ba29 000a 	macl %a1,%a3,<<,%(fp|a6)@\(10\)&,%sp
     2fbc:	a2a1 ba09      	macl %a1,%a3,<<,%a1@-,%d1
     2fc0:	a6e1 ba09      	macl %a1,%a3,<<,%a1@-,%a3
     2fc4:	a4a1 ba09      	macl %a1,%a3,<<,%a1@-,%d2
@@ -2764,14 +2763,14 @@ Disassembly of section .text:
     3010:	a6da be29      	macl %a1,%a3,>>,%a2@\+&,%a3
     3014:	a49a be29      	macl %a1,%a3,>>,%a2@\+&,%d2
     3018:	aeda be29      	macl %a1,%a3,>>,%a2@\+&,%sp
-    301c:	a2ae be09 000a 	macl %a1,%a3,>>,%fp@\(10\),%d1
-    3022:	a6ee be09 000a 	macl %a1,%a3,>>,%fp@\(10\),%a3
-    3028:	a4ae be09 000a 	macl %a1,%a3,>>,%fp@\(10\),%d2
-    302e:	aeee be09 000a 	macl %a1,%a3,>>,%fp@\(10\),%sp
-    3034:	a2ae be29 000a 	macl %a1,%a3,>>,%fp@\(10\)&,%d1
-    303a:	a6ee be29 000a 	macl %a1,%a3,>>,%fp@\(10\)&,%a3
-    3040:	a4ae be29 000a 	macl %a1,%a3,>>,%fp@\(10\)&,%d2
-    3046:	aeee be29 000a 	macl %a1,%a3,>>,%fp@\(10\)&,%sp
+    301c:	a2ae be09 000a 	macl %a1,%a3,>>,%(fp|a6)@\(10\),%d1
+    3022:	a6ee be09 000a 	macl %a1,%a3,>>,%(fp|a6)@\(10\),%a3
+    3028:	a4ae be09 000a 	macl %a1,%a3,>>,%(fp|a6)@\(10\),%d2
+    302e:	aeee be09 000a 	macl %a1,%a3,>>,%(fp|a6)@\(10\),%sp
+    3034:	a2ae be29 000a 	macl %a1,%a3,>>,%(fp|a6)@\(10\)&,%d1
+    303a:	a6ee be29 000a 	macl %a1,%a3,>>,%(fp|a6)@\(10\)&,%a3
+    3040:	a4ae be29 000a 	macl %a1,%a3,>>,%(fp|a6)@\(10\)&,%d2
+    3046:	aeee be29 000a 	macl %a1,%a3,>>,%(fp|a6)@\(10\)&,%sp
     304c:	a2a1 be09      	macl %a1,%a3,>>,%a1@-,%d1
     3050:	a6e1 be09      	macl %a1,%a3,>>,%a1@-,%a3
     3054:	a4a1 be09      	macl %a1,%a3,>>,%a1@-,%d2
@@ -2796,14 +2795,14 @@ Disassembly of section .text:
     30a0:	a6da ba29      	macl %a1,%a3,<<,%a2@\+&,%a3
     30a4:	a49a ba29      	macl %a1,%a3,<<,%a2@\+&,%d2
     30a8:	aeda ba29      	macl %a1,%a3,<<,%a2@\+&,%sp
-    30ac:	a2ae ba09 000a 	macl %a1,%a3,<<,%fp@\(10\),%d1
-    30b2:	a6ee ba09 000a 	macl %a1,%a3,<<,%fp@\(10\),%a3
-    30b8:	a4ae ba09 000a 	macl %a1,%a3,<<,%fp@\(10\),%d2
-    30be:	aeee ba09 000a 	macl %a1,%a3,<<,%fp@\(10\),%sp
-    30c4:	a2ae ba29 000a 	macl %a1,%a3,<<,%fp@\(10\)&,%d1
-    30ca:	a6ee ba29 000a 	macl %a1,%a3,<<,%fp@\(10\)&,%a3
-    30d0:	a4ae ba29 000a 	macl %a1,%a3,<<,%fp@\(10\)&,%d2
-    30d6:	aeee ba29 000a 	macl %a1,%a3,<<,%fp@\(10\)&,%sp
+    30ac:	a2ae ba09 000a 	macl %a1,%a3,<<,%(fp|a6)@\(10\),%d1
+    30b2:	a6ee ba09 000a 	macl %a1,%a3,<<,%(fp|a6)@\(10\),%a3
+    30b8:	a4ae ba09 000a 	macl %a1,%a3,<<,%(fp|a6)@\(10\),%d2
+    30be:	aeee ba09 000a 	macl %a1,%a3,<<,%(fp|a6)@\(10\),%sp
+    30c4:	a2ae ba29 000a 	macl %a1,%a3,<<,%(fp|a6)@\(10\)&,%d1
+    30ca:	a6ee ba29 000a 	macl %a1,%a3,<<,%(fp|a6)@\(10\)&,%a3
+    30d0:	a4ae ba29 000a 	macl %a1,%a3,<<,%(fp|a6)@\(10\)&,%d2
+    30d6:	aeee ba29 000a 	macl %a1,%a3,<<,%(fp|a6)@\(10\)&,%sp
     30dc:	a2a1 ba09      	macl %a1,%a3,<<,%a1@-,%d1
     30e0:	a6e1 ba09      	macl %a1,%a3,<<,%a1@-,%a3
     30e4:	a4a1 ba09      	macl %a1,%a3,<<,%a1@-,%d2
@@ -2828,14 +2827,14 @@ Disassembly of section .text:
     3130:	a6da be29      	macl %a1,%a3,>>,%a2@\+&,%a3
     3134:	a49a be29      	macl %a1,%a3,>>,%a2@\+&,%d2
     3138:	aeda be29      	macl %a1,%a3,>>,%a2@\+&,%sp
-    313c:	a2ae be09 000a 	macl %a1,%a3,>>,%fp@\(10\),%d1
-    3142:	a6ee be09 000a 	macl %a1,%a3,>>,%fp@\(10\),%a3
-    3148:	a4ae be09 000a 	macl %a1,%a3,>>,%fp@\(10\),%d2
-    314e:	aeee be09 000a 	macl %a1,%a3,>>,%fp@\(10\),%sp
-    3154:	a2ae be29 000a 	macl %a1,%a3,>>,%fp@\(10\)&,%d1
-    315a:	a6ee be29 000a 	macl %a1,%a3,>>,%fp@\(10\)&,%a3
-    3160:	a4ae be29 000a 	macl %a1,%a3,>>,%fp@\(10\)&,%d2
-    3166:	aeee be29 000a 	macl %a1,%a3,>>,%fp@\(10\)&,%sp
+    313c:	a2ae be09 000a 	macl %a1,%a3,>>,%(fp|a6)@\(10\),%d1
+    3142:	a6ee be09 000a 	macl %a1,%a3,>>,%(fp|a6)@\(10\),%a3
+    3148:	a4ae be09 000a 	macl %a1,%a3,>>,%(fp|a6)@\(10\),%d2
+    314e:	aeee be09 000a 	macl %a1,%a3,>>,%(fp|a6)@\(10\),%sp
+    3154:	a2ae be29 000a 	macl %a1,%a3,>>,%(fp|a6)@\(10\)&,%d1
+    315a:	a6ee be29 000a 	macl %a1,%a3,>>,%(fp|a6)@\(10\)&,%a3
+    3160:	a4ae be29 000a 	macl %a1,%a3,>>,%(fp|a6)@\(10\)&,%d2
+    3166:	aeee be29 000a 	macl %a1,%a3,>>,%(fp|a6)@\(10\)&,%sp
     316c:	a2a1 be09      	macl %a1,%a3,>>,%a1@-,%d1
     3170:	a6e1 be09      	macl %a1,%a3,>>,%a1@-,%a3
     3174:	a4a1 be09      	macl %a1,%a3,>>,%a1@-,%d2
@@ -2860,14 +2859,14 @@ Disassembly of section .text:
     31c0:	a6da 4829      	macl %a1,%d4,%a2@\+&,%a3
     31c4:	a49a 4829      	macl %a1,%d4,%a2@\+&,%d2
     31c8:	aeda 4829      	macl %a1,%d4,%a2@\+&,%sp
-    31cc:	a2ae 4809 000a 	macl %a1,%d4,%fp@\(10\),%d1
-    31d2:	a6ee 4809 000a 	macl %a1,%d4,%fp@\(10\),%a3
-    31d8:	a4ae 4809 000a 	macl %a1,%d4,%fp@\(10\),%d2
-    31de:	aeee 4809 000a 	macl %a1,%d4,%fp@\(10\),%sp
-    31e4:	a2ae 4829 000a 	macl %a1,%d4,%fp@\(10\)&,%d1
-    31ea:	a6ee 4829 000a 	macl %a1,%d4,%fp@\(10\)&,%a3
-    31f0:	a4ae 4829 000a 	macl %a1,%d4,%fp@\(10\)&,%d2
-    31f6:	aeee 4829 000a 	macl %a1,%d4,%fp@\(10\)&,%sp
+    31cc:	a2ae 4809 000a 	macl %a1,%d4,%(fp|a6)@\(10\),%d1
+    31d2:	a6ee 4809 000a 	macl %a1,%d4,%(fp|a6)@\(10\),%a3
+    31d8:	a4ae 4809 000a 	macl %a1,%d4,%(fp|a6)@\(10\),%d2
+    31de:	aeee 4809 000a 	macl %a1,%d4,%(fp|a6)@\(10\),%sp
+    31e4:	a2ae 4829 000a 	macl %a1,%d4,%(fp|a6)@\(10\)&,%d1
+    31ea:	a6ee 4829 000a 	macl %a1,%d4,%(fp|a6)@\(10\)&,%a3
+    31f0:	a4ae 4829 000a 	macl %a1,%d4,%(fp|a6)@\(10\)&,%d2
+    31f6:	aeee 4829 000a 	macl %a1,%d4,%(fp|a6)@\(10\)&,%sp
     31fc:	a2a1 4809      	macl %a1,%d4,%a1@-,%d1
     3200:	a6e1 4809      	macl %a1,%d4,%a1@-,%a3
     3204:	a4a1 4809      	macl %a1,%d4,%a1@-,%d2
@@ -2892,14 +2891,14 @@ Disassembly of section .text:
     3250:	a6da 4a29      	macl %a1,%d4,<<,%a2@\+&,%a3
     3254:	a49a 4a29      	macl %a1,%d4,<<,%a2@\+&,%d2
     3258:	aeda 4a29      	macl %a1,%d4,<<,%a2@\+&,%sp
-    325c:	a2ae 4a09 000a 	macl %a1,%d4,<<,%fp@\(10\),%d1
-    3262:	a6ee 4a09 000a 	macl %a1,%d4,<<,%fp@\(10\),%a3
-    3268:	a4ae 4a09 000a 	macl %a1,%d4,<<,%fp@\(10\),%d2
-    326e:	aeee 4a09 000a 	macl %a1,%d4,<<,%fp@\(10\),%sp
-    3274:	a2ae 4a29 000a 	macl %a1,%d4,<<,%fp@\(10\)&,%d1
-    327a:	a6ee 4a29 000a 	macl %a1,%d4,<<,%fp@\(10\)&,%a3
-    3280:	a4ae 4a29 000a 	macl %a1,%d4,<<,%fp@\(10\)&,%d2
-    3286:	aeee 4a29 000a 	macl %a1,%d4,<<,%fp@\(10\)&,%sp
+    325c:	a2ae 4a09 000a 	macl %a1,%d4,<<,%(fp|a6)@\(10\),%d1
+    3262:	a6ee 4a09 000a 	macl %a1,%d4,<<,%(fp|a6)@\(10\),%a3
+    3268:	a4ae 4a09 000a 	macl %a1,%d4,<<,%(fp|a6)@\(10\),%d2
+    326e:	aeee 4a09 000a 	macl %a1,%d4,<<,%(fp|a6)@\(10\),%sp
+    3274:	a2ae 4a29 000a 	macl %a1,%d4,<<,%(fp|a6)@\(10\)&,%d1
+    327a:	a6ee 4a29 000a 	macl %a1,%d4,<<,%(fp|a6)@\(10\)&,%a3
+    3280:	a4ae 4a29 000a 	macl %a1,%d4,<<,%(fp|a6)@\(10\)&,%d2
+    3286:	aeee 4a29 000a 	macl %a1,%d4,<<,%(fp|a6)@\(10\)&,%sp
     328c:	a2a1 4a09      	macl %a1,%d4,<<,%a1@-,%d1
     3290:	a6e1 4a09      	macl %a1,%d4,<<,%a1@-,%a3
     3294:	a4a1 4a09      	macl %a1,%d4,<<,%a1@-,%d2
@@ -2924,14 +2923,14 @@ Disassembly of section .text:
     32e0:	a6da 4e29      	macl %a1,%d4,>>,%a2@\+&,%a3
     32e4:	a49a 4e29      	macl %a1,%d4,>>,%a2@\+&,%d2
     32e8:	aeda 4e29      	macl %a1,%d4,>>,%a2@\+&,%sp
-    32ec:	a2ae 4e09 000a 	macl %a1,%d4,>>,%fp@\(10\),%d1
-    32f2:	a6ee 4e09 000a 	macl %a1,%d4,>>,%fp@\(10\),%a3
-    32f8:	a4ae 4e09 000a 	macl %a1,%d4,>>,%fp@\(10\),%d2
-    32fe:	aeee 4e09 000a 	macl %a1,%d4,>>,%fp@\(10\),%sp
-    3304:	a2ae 4e29 000a 	macl %a1,%d4,>>,%fp@\(10\)&,%d1
-    330a:	a6ee 4e29 000a 	macl %a1,%d4,>>,%fp@\(10\)&,%a3
-    3310:	a4ae 4e29 000a 	macl %a1,%d4,>>,%fp@\(10\)&,%d2
-    3316:	aeee 4e29 000a 	macl %a1,%d4,>>,%fp@\(10\)&,%sp
+    32ec:	a2ae 4e09 000a 	macl %a1,%d4,>>,%(fp|a6)@\(10\),%d1
+    32f2:	a6ee 4e09 000a 	macl %a1,%d4,>>,%(fp|a6)@\(10\),%a3
+    32f8:	a4ae 4e09 000a 	macl %a1,%d4,>>,%(fp|a6)@\(10\),%d2
+    32fe:	aeee 4e09 000a 	macl %a1,%d4,>>,%(fp|a6)@\(10\),%sp
+    3304:	a2ae 4e29 000a 	macl %a1,%d4,>>,%(fp|a6)@\(10\)&,%d1
+    330a:	a6ee 4e29 000a 	macl %a1,%d4,>>,%(fp|a6)@\(10\)&,%a3
+    3310:	a4ae 4e29 000a 	macl %a1,%d4,>>,%(fp|a6)@\(10\)&,%d2
+    3316:	aeee 4e29 000a 	macl %a1,%d4,>>,%(fp|a6)@\(10\)&,%sp
     331c:	a2a1 4e09      	macl %a1,%d4,>>,%a1@-,%d1
     3320:	a6e1 4e09      	macl %a1,%d4,>>,%a1@-,%a3
     3324:	a4a1 4e09      	macl %a1,%d4,>>,%a1@-,%d2
@@ -2956,14 +2955,14 @@ Disassembly of section .text:
     3370:	a6da 4a29      	macl %a1,%d4,<<,%a2@\+&,%a3
     3374:	a49a 4a29      	macl %a1,%d4,<<,%a2@\+&,%d2
     3378:	aeda 4a29      	macl %a1,%d4,<<,%a2@\+&,%sp
-    337c:	a2ae 4a09 000a 	macl %a1,%d4,<<,%fp@\(10\),%d1
-    3382:	a6ee 4a09 000a 	macl %a1,%d4,<<,%fp@\(10\),%a3
-    3388:	a4ae 4a09 000a 	macl %a1,%d4,<<,%fp@\(10\),%d2
-    338e:	aeee 4a09 000a 	macl %a1,%d4,<<,%fp@\(10\),%sp
-    3394:	a2ae 4a29 000a 	macl %a1,%d4,<<,%fp@\(10\)&,%d1
-    339a:	a6ee 4a29 000a 	macl %a1,%d4,<<,%fp@\(10\)&,%a3
-    33a0:	a4ae 4a29 000a 	macl %a1,%d4,<<,%fp@\(10\)&,%d2
-    33a6:	aeee 4a29 000a 	macl %a1,%d4,<<,%fp@\(10\)&,%sp
+    337c:	a2ae 4a09 000a 	macl %a1,%d4,<<,%(fp|a6)@\(10\),%d1
+    3382:	a6ee 4a09 000a 	macl %a1,%d4,<<,%(fp|a6)@\(10\),%a3
+    3388:	a4ae 4a09 000a 	macl %a1,%d4,<<,%(fp|a6)@\(10\),%d2
+    338e:	aeee 4a09 000a 	macl %a1,%d4,<<,%(fp|a6)@\(10\),%sp
+    3394:	a2ae 4a29 000a 	macl %a1,%d4,<<,%(fp|a6)@\(10\)&,%d1
+    339a:	a6ee 4a29 000a 	macl %a1,%d4,<<,%(fp|a6)@\(10\)&,%a3
+    33a0:	a4ae 4a29 000a 	macl %a1,%d4,<<,%(fp|a6)@\(10\)&,%d2
+    33a6:	aeee 4a29 000a 	macl %a1,%d4,<<,%(fp|a6)@\(10\)&,%sp
     33ac:	a2a1 4a09      	macl %a1,%d4,<<,%a1@-,%d1
     33b0:	a6e1 4a09      	macl %a1,%d4,<<,%a1@-,%a3
     33b4:	a4a1 4a09      	macl %a1,%d4,<<,%a1@-,%d2
@@ -2988,14 +2987,14 @@ Disassembly of section .text:
     3400:	a6da 4e29      	macl %a1,%d4,>>,%a2@\+&,%a3
     3404:	a49a 4e29      	macl %a1,%d4,>>,%a2@\+&,%d2
     3408:	aeda 4e29      	macl %a1,%d4,>>,%a2@\+&,%sp
-    340c:	a2ae 4e09 000a 	macl %a1,%d4,>>,%fp@\(10\),%d1
-    3412:	a6ee 4e09 000a 	macl %a1,%d4,>>,%fp@\(10\),%a3
-    3418:	a4ae 4e09 000a 	macl %a1,%d4,>>,%fp@\(10\),%d2
-    341e:	aeee 4e09 000a 	macl %a1,%d4,>>,%fp@\(10\),%sp
-    3424:	a2ae 4e29 000a 	macl %a1,%d4,>>,%fp@\(10\)&,%d1
-    342a:	a6ee 4e29 000a 	macl %a1,%d4,>>,%fp@\(10\)&,%a3
-    3430:	a4ae 4e29 000a 	macl %a1,%d4,>>,%fp@\(10\)&,%d2
-    3436:	aeee 4e29 000a 	macl %a1,%d4,>>,%fp@\(10\)&,%sp
+    340c:	a2ae 4e09 000a 	macl %a1,%d4,>>,%(fp|a6)@\(10\),%d1
+    3412:	a6ee 4e09 000a 	macl %a1,%d4,>>,%(fp|a6)@\(10\),%a3
+    3418:	a4ae 4e09 000a 	macl %a1,%d4,>>,%(fp|a6)@\(10\),%d2
+    341e:	aeee 4e09 000a 	macl %a1,%d4,>>,%(fp|a6)@\(10\),%sp
+    3424:	a2ae 4e29 000a 	macl %a1,%d4,>>,%(fp|a6)@\(10\)&,%d1
+    342a:	a6ee 4e29 000a 	macl %a1,%d4,>>,%(fp|a6)@\(10\)&,%a3
+    3430:	a4ae 4e29 000a 	macl %a1,%d4,>>,%(fp|a6)@\(10\)&,%d2
+    3436:	aeee 4e29 000a 	macl %a1,%d4,>>,%(fp|a6)@\(10\)&,%sp
     343c:	a2a1 4e09      	macl %a1,%d4,>>,%a1@-,%d1
     3440:	a6e1 4e09      	macl %a1,%d4,>>,%a1@-,%a3
     3444:	a4a1 4e09      	macl %a1,%d4,>>,%a1@-,%d2
@@ -3020,14 +3019,14 @@ Disassembly of section .text:
     3490:	a6da b826      	macl %d6,%a3,%a2@\+&,%a3
     3494:	a49a b826      	macl %d6,%a3,%a2@\+&,%d2
     3498:	aeda b826      	macl %d6,%a3,%a2@\+&,%sp
-    349c:	a2ae b806 000a 	macl %d6,%a3,%fp@\(10\),%d1
-    34a2:	a6ee b806 000a 	macl %d6,%a3,%fp@\(10\),%a3
-    34a8:	a4ae b806 000a 	macl %d6,%a3,%fp@\(10\),%d2
-    34ae:	aeee b806 000a 	macl %d6,%a3,%fp@\(10\),%sp
-    34b4:	a2ae b826 000a 	macl %d6,%a3,%fp@\(10\)&,%d1
-    34ba:	a6ee b826 000a 	macl %d6,%a3,%fp@\(10\)&,%a3
-    34c0:	a4ae b826 000a 	macl %d6,%a3,%fp@\(10\)&,%d2
-    34c6:	aeee b826 000a 	macl %d6,%a3,%fp@\(10\)&,%sp
+    349c:	a2ae b806 000a 	macl %d6,%a3,%(fp|a6)@\(10\),%d1
+    34a2:	a6ee b806 000a 	macl %d6,%a3,%(fp|a6)@\(10\),%a3
+    34a8:	a4ae b806 000a 	macl %d6,%a3,%(fp|a6)@\(10\),%d2
+    34ae:	aeee b806 000a 	macl %d6,%a3,%(fp|a6)@\(10\),%sp
+    34b4:	a2ae b826 000a 	macl %d6,%a3,%(fp|a6)@\(10\)&,%d1
+    34ba:	a6ee b826 000a 	macl %d6,%a3,%(fp|a6)@\(10\)&,%a3
+    34c0:	a4ae b826 000a 	macl %d6,%a3,%(fp|a6)@\(10\)&,%d2
+    34c6:	aeee b826 000a 	macl %d6,%a3,%(fp|a6)@\(10\)&,%sp
     34cc:	a2a1 b806      	macl %d6,%a3,%a1@-,%d1
     34d0:	a6e1 b806      	macl %d6,%a3,%a1@-,%a3
     34d4:	a4a1 b806      	macl %d6,%a3,%a1@-,%d2
@@ -3052,14 +3051,14 @@ Disassembly of section .text:
     3520:	a6da ba26      	macl %d6,%a3,<<,%a2@\+&,%a3
     3524:	a49a ba26      	macl %d6,%a3,<<,%a2@\+&,%d2
     3528:	aeda ba26      	macl %d6,%a3,<<,%a2@\+&,%sp
-    352c:	a2ae ba06 000a 	macl %d6,%a3,<<,%fp@\(10\),%d1
-    3532:	a6ee ba06 000a 	macl %d6,%a3,<<,%fp@\(10\),%a3
-    3538:	a4ae ba06 000a 	macl %d6,%a3,<<,%fp@\(10\),%d2
-    353e:	aeee ba06 000a 	macl %d6,%a3,<<,%fp@\(10\),%sp
-    3544:	a2ae ba26 000a 	macl %d6,%a3,<<,%fp@\(10\)&,%d1
-    354a:	a6ee ba26 000a 	macl %d6,%a3,<<,%fp@\(10\)&,%a3
-    3550:	a4ae ba26 000a 	macl %d6,%a3,<<,%fp@\(10\)&,%d2
-    3556:	aeee ba26 000a 	macl %d6,%a3,<<,%fp@\(10\)&,%sp
+    352c:	a2ae ba06 000a 	macl %d6,%a3,<<,%(fp|a6)@\(10\),%d1
+    3532:	a6ee ba06 000a 	macl %d6,%a3,<<,%(fp|a6)@\(10\),%a3
+    3538:	a4ae ba06 000a 	macl %d6,%a3,<<,%(fp|a6)@\(10\),%d2
+    353e:	aeee ba06 000a 	macl %d6,%a3,<<,%(fp|a6)@\(10\),%sp
+    3544:	a2ae ba26 000a 	macl %d6,%a3,<<,%(fp|a6)@\(10\)&,%d1
+    354a:	a6ee ba26 000a 	macl %d6,%a3,<<,%(fp|a6)@\(10\)&,%a3
+    3550:	a4ae ba26 000a 	macl %d6,%a3,<<,%(fp|a6)@\(10\)&,%d2
+    3556:	aeee ba26 000a 	macl %d6,%a3,<<,%(fp|a6)@\(10\)&,%sp
     355c:	a2a1 ba06      	macl %d6,%a3,<<,%a1@-,%d1
     3560:	a6e1 ba06      	macl %d6,%a3,<<,%a1@-,%a3
     3564:	a4a1 ba06      	macl %d6,%a3,<<,%a1@-,%d2
@@ -3084,14 +3083,14 @@ Disassembly of section .text:
     35b0:	a6da be26      	macl %d6,%a3,>>,%a2@\+&,%a3
     35b4:	a49a be26      	macl %d6,%a3,>>,%a2@\+&,%d2
     35b8:	aeda be26      	macl %d6,%a3,>>,%a2@\+&,%sp
-    35bc:	a2ae be06 000a 	macl %d6,%a3,>>,%fp@\(10\),%d1
-    35c2:	a6ee be06 000a 	macl %d6,%a3,>>,%fp@\(10\),%a3
-    35c8:	a4ae be06 000a 	macl %d6,%a3,>>,%fp@\(10\),%d2
-    35ce:	aeee be06 000a 	macl %d6,%a3,>>,%fp@\(10\),%sp
-    35d4:	a2ae be26 000a 	macl %d6,%a3,>>,%fp@\(10\)&,%d1
-    35da:	a6ee be26 000a 	macl %d6,%a3,>>,%fp@\(10\)&,%a3
-    35e0:	a4ae be26 000a 	macl %d6,%a3,>>,%fp@\(10\)&,%d2
-    35e6:	aeee be26 000a 	macl %d6,%a3,>>,%fp@\(10\)&,%sp
+    35bc:	a2ae be06 000a 	macl %d6,%a3,>>,%(fp|a6)@\(10\),%d1
+    35c2:	a6ee be06 000a 	macl %d6,%a3,>>,%(fp|a6)@\(10\),%a3
+    35c8:	a4ae be06 000a 	macl %d6,%a3,>>,%(fp|a6)@\(10\),%d2
+    35ce:	aeee be06 000a 	macl %d6,%a3,>>,%(fp|a6)@\(10\),%sp
+    35d4:	a2ae be26 000a 	macl %d6,%a3,>>,%(fp|a6)@\(10\)&,%d1
+    35da:	a6ee be26 000a 	macl %d6,%a3,>>,%(fp|a6)@\(10\)&,%a3
+    35e0:	a4ae be26 000a 	macl %d6,%a3,>>,%(fp|a6)@\(10\)&,%d2
+    35e6:	aeee be26 000a 	macl %d6,%a3,>>,%(fp|a6)@\(10\)&,%sp
     35ec:	a2a1 be06      	macl %d6,%a3,>>,%a1@-,%d1
     35f0:	a6e1 be06      	macl %d6,%a3,>>,%a1@-,%a3
     35f4:	a4a1 be06      	macl %d6,%a3,>>,%a1@-,%d2
@@ -3116,14 +3115,14 @@ Disassembly of section .text:
     3640:	a6da ba26      	macl %d6,%a3,<<,%a2@\+&,%a3
     3644:	a49a ba26      	macl %d6,%a3,<<,%a2@\+&,%d2
     3648:	aeda ba26      	macl %d6,%a3,<<,%a2@\+&,%sp
-    364c:	a2ae ba06 000a 	macl %d6,%a3,<<,%fp@\(10\),%d1
-    3652:	a6ee ba06 000a 	macl %d6,%a3,<<,%fp@\(10\),%a3
-    3658:	a4ae ba06 000a 	macl %d6,%a3,<<,%fp@\(10\),%d2
-    365e:	aeee ba06 000a 	macl %d6,%a3,<<,%fp@\(10\),%sp
-    3664:	a2ae ba26 000a 	macl %d6,%a3,<<,%fp@\(10\)&,%d1
-    366a:	a6ee ba26 000a 	macl %d6,%a3,<<,%fp@\(10\)&,%a3
-    3670:	a4ae ba26 000a 	macl %d6,%a3,<<,%fp@\(10\)&,%d2
-    3676:	aeee ba26 000a 	macl %d6,%a3,<<,%fp@\(10\)&,%sp
+    364c:	a2ae ba06 000a 	macl %d6,%a3,<<,%(fp|a6)@\(10\),%d1
+    3652:	a6ee ba06 000a 	macl %d6,%a3,<<,%(fp|a6)@\(10\),%a3
+    3658:	a4ae ba06 000a 	macl %d6,%a3,<<,%(fp|a6)@\(10\),%d2
+    365e:	aeee ba06 000a 	macl %d6,%a3,<<,%(fp|a6)@\(10\),%sp
+    3664:	a2ae ba26 000a 	macl %d6,%a3,<<,%(fp|a6)@\(10\)&,%d1
+    366a:	a6ee ba26 000a 	macl %d6,%a3,<<,%(fp|a6)@\(10\)&,%a3
+    3670:	a4ae ba26 000a 	macl %d6,%a3,<<,%(fp|a6)@\(10\)&,%d2
+    3676:	aeee ba26 000a 	macl %d6,%a3,<<,%(fp|a6)@\(10\)&,%sp
     367c:	a2a1 ba06      	macl %d6,%a3,<<,%a1@-,%d1
     3680:	a6e1 ba06      	macl %d6,%a3,<<,%a1@-,%a3
     3684:	a4a1 ba06      	macl %d6,%a3,<<,%a1@-,%d2
@@ -3148,14 +3147,14 @@ Disassembly of section .text:
     36d0:	a6da be26      	macl %d6,%a3,>>,%a2@\+&,%a3
     36d4:	a49a be26      	macl %d6,%a3,>>,%a2@\+&,%d2
     36d8:	aeda be26      	macl %d6,%a3,>>,%a2@\+&,%sp
-    36dc:	a2ae be06 000a 	macl %d6,%a3,>>,%fp@\(10\),%d1
-    36e2:	a6ee be06 000a 	macl %d6,%a3,>>,%fp@\(10\),%a3
-    36e8:	a4ae be06 000a 	macl %d6,%a3,>>,%fp@\(10\),%d2
-    36ee:	aeee be06 000a 	macl %d6,%a3,>>,%fp@\(10\),%sp
-    36f4:	a2ae be26 000a 	macl %d6,%a3,>>,%fp@\(10\)&,%d1
-    36fa:	a6ee be26 000a 	macl %d6,%a3,>>,%fp@\(10\)&,%a3
-    3700:	a4ae be26 000a 	macl %d6,%a3,>>,%fp@\(10\)&,%d2
-    3706:	aeee be26 000a 	macl %d6,%a3,>>,%fp@\(10\)&,%sp
+    36dc:	a2ae be06 000a 	macl %d6,%a3,>>,%(fp|a6)@\(10\),%d1
+    36e2:	a6ee be06 000a 	macl %d6,%a3,>>,%(fp|a6)@\(10\),%a3
+    36e8:	a4ae be06 000a 	macl %d6,%a3,>>,%(fp|a6)@\(10\),%d2
+    36ee:	aeee be06 000a 	macl %d6,%a3,>>,%(fp|a6)@\(10\),%sp
+    36f4:	a2ae be26 000a 	macl %d6,%a3,>>,%(fp|a6)@\(10\)&,%d1
+    36fa:	a6ee be26 000a 	macl %d6,%a3,>>,%(fp|a6)@\(10\)&,%a3
+    3700:	a4ae be26 000a 	macl %d6,%a3,>>,%(fp|a6)@\(10\)&,%d2
+    3706:	aeee be26 000a 	macl %d6,%a3,>>,%(fp|a6)@\(10\)&,%sp
     370c:	a2a1 be06      	macl %d6,%a3,>>,%a1@-,%d1
     3710:	a6e1 be06      	macl %d6,%a3,>>,%a1@-,%a3
     3714:	a4a1 be06      	macl %d6,%a3,>>,%a1@-,%d2
@@ -3180,14 +3179,14 @@ Disassembly of section .text:
     3760:	a6da 4826      	macl %d6,%d4,%a2@\+&,%a3
     3764:	a49a 4826      	macl %d6,%d4,%a2@\+&,%d2
     3768:	aeda 4826      	macl %d6,%d4,%a2@\+&,%sp
-    376c:	a2ae 4806 000a 	macl %d6,%d4,%fp@\(10\),%d1
-    3772:	a6ee 4806 000a 	macl %d6,%d4,%fp@\(10\),%a3
-    3778:	a4ae 4806 000a 	macl %d6,%d4,%fp@\(10\),%d2
-    377e:	aeee 4806 000a 	macl %d6,%d4,%fp@\(10\),%sp
-    3784:	a2ae 4826 000a 	macl %d6,%d4,%fp@\(10\)&,%d1
-    378a:	a6ee 4826 000a 	macl %d6,%d4,%fp@\(10\)&,%a3
-    3790:	a4ae 4826 000a 	macl %d6,%d4,%fp@\(10\)&,%d2
-    3796:	aeee 4826 000a 	macl %d6,%d4,%fp@\(10\)&,%sp
+    376c:	a2ae 4806 000a 	macl %d6,%d4,%(fp|a6)@\(10\),%d1
+    3772:	a6ee 4806 000a 	macl %d6,%d4,%(fp|a6)@\(10\),%a3
+    3778:	a4ae 4806 000a 	macl %d6,%d4,%(fp|a6)@\(10\),%d2
+    377e:	aeee 4806 000a 	macl %d6,%d4,%(fp|a6)@\(10\),%sp
+    3784:	a2ae 4826 000a 	macl %d6,%d4,%(fp|a6)@\(10\)&,%d1
+    378a:	a6ee 4826 000a 	macl %d6,%d4,%(fp|a6)@\(10\)&,%a3
+    3790:	a4ae 4826 000a 	macl %d6,%d4,%(fp|a6)@\(10\)&,%d2
+    3796:	aeee 4826 000a 	macl %d6,%d4,%(fp|a6)@\(10\)&,%sp
     379c:	a2a1 4806      	macl %d6,%d4,%a1@-,%d1
     37a0:	a6e1 4806      	macl %d6,%d4,%a1@-,%a3
     37a4:	a4a1 4806      	macl %d6,%d4,%a1@-,%d2
@@ -3212,14 +3211,14 @@ Disassembly of section .text:
     37f0:	a6da 4a26      	macl %d6,%d4,<<,%a2@\+&,%a3
     37f4:	a49a 4a26      	macl %d6,%d4,<<,%a2@\+&,%d2
     37f8:	aeda 4a26      	macl %d6,%d4,<<,%a2@\+&,%sp
-    37fc:	a2ae 4a06 000a 	macl %d6,%d4,<<,%fp@\(10\),%d1
-    3802:	a6ee 4a06 000a 	macl %d6,%d4,<<,%fp@\(10\),%a3
-    3808:	a4ae 4a06 000a 	macl %d6,%d4,<<,%fp@\(10\),%d2
-    380e:	aeee 4a06 000a 	macl %d6,%d4,<<,%fp@\(10\),%sp
-    3814:	a2ae 4a26 000a 	macl %d6,%d4,<<,%fp@\(10\)&,%d1
-    381a:	a6ee 4a26 000a 	macl %d6,%d4,<<,%fp@\(10\)&,%a3
-    3820:	a4ae 4a26 000a 	macl %d6,%d4,<<,%fp@\(10\)&,%d2
-    3826:	aeee 4a26 000a 	macl %d6,%d4,<<,%fp@\(10\)&,%sp
+    37fc:	a2ae 4a06 000a 	macl %d6,%d4,<<,%(fp|a6)@\(10\),%d1
+    3802:	a6ee 4a06 000a 	macl %d6,%d4,<<,%(fp|a6)@\(10\),%a3
+    3808:	a4ae 4a06 000a 	macl %d6,%d4,<<,%(fp|a6)@\(10\),%d2
+    380e:	aeee 4a06 000a 	macl %d6,%d4,<<,%(fp|a6)@\(10\),%sp
+    3814:	a2ae 4a26 000a 	macl %d6,%d4,<<,%(fp|a6)@\(10\)&,%d1
+    381a:	a6ee 4a26 000a 	macl %d6,%d4,<<,%(fp|a6)@\(10\)&,%a3
+    3820:	a4ae 4a26 000a 	macl %d6,%d4,<<,%(fp|a6)@\(10\)&,%d2
+    3826:	aeee 4a26 000a 	macl %d6,%d4,<<,%(fp|a6)@\(10\)&,%sp
     382c:	a2a1 4a06      	macl %d6,%d4,<<,%a1@-,%d1
     3830:	a6e1 4a06      	macl %d6,%d4,<<,%a1@-,%a3
     3834:	a4a1 4a06      	macl %d6,%d4,<<,%a1@-,%d2
@@ -3244,14 +3243,14 @@ Disassembly of section .text:
     3880:	a6da 4e26      	macl %d6,%d4,>>,%a2@\+&,%a3
     3884:	a49a 4e26      	macl %d6,%d4,>>,%a2@\+&,%d2
     3888:	aeda 4e26      	macl %d6,%d4,>>,%a2@\+&,%sp
-    388c:	a2ae 4e06 000a 	macl %d6,%d4,>>,%fp@\(10\),%d1
-    3892:	a6ee 4e06 000a 	macl %d6,%d4,>>,%fp@\(10\),%a3
-    3898:	a4ae 4e06 000a 	macl %d6,%d4,>>,%fp@\(10\),%d2
-    389e:	aeee 4e06 000a 	macl %d6,%d4,>>,%fp@\(10\),%sp
-    38a4:	a2ae 4e26 000a 	macl %d6,%d4,>>,%fp@\(10\)&,%d1
-    38aa:	a6ee 4e26 000a 	macl %d6,%d4,>>,%fp@\(10\)&,%a3
-    38b0:	a4ae 4e26 000a 	macl %d6,%d4,>>,%fp@\(10\)&,%d2
-    38b6:	aeee 4e26 000a 	macl %d6,%d4,>>,%fp@\(10\)&,%sp
+    388c:	a2ae 4e06 000a 	macl %d6,%d4,>>,%(fp|a6)@\(10\),%d1
+    3892:	a6ee 4e06 000a 	macl %d6,%d4,>>,%(fp|a6)@\(10\),%a3
+    3898:	a4ae 4e06 000a 	macl %d6,%d4,>>,%(fp|a6)@\(10\),%d2
+    389e:	aeee 4e06 000a 	macl %d6,%d4,>>,%(fp|a6)@\(10\),%sp
+    38a4:	a2ae 4e26 000a 	macl %d6,%d4,>>,%(fp|a6)@\(10\)&,%d1
+    38aa:	a6ee 4e26 000a 	macl %d6,%d4,>>,%(fp|a6)@\(10\)&,%a3
+    38b0:	a4ae 4e26 000a 	macl %d6,%d4,>>,%(fp|a6)@\(10\)&,%d2
+    38b6:	aeee 4e26 000a 	macl %d6,%d4,>>,%(fp|a6)@\(10\)&,%sp
     38bc:	a2a1 4e06      	macl %d6,%d4,>>,%a1@-,%d1
     38c0:	a6e1 4e06      	macl %d6,%d4,>>,%a1@-,%a3
     38c4:	a4a1 4e06      	macl %d6,%d4,>>,%a1@-,%d2
@@ -3276,14 +3275,14 @@ Disassembly of section .text:
     3910:	a6da 4a26      	macl %d6,%d4,<<,%a2@\+&,%a3
     3914:	a49a 4a26      	macl %d6,%d4,<<,%a2@\+&,%d2
     3918:	aeda 4a26      	macl %d6,%d4,<<,%a2@\+&,%sp
-    391c:	a2ae 4a06 000a 	macl %d6,%d4,<<,%fp@\(10\),%d1
-    3922:	a6ee 4a06 000a 	macl %d6,%d4,<<,%fp@\(10\),%a3
-    3928:	a4ae 4a06 000a 	macl %d6,%d4,<<,%fp@\(10\),%d2
-    392e:	aeee 4a06 000a 	macl %d6,%d4,<<,%fp@\(10\),%sp
-    3934:	a2ae 4a26 000a 	macl %d6,%d4,<<,%fp@\(10\)&,%d1
-    393a:	a6ee 4a26 000a 	macl %d6,%d4,<<,%fp@\(10\)&,%a3
-    3940:	a4ae 4a26 000a 	macl %d6,%d4,<<,%fp@\(10\)&,%d2
-    3946:	aeee 4a26 000a 	macl %d6,%d4,<<,%fp@\(10\)&,%sp
+    391c:	a2ae 4a06 000a 	macl %d6,%d4,<<,%(fp|a6)@\(10\),%d1
+    3922:	a6ee 4a06 000a 	macl %d6,%d4,<<,%(fp|a6)@\(10\),%a3
+    3928:	a4ae 4a06 000a 	macl %d6,%d4,<<,%(fp|a6)@\(10\),%d2
+    392e:	aeee 4a06 000a 	macl %d6,%d4,<<,%(fp|a6)@\(10\),%sp
+    3934:	a2ae 4a26 000a 	macl %d6,%d4,<<,%(fp|a6)@\(10\)&,%d1
+    393a:	a6ee 4a26 000a 	macl %d6,%d4,<<,%(fp|a6)@\(10\)&,%a3
+    3940:	a4ae 4a26 000a 	macl %d6,%d4,<<,%(fp|a6)@\(10\)&,%d2
+    3946:	aeee 4a26 000a 	macl %d6,%d4,<<,%(fp|a6)@\(10\)&,%sp
     394c:	a2a1 4a06      	macl %d6,%d4,<<,%a1@-,%d1
     3950:	a6e1 4a06      	macl %d6,%d4,<<,%a1@-,%a3
     3954:	a4a1 4a06      	macl %d6,%d4,<<,%a1@-,%d2
@@ -3308,14 +3307,14 @@ Disassembly of section .text:
     39a0:	a6da 4e26      	macl %d6,%d4,>>,%a2@\+&,%a3
     39a4:	a49a 4e26      	macl %d6,%d4,>>,%a2@\+&,%d2
     39a8:	aeda 4e26      	macl %d6,%d4,>>,%a2@\+&,%sp
-    39ac:	a2ae 4e06 000a 	macl %d6,%d4,>>,%fp@\(10\),%d1
-    39b2:	a6ee 4e06 000a 	macl %d6,%d4,>>,%fp@\(10\),%a3
-    39b8:	a4ae 4e06 000a 	macl %d6,%d4,>>,%fp@\(10\),%d2
-    39be:	aeee 4e06 000a 	macl %d6,%d4,>>,%fp@\(10\),%sp
-    39c4:	a2ae 4e26 000a 	macl %d6,%d4,>>,%fp@\(10\)&,%d1
-    39ca:	a6ee 4e26 000a 	macl %d6,%d4,>>,%fp@\(10\)&,%a3
-    39d0:	a4ae 4e26 000a 	macl %d6,%d4,>>,%fp@\(10\)&,%d2
-    39d6:	aeee 4e26 000a 	macl %d6,%d4,>>,%fp@\(10\)&,%sp
+    39ac:	a2ae 4e06 000a 	macl %d6,%d4,>>,%(fp|a6)@\(10\),%d1
+    39b2:	a6ee 4e06 000a 	macl %d6,%d4,>>,%(fp|a6)@\(10\),%a3
+    39b8:	a4ae 4e06 000a 	macl %d6,%d4,>>,%(fp|a6)@\(10\),%d2
+    39be:	aeee 4e06 000a 	macl %d6,%d4,>>,%(fp|a6)@\(10\),%sp
+    39c4:	a2ae 4e26 000a 	macl %d6,%d4,>>,%(fp|a6)@\(10\)&,%d1
+    39ca:	a6ee 4e26 000a 	macl %d6,%d4,>>,%(fp|a6)@\(10\)&,%a3
+    39d0:	a4ae 4e26 000a 	macl %d6,%d4,>>,%(fp|a6)@\(10\)&,%d2
+    39d6:	aeee 4e26 000a 	macl %d6,%d4,>>,%(fp|a6)@\(10\)&,%sp
     39dc:	a2a1 4e06      	macl %d6,%d4,>>,%a1@-,%d1
     39e0:	a6e1 4e06      	macl %d6,%d4,>>,%a1@-,%a3
     39e4:	a4a1 4e06      	macl %d6,%d4,>>,%a1@-,%d2

@@ -7670,7 +7670,9 @@ s_m68k_arch (int ignored ATTRIBUTE_UNUSED)
   *input_line_pointer = saved_char;
   demand_empty_rest_of_line ();
 
-  m68k_init_arch();
+  /* Before the first instruction, .cpu can still follow.  */
+  if (initialized)
+    m68k_init_arch ();
 
   return;
 }

@@ -1,5 +1,5 @@
 #name: ctrl-1.d
-#objdump: -d
+#objdump: -d --architecture=m68k:5307
 #as: -mcpu=5307
 
 .*:     file format .*

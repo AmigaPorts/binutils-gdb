@@ -34,7 +34,8 @@
 #define fido_a   0x400
 #define m68k_mask  0x7ff
 
-#define mcfmac   0x400		/* ColdFire MAC. */
+/* No bit of these may be in m68k_mask: gas tells the two families apart by
+   it.  */
 #define mcfemac  0x800		/* ColdFire EMAC. */
 #define cfloat   0x1000		/* ColdFire FPU.  */
 #define mcfhwdiv 0x2000		/* ColdFire hardware divide.  */
@@ -44,7 +45,8 @@
 #define mcfisa_b 0x10000	/* ColdFire ISA_B.  */
 #define mcfisa_c 0x20000	/* ColdFire ISA_C.  */
 #define mcfusp   0x40000	/* ColdFire USP instructions.  */
-#define mcf_mask 0x7e400
+#define mcfmac   0x80000	/* ColdFire MAC. */
+#define mcf_mask 0xfe000
 
 /* Handy aliases.  */
 #define	m68040up   (m68040 | m68060 | m68080)
