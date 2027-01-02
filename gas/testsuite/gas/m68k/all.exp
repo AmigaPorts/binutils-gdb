@@ -65,6 +65,10 @@ if { [istarget m68*-*-*] || [istarget fido*-*-*] } then {
 	run_dump_test amiga-mot-label
 	run_dump_test amiga-mot-data
 	run_dump_test amiga-mot-equ
+	run_dump_test amiga-mot-predef
+	run_dump_test amiga-mot-predef-phxass
+	run_dump_test amiga-mot-predef-devpac
+	run_dump_test amiga-mot-predef-devpac "{name {genam}} {as {--amiga-compat=genam -m68000}}"
 	run_dump_test amiga-mot-text
 	run_dump_test amiga-mot-include
 	run_dump_test amiga-mot-section
