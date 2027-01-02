@@ -20,6 +20,8 @@
 
 /* This file is included by tc-m68k.c.  */
 
+#include <time.h>
+
 /* PhxAss 4.40 evaluates decimal constants in double precision before
    storing its 96-bit extended format.  Use target bits rather than
    host floating point, keeping the explicit integer bit and pad.  */
@@ -2091,6 +2093,341 @@ amiga_nop (int unused ATTRIBUTE_UNUSED)
   ignore_rest_of_line ();
 }
 
+/* Decode an IFF ILBM BODY chunk into DEST (TOTAL bytes).  ByteRun1 may
+   either restart per scanline or run continuously across rows.  */
+static bool
+amiga_iff_body (FILE *fp, size_t left, unsigned char *dest, size_t total,
+		bool compressed)
+{
+  if (!compressed)
+    return left == total && fread (dest, 1, total, fp) == total;
+  size_t used = 0;
+  while (used < total)
+    {
+      if (!left)
+	return false;
+      int code = getc (fp);
+      --left;
+      if (code == EOF)
+	return false;
+      if (code == 128)
+	continue;
+      bool repeat = code > 128;
+      size_t n = repeat ? 257 - code : code + 1;
+      size_t bytes = repeat ? 1 : n;
+      if (n > total - used || bytes > left
+	  || fread (dest + used, 1, bytes, fp) != bytes)
+	return false;
+      left -= bytes;
+      if (repeat)
+	memset (dest + used, dest[used], n);
+      used += n;
+    }
+  /* Some Amiga paint programs include a trailing NUL pad byte in an
+     even-length compressed BODY chunk.  */
+  if (left == 1 && getc (fp) == 0)
+    --left;
+  return left == 0;
+}
+
+static void
+amiga_put_be16 (char *out, unsigned int val)
+{
+  out[0] = (val >> 8) & 0xff;
+  out[1] = val & 0xff;
+}
+
+static unsigned int
+amiga_rgb_hi (const unsigned char *rgb)
+{
+  return ((unsigned int) (rgb[0] & 0xf0) << 4)
+	 | (rgb[1] & 0xf0) | (rgb[2] >> 4);
+}
+
+static unsigned int
+amiga_rgb_lo (const unsigned char *rgb)
+{
+  return ((unsigned int) (rgb[0] & 0x0f) << 8)
+	 | ((unsigned int) (rgb[1] & 0x0f) << 4) | (rgb[2] & 0x0f);
+}
+
+static void
+amiga_emit_inciff_cmap (const unsigned char *cmap, unsigned int cmap_colors,
+			unsigned int count, bool aga)
+{
+  static const unsigned char zero[3] = { 0, 0, 0 };
+  for (unsigned int i = 0; i < count; ++i)
+    {
+      const unsigned char *rgb = i < cmap_colors ? cmap + 3 * i : zero;
+      char *out = frag_more (aga ? 4 : 2);
+      amiga_put_be16 (out, amiga_rgb_hi (rgb));
+      if (aga)
+	amiga_put_be16 (out + 2, amiga_rgb_lo (rgb));
+    }
+}
+
+/* INCIFF emits raw-blit (RB) or raw-normal (RN) bitplanes with an optional
+   ECS/AGA colormap before or after.  INCIFFP emits a 12-bit or 24-bit color
+   list, or an ECS (CE) or AGA (CA) copper color list.  INCIFFS emits the
+   raw BODY chunk bytes verbatim.  */
+static bool
+amiga_inciff (FILE *fp, long length, const struct amiga_inciff_opts *opts)
+{
+  unsigned char head[12], bmhd[20];
+  unsigned char cmap[3 * 256];
+  unsigned int cmap_colors = 0;
+  unsigned char *body = NULL;
+  size_t body_size = 0;
+  unsigned int width = 0, height = 0, planes = 0, total_planes = 0;
+  bool ok = false;
+
+  if (length < 12 || fread (head, 1, 12, fp) != 12
+      || memcmp (head, "FORM", 4)
+      || (opts->kind != 3 && memcmp (head + 8, "ILBM", 4)))
+    return false;
+  size_t left = bfd_getb32 (head + 4);
+  if (left < 4 || left > (size_t) length - 8)
+    return false;
+  left -= 4;
+
+  while (left >= 8)
+    {
+      if (fread (head, 1, 8, fp) != 8)
+	goto done;
+      left -= 8;
+      size_t n = bfd_getb32 (head + 4);
+      if (n > left || (n & 1) > left - n)
+	goto done;
+      size_t padded = n + (n & 1);
+      left -= padded;
+
+      if (opts->kind == 3)
+	{
+	  if (!memcmp (head, "BODY", 4))
+	    {
+	      if (n > INT_MAX)
+		goto done;
+	      if (n && fread (frag_more (n), 1, n, fp) != n)
+		goto done;
+	      ok = true;
+	      goto done;
+	    }
+	  if (fseek (fp, padded, SEEK_CUR) != 0)
+	    goto done;
+	  continue;
+	}
+
+      if (!memcmp (head, "BMHD", 4))
+	{
+	  if (n != sizeof (bmhd) || fread (bmhd, 1, n, fp) != n)
+	    goto done;
+	  planes = bmhd[8];
+	  if (!planes || planes > 8 || bmhd[9] > 2 || bmhd[10] > 1)
+	    goto done;
+	  width = ((bfd_getb16 (bmhd) + 15) / 16) * 2;
+	  height = bfd_getb16 (bmhd + 2);
+	  total_planes = planes + (bmhd[9] == 1 ? 1 : 0);
+	  if (!width || !height || total_planes > INT_MAX / height
+	      || height * total_planes > (unsigned int) (INT_MAX / width))
+	    goto done;
+	  continue;
+	}
+
+      if (!memcmp (head, "CMAP", 4))
+	{
+	  if (!n || n % 3 || n > sizeof (cmap) || fread (cmap, 1, n, fp) != n)
+	    goto done;
+	  cmap_colors = n / 3;
+	  if ((n & 1) && fseek (fp, 1, SEEK_CUR) != 0)
+	    goto done;
+	  if (opts->kind == 2)
+	    break;
+	  continue;
+	}
+
+      if (opts->kind == 1 && !memcmp (head, "BODY", 4))
+	{
+	  if (!width || body)
+	    goto done;
+	  unsigned int rows = height * total_planes;
+	  body_size = (size_t) rows * width;
+	  body = XNEWVEC (unsigned char, body_size);
+	  if (!amiga_iff_body (fp, n, body, body_size, bmhd[10] != 0))
+	    goto done;
+	  if ((n & 1) && fseek (fp, 1, SEEK_CUR) != 0)
+	    goto done;
+	  continue;
+	}
+
+      if (fseek (fp, padded, SEEK_CUR) != 0)
+	goto done;
+    }
+
+  if (opts->kind == 2)
+    {
+      if (!cmap_colors)
+	goto done;
+      if (opts->pal_mode == 0)
+	amiga_emit_inciff_cmap (cmap, cmap_colors, cmap_colors, false);
+      else if (opts->pal_mode == 1)
+	{
+	  for (unsigned int i = 0; i < cmap_colors; ++i)
+	    {
+	      char *out = frag_more (4);
+	      out[0] = 0;
+	      out[1] = cmap[3 * i];
+	      out[2] = cmap[3 * i + 1];
+	      out[3] = cmap[3 * i + 2];
+	    }
+	}
+      else if (opts->pal_mode == 2)
+	{
+	  unsigned int limit = cmap_colors > 32 ? 32 : cmap_colors;
+	  unsigned int reg = opts->pal_reg;
+	  for (unsigned int i = 0; i < limit && reg <= 0x1be; ++i, reg += 2)
+	    {
+	      char *out = frag_more (4);
+	      amiga_put_be16 (out, reg);
+	      amiga_put_be16 (out + 2, amiga_rgb_hi (cmap + 3 * i));
+	    }
+	}
+      else
+	{
+	  unsigned int idx = 0;
+	  unsigned int bank = opts->pal_bank;
+	  unsigned int reg = opts->pal_reg;
+	  while (idx < cmap_colors)
+	    {
+	      unsigned int avail = (0x1c0 - reg) / 2;
+	      unsigned int chunk = cmap_colors - idx;
+	      if (chunk > avail)
+		chunk = avail;
+	      char *hdr = frag_more (4);
+	      amiga_put_be16 (hdr, 0x0106);
+	      amiga_put_be16 (hdr + 2, (bank << 13) | 0x0c40);
+	      for (unsigned int k = 0; k < chunk; ++k)
+		{
+		  char *out = frag_more (4);
+		  amiga_put_be16 (out, reg + 2 * k);
+		  amiga_put_be16 (out + 2, amiga_rgb_hi (cmap + 3 * (idx + k)));
+		}
+	      hdr = frag_more (4);
+	      amiga_put_be16 (hdr, 0x0106);
+	      amiga_put_be16 (hdr + 2, (bank << 13) | 0x0e40);
+	      for (unsigned int k = 0; k < chunk; ++k)
+		{
+		  char *out = frag_more (4);
+		  amiga_put_be16 (out, reg + 2 * k);
+		  amiga_put_be16 (out + 2, amiga_rgb_lo (cmap + 3 * (idx + k)));
+		}
+	      idx += chunk;
+	      bank = (bank + 1) & 7;
+	      reg = 0x180;
+	    }
+	}
+      ok = true;
+      goto done;
+    }
+
+  if (!body || (opts->cmap_pos && !cmap_colors))
+    goto done;
+  if (opts->cmap_pos == 1)
+    amiga_emit_inciff_cmap (cmap, cmap_colors, 1u << planes, opts->cmap_aga);
+  if (!opts->raw_normal)
+    memcpy (frag_more (body_size), body, body_size);
+  else
+    for (unsigned int p = 0; p < total_planes; ++p)
+      for (unsigned int y = 0; y < height; ++y)
+	memcpy (frag_more (width),
+		body + (size_t) (y * total_planes + p) * width, width);
+  if (opts->cmap_pos == 2)
+    amiga_emit_inciff_cmap (cmap, cmap_colors, 1u << planes, opts->cmap_aga);
+  ok = true;
+
+done:
+  free (body);
+  return ok;
+}
+
+/* ASM-Pro %getdate [format] and %gettime emit an ASCII date or time string
+   without a trailing NUL.  Honor SOURCE_DATE_EPOCH for reproducible builds.  */
+static void
+amiga_getdate (int is_time)
+{
+  static const char *const months[12] =
+    {
+      "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+      "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"
+    };
+  offsetT fmt = 0;
+
+  if (!is_time)
+    {
+      SKIP_ALL_WHITESPACE ();
+      if (!is_it_end_of_statement ())
+	fmt = get_absolute_expression ();
+    }
+  demand_empty_rest_of_line ();
+  if (!is_time && (fmt < 0 || fmt > 3))
+    {
+      as_bad (_("invalid %%getdate format"));
+      return;
+    }
+
+  time_t now;
+  const struct tm *tm;
+  const char *epoch = getenv ("SOURCE_DATE_EPOCH");
+  if (epoch && *epoch)
+    {
+      char *end = NULL;
+      long long val = strtoll (epoch, &end, 10);
+      if (end && *end == '\0' && val >= 0)
+	{
+	  now = (time_t) val;
+	  tm = gmtime (&now);
+	}
+      else
+	{
+	  now = time (NULL);
+	  tm = localtime (&now);
+	}
+    }
+  else
+    {
+      now = time (NULL);
+      tm = localtime (&now);
+    }
+  if (!tm)
+    {
+      as_bad (_("cannot determine current date or time"));
+      return;
+    }
+
+  char buf[16];
+  int len;
+  int yr = tm->tm_year % 100;
+  if (yr < 0)
+    yr += 100;
+  if (is_time)
+    len = snprintf (buf, sizeof (buf), "%02d:%02d:%02d",
+		    tm->tm_hour, tm->tm_min, tm->tm_sec);
+  else if (fmt == 0)
+    len = snprintf (buf, sizeof (buf), "%02d-%s-%02d",
+		    tm->tm_mday, months[tm->tm_mon % 12], yr);
+  else if (fmt == 1)
+    len = snprintf (buf, sizeof (buf), "%02d-%02d-%02d",
+		    yr, tm->tm_mon + 1, tm->tm_mday);
+  else if (fmt == 2)
+    len = snprintf (buf, sizeof (buf), "%02d-%02d-%02d",
+		    tm->tm_mon + 1, tm->tm_mday, yr);
+  else
+    len = snprintf (buf, sizeof (buf), "%02d.%02d.%02d",
+		    tm->tm_mday, tm->tm_mon + 1, yr);
+
+  if (len > 0)
+    memcpy (frag_more (len), buf, len);
+}
+
 /* Asm-One also accepts a backtick-delimited message.  */
 static void
 amiga_printt (int unused ATTRIBUTE_UNUSED)
@@ -2794,6 +3131,11 @@ amiga_find_directive (const char *name)
       {"cnop", amiga_cnop, 0},
       {"nop", amiga_nop, 0},
       {"incdir", amiga_incdir, 0},
+      {"inciff", amiga_incbin, 1},
+      {"inciffp", amiga_incbin, 2},
+      {"inciffs", amiga_incbin, 3},
+      {"%getdate", amiga_getdate, 0},
+      {"%gettime", amiga_getdate, 1},
       {"clrfo", amiga_fo, 0},
       {"setfo", amiga_fo, -1},
       {"fo.b", amiga_fo, 1},

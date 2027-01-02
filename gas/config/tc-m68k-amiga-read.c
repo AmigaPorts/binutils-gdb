@@ -29,6 +29,18 @@
 #include "macro.h"
 #include "filenames.h"
 
+struct amiga_inciff_opts
+{
+  int kind;
+  bool raw_normal;
+  int cmap_pos;
+  bool cmap_aga;
+  int pal_mode;
+  unsigned int pal_bank;
+  unsigned int pal_reg;
+};
+
+static bool amiga_inciff (FILE *, long, const struct amiga_inciff_opts *);
 static char *amiga_spelling (char *);
 static const pseudo_typeS *amiga_find_directive (const char *);
 
@@ -2512,12 +2524,35 @@ amiga_copy_file (FILE *f, const char *path, long length, offsetT skip,
     }
 }
 
-/* INCBIN name[,skip[,count]].  */
+/* Parse a short alphabetic or digit token behind a comma in INCIFF /
+   INCIFFP.  Return its length (0 if missing or too long).  */
+static size_t
+amiga_iff_token (char *buf, size_t max_len)
+{
+  SKIP_ALL_WHITESPACE ();
+  size_t len = 0;
+  while (ISALNUM (*input_line_pointer))
+    {
+      if (len + 1 < max_len)
+	buf[len] = TOUPPER (*input_line_pointer);
+      ++len;
+      ++input_line_pointer;
+    }
+  if (len >= max_len)
+    return 0;
+  buf[len] = 0;
+  SKIP_ALL_WHITESPACE ();
+  return len;
+}
+
+/* INCBIN name[,skip[,count]].  KIND is 1 for INCIFF, 2 for INCIFFP,
+   and 3 for INCIFFS (raw BODY chunk).  */
 static void
-amiga_incbin (int unused ATTRIBUTE_UNUSED)
+amiga_incbin (int kind)
 {
   char *name = amiga_filename (','), *path;
   offsetT skip = 0, count = 0;
+  struct amiga_inciff_opts iff = { kind, false, 0, false, 0, 0, 0x180 };
   struct stat status;
 
   if (name && *input_line_pointer == '"')
@@ -2525,10 +2560,113 @@ amiga_incbin (int unused ATTRIBUTE_UNUSED)
       as_warn (_("ignoring a second closing quote"));
       ++input_line_pointer;
     }
-  if (is_whitespace (*input_line_pointer) && input_line_pointer[1] == ',')
-    ++input_line_pointer;
+  SKIP_ALL_WHITESPACE ();
   if (!name || *input_line_pointer != ',')
     ignore_rest_of_line ();
+  else if (kind == 1)
+    {
+      /* INCIFF file[,RN|RB[,A|B|N[,ECS|AGA]]] */
+      char tok[8];
+      ++input_line_pointer;
+      if (!amiga_iff_token (tok, sizeof (tok))
+	  || (strcmp (tok, "RB") && strcmp (tok, "RN")))
+	{
+	  as_bad (_("unknown INCIFF conversion mode"));
+	  ignore_rest_of_line ();
+	  return;
+	}
+      iff.raw_normal = !strcmp (tok, "RN");
+      if (*input_line_pointer == ',')
+	{
+	  ++input_line_pointer;
+	  if (!amiga_iff_token (tok, sizeof (tok))
+	      || (strcmp (tok, "B") && strcmp (tok, "A") && strcmp (tok, "N")))
+	    {
+	      as_bad (_("unknown INCIFF colormap position"));
+	      ignore_rest_of_line ();
+	      return;
+	    }
+	  iff.cmap_pos = !strcmp (tok, "B") ? 1 : !strcmp (tok, "A") ? 2 : 0;
+	  if (*input_line_pointer == ',')
+	    {
+	      ++input_line_pointer;
+	      if (!amiga_iff_token (tok, sizeof (tok))
+		  || (strcmp (tok, "ECS") && strcmp (tok, "AGA")))
+		{
+		  as_bad (_("unknown INCIFF colormap mode"));
+		  ignore_rest_of_line ();
+		  return;
+		}
+	      iff.cmap_aga = !strcmp (tok, "AGA");
+	    }
+	}
+      ignore_rest_of_line ();
+    }
+  else if (kind == 2)
+    {
+      /* INCIFFP file[,12|24|CE[,coloroffset]|CA[,bank][,coloroffset]] */
+      char tok[8];
+      ++input_line_pointer;
+      if (!amiga_iff_token (tok, sizeof (tok)))
+	{
+	  as_bad (_("unknown INCIFFP mode"));
+	  ignore_rest_of_line ();
+	  return;
+	}
+      if (!strcmp (tok, "12"))
+	iff.pal_mode = 0;
+      else if (!strcmp (tok, "24"))
+	iff.pal_mode = 1;
+      else if (!strcmp (tok, "CE"))
+	iff.pal_mode = 2;
+      else if (!strcmp (tok, "CA"))
+	iff.pal_mode = 3;
+      else
+	{
+	  as_bad (_("unknown INCIFFP mode"));
+	  ignore_rest_of_line ();
+	  return;
+	}
+      if (iff.pal_mode >= 2 && *input_line_pointer == ',')
+	{
+	  ++input_line_pointer;
+	  amiga_trim_operands ();
+	  offsetT val = get_absolute_expression ();
+	  if (iff.pal_mode == 3 && val >= 0 && val <= 7)
+	    {
+	      iff.pal_bank = (unsigned int) val;
+	      if (*input_line_pointer == ',')
+		{
+		  ++input_line_pointer;
+		  val = get_absolute_expression ();
+		  if (val < 0x180 || val > 0x1be || (val & 1))
+		    {
+		      as_bad (_("invalid INCIFFP color register offset"));
+		      ignore_rest_of_line ();
+		      return;
+		    }
+		  iff.pal_reg = (unsigned int) val;
+		}
+	    }
+	  else
+	    {
+	      if (val < 0x180 || val > 0x1be || (val & 1))
+		{
+		  as_bad (_("invalid INCIFFP color register offset"));
+		  ignore_rest_of_line ();
+		  return;
+		}
+	      iff.pal_reg = (unsigned int) val;
+	    }
+	}
+      ignore_rest_of_line ();
+    }
+  else if (kind == 3)
+    {
+      as_bad (_("INCIFFS does not take extra arguments"));
+      ignore_rest_of_line ();
+      return;
+    }
   else
     {
       ++input_line_pointer;
@@ -2558,7 +2696,10 @@ amiga_incbin (int unused ATTRIBUTE_UNUSED)
   else
     {
       register_dependency (path);
-      amiga_copy_file (f, path, status.st_size, skip, count);
+      if (!kind)
+	amiga_copy_file (f, path, status.st_size, skip, count);
+      else if (!amiga_inciff (f, status.st_size, &iff))
+	as_bad (_("invalid or unsupported ILBM file '%s'"), path);
     }
   fclose (f);
 }
@@ -2612,8 +2753,8 @@ amiga_takes_text (const char *name)
 {
   static const char *const names[] =
     {
-      "auto", "echo", "fail", "idnt", "iif", "incbin", "incdir",
-      "include", "incs", "incsource", "incsrc", "irp",
+      "auto", "echo", "fail", "idnt", "iif", "incbin", "incdir", "inciff",
+      "inciffp", "inciffs", "include", "incs", "incsource", "incsrc", "irp",
       "irpc", "jumpptr", "linefile", "load", "macro", "opt", "output",
       "print", "printt", "rem", "sect", "section", "subttl", "title", "ttl"
     };
@@ -2835,8 +2976,9 @@ amiga_parse_operation (void)
       ++input_line_pointer;
       return true;
     }
-  if (is_name_beginner (*name))
-    end = amiga_name_end (name);
+  if (is_name_beginner (*name)
+      || (*name == '%' && is_name_beginner (name[1])))
+    end = amiga_name_end (*name == '%' ? name + 1 : name);
 
   char saved = *end;
   *end = 0;
