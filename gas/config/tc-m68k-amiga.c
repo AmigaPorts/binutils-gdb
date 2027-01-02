@@ -2456,8 +2456,56 @@ amiga_cnop (int unused ATTRIBUTE_UNUSED)
     }
 }
 
+/* Return the vasm __VASM architecture bitmask for the active CPU/FPU/PMMU.  */
+static valueT
+amiga_vasm_mask (void)
+{
+  valueT mask = 0;
+
+  switch (cpu_of_arch (current_architecture))
+    {
+    case m68000: mask = 0x0001; break;
+    case m68010: mask = 0x0003; break;
+    case m68020: mask = 0x0007; break;
+    case m68030: mask = 0x000f; break;
+    case m68040: mask = 0x001f | 0x0040; break;
+    case m68060:
+    case m68080: mask = 0x003f | 0x0040; break;
+    case cpu32:  mask = 0x0103; break;
+    default:     mask = 0x0001; break;
+    }
+  if (current_architecture & m68881)
+    mask |= 0x0040;
+  if (current_architecture & m68851)
+    mask |= 0x0080;
+  return mask;
+}
+
+/* Keep __CPU, __VASM and 68060 tuning synchronized with current_architecture.  */
+static void
+amiga_sync_cpu_symbols (void)
+{
+  int cpu = 0;
+
+  switch (cpu_of_arch (current_architecture))
+    {
+    case m68000: cpu = 68000; break;
+    case m68010: cpu = 68010; break;
+    case m68020: cpu = 68020; break;
+    case m68030: cpu = 68030; break;
+    case m68040: cpu = 68040; break;
+    case m68060: cpu = 68060; break;
+    case m68080: cpu = 68080; break;
+    }
+  amiga_tune_060 = cpu == 68060;
+  if (amiga_cpu_symbol && cpu)
+    S_SET_VALUE (amiga_cpu_symbol, cpu);
+  if (amiga_vasm_symbol)
+    S_SET_VALUE (amiga_vasm_symbol, amiga_vasm_mask ());
+}
+
 /* MACHINE and MC68xxx change the instruction set from this line on.
-   Keep a caller-supplied __CPU untouched.  */
+   Keep caller-supplied __CPU and __VASM untouched.  */
 static void
 amiga_machine (int cpu)
 {
@@ -2477,6 +2525,7 @@ amiga_machine (int cpu)
   if (cpu == 68851 || cpu == 68881 || cpu == 68882)
     {
       current_architecture |= cpu == 68851 ? m68851 : m68881;
+      amiga_sync_cpu_symbols ();
       demand_empty_rest_of_line ();
       return;
     }
@@ -2492,9 +2541,7 @@ amiga_machine (int cpu)
 	current_architecture = (arch->arch | (pmmu ? m68851 : 0)
 				| (amiga_explicit_fpu ? m68881 : 0));
 	control_regs = arch->control_regs;
-	amiga_tune_060 = cpu == 68060;
-	if (amiga_cpu_symbol)
-	  S_SET_VALUE (amiga_cpu_symbol, cpu);
+	amiga_sync_cpu_symbols ();
 	return;
       }
   as_bad (_("unsupported Amiga processor"));
@@ -2595,6 +2642,7 @@ amiga_fpu (int unused ATTRIBUTE_UNUSED)
     {
       amiga_explicit_fpu = false;
       current_architecture &= ~(uint64_t) m68881;
+      amiga_sync_cpu_symbols ();
       return;
     }
   if (id != 1)
@@ -2604,6 +2652,7 @@ amiga_fpu (int unused ATTRIBUTE_UNUSED)
     }
   amiga_explicit_fpu = true;
   current_architecture |= m68881;
+  amiga_sync_cpu_symbols ();
 }
 
 /* REG gives a name to a register list, as a complemented mask.  EQUR gives
@@ -3872,7 +3921,37 @@ amiga_begin (void)
 	{
 	  amiga_cpu_symbol = symbol_create ("__CPU", absolute_section,
 					    &zero_address_frag, cpu);
+	  S_SET_VOLATILE (amiga_cpu_symbol);
 	  symbol_table_insert (amiga_cpu_symbol);
+	}
+    }
+  if (amiga_mot)
+    {
+      if (!amiga_devpac && !amiga_native_phx)
+	{
+	  if (!symbol_find ("__VASM"))
+	    {
+	      amiga_vasm_symbol = symbol_create ("__VASM", absolute_section,
+						 &zero_address_frag,
+						 amiga_vasm_mask ());
+	      S_SET_VOLATILE (amiga_vasm_symbol);
+	      symbol_table_insert (amiga_vasm_symbol);
+	    }
+	}
+      else if (amiga_native_phx)
+	{
+	  if (!symbol_find ("_PHXASS_"))
+	    symbol_table_insert (symbol_create ("_PHXASS_", absolute_section,
+						&zero_address_frag, 1));
+	}
+      else if (amiga_devpac)
+	{
+	  if (!symbol_find ("__G2"))
+	    symbol_table_insert (symbol_create ("__G2", absolute_section,
+						&zero_address_frag, 1));
+	  if (!symbol_find ("__LK"))
+	    symbol_table_insert (symbol_create ("__LK", absolute_section,
+						&zero_address_frag, 3));
 	}
     }
 }
@@ -4831,7 +4910,9 @@ amiga_opt (int unused ATTRIBUTE_UNUSED)
 	  on = false;
 	}
       char c = get_symbol_name (&name);
-      if (!amiga_option (name, c, on) && !set_option (name, c, on))
+      if (amiga_option (name, c, on) || set_option (name, c, on))
+	amiga_sync_cpu_symbols ();
+      else
 	{
 	  bool known = false;
 	  for (size_t i = 0; i < ARRAY_SIZE (ignored); ++i)
@@ -4858,8 +4939,7 @@ amiga_save (int save)
 {
   static struct amiga_saved
   {
-    bool no_reloc, nocase, explicit_fpu, tune_060;
-    valueT cpu_value;
+    bool no_reloc, nocase, explicit_fpu;
     struct amiga_saved *next;
   } *top;
   struct amiga_saved *entry = top;
@@ -4870,8 +4950,6 @@ amiga_save (int save)
       entry->no_reloc = amiga_no_reloc;
       entry->nocase = amiga_nocase;
       entry->explicit_fpu = amiga_explicit_fpu;
-      entry->tune_060 = amiga_tune_060;
-      entry->cpu_value = amiga_cpu_symbol ? S_GET_VALUE (amiga_cpu_symbol) : 0;
       entry->next = top;
       top = entry;
       s_save (0);
@@ -4882,11 +4960,9 @@ amiga_save (int save)
       amiga_no_reloc = entry->no_reloc;
       amiga_nocase = entry->nocase;
       amiga_explicit_fpu = entry->explicit_fpu;
-      amiga_tune_060 = entry->tune_060;
-      if (amiga_cpu_symbol)
-	S_SET_VALUE (amiga_cpu_symbol, entry->cpu_value);
       top = entry->next;
       free (entry);
     }
   s_restore (0);
+  amiga_sync_cpu_symbols ();
 }

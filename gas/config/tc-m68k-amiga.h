@@ -51,6 +51,7 @@ static symbolS *amiga_movem_bytes;
 static bool amiga_index_explicit;
 static bool amiga_tune_060;
 static symbolS *amiga_cpu_symbol;
+static symbolS *amiga_vasm_symbol;
 static bool amiga_explicit_fpu;
 static symbolS *amiga_rs_symbol;
 static struct amiga_count
