@@ -1,0 +1,10 @@
+	move.w	(low.w,%a0,%d0.l*2),%d0
+	move.w	(high.w,%a0,%d0.l*2),%d0
+	move.w	([low.w,%a0]),%d0
+	move.w	([high.w,%a0]),%d0
+	move.w	([%a0],low.w),%d0
+	move.w	([%a0],high.w),%d0
+	move.w	([below.w,%a0]),%d0
+	.set	low,-32768
+	.set	high,32768
+	.set	below,-32769

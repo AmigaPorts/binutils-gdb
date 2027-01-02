@@ -3133,8 +3133,10 @@ m68k_ip (char *instring)
 		{
 		  if (opP->reg == PC || opP->reg == ZPC)
 		    add_fix (siz1 == SIZE_LONG ? 'l' : 'w', &opP->disp, 1, 2, opP->disp.baserel);
+		  else if (siz1 == SIZE_LONG)
+		    add_fix ('l', &opP->disp, 0, 0, opP->disp.baserel);
 		  else
-		    add_fix (siz1 == SIZE_LONG ? 'l' : 'w', &opP->disp, 0, 0, opP->disp.baserel);
+		    add_disp_fix (&opP->disp);
 		}
 	      if (siz1 == SIZE_LONG)
 		addword (baseo >> 16);
@@ -3142,7 +3144,12 @@ m68k_ip (char *instring)
 		addword (baseo);
 
 	      if (siz2 != SIZE_UNSPEC && isvar (&opP->odisp))
-		add_fix (siz2 == SIZE_LONG ? 'l' : 'w', &opP->odisp, 0, 0, opP->odisp.baserel);
+		{
+		  if (siz2 == SIZE_LONG)
+		    add_fix ('l', &opP->odisp, 0, 0, opP->odisp.baserel);
+		  else
+		    add_disp_fix (&opP->odisp);
+		}
 	      if (siz2 == SIZE_LONG)
 		addword (outro >> 16);
 	      if (siz2 != SIZE_UNSPEC)
