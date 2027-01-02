@@ -742,6 +742,7 @@ static int m68k_set_arch (const char *, int, int);
 static int m68k_set_cpu (const char *, int, int);
 static int m68k_set_extension (const char *, int, int);
 static void m68k_init_arch (void);
+static void m68k_set_pcindex_relax (void);
 
 /* This is the assembler relaxation table for m68k. m68k is a rich CISC
    architecture and we have a lot of relaxation modes.  */
@@ -5951,6 +5952,7 @@ mri_chip (void)
 
   /* The first instruction would add the architecture of the options to
      the one set here.  */
+  int was_initialized = initialized;
   m68k_finish_arch ();
 
   if (*input_line_pointer == '/')
@@ -5959,6 +5961,8 @@ mri_chip (void)
     current_architecture &= m68881 | m68851;
   current_architecture |= m68k_cpus[i].arch & ~(m68881 | m68851);
   control_regs = m68k_cpus[i].control_regs;
+  if (!was_initialized)
+    m68k_set_pcindex_relax ();
 
   while (*input_line_pointer == '/')
     {
@@ -7910,6 +7914,15 @@ md_parse_option (int c, const char *arg)
 /* Setup tables from the selected arch and/or cpu */
 
 static void
+m68k_set_pcindex_relax (void)
+{
+  md_relax_table[TAB (PCINDEX, BYTE)].rlx_more
+    = (cpu_of_arch (current_architecture) < m68020
+       || arch_coldfire_p (current_architecture))
+      ? 0 : TAB (PCINDEX, SHORT);
+}
+
+static void
 m68k_init_arch (void)
 {
   if (not_current_architecture & current_architecture)
@@ -7966,9 +7979,7 @@ m68k_init_arch (void)
     }
   /* What other incompatibilities could we check for?  */
 
-  if (cpu_of_arch (current_architecture) < m68020
-      || arch_coldfire_p (current_architecture))
-    md_relax_table[TAB (PCINDEX, BYTE)].rlx_more = 0;
+  m68k_set_pcindex_relax ();
 
   initialized = 1;
 }
